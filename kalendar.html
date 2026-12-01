@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Календарь тёплых пожеланий на день</title>
+
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Шрифты: Cormorant Garamond (антиква) и Inter (гротеск) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ivory: {
+              50: '#FEFCF9',
+              100: '#FAF5EE',
+              200: '#F3E9DC',
+              300: '#E5D3BE',
+            },
+            peach: {
+              100: '#FBECE6',
+              200: '#F5D6CA',
+              300: '#E8B7A6',
+            },
+            blush: {
+              100: '#F9ECEA',
+              200: '#F0D5D1',
+              300: '#E0B4AD',
+              400: '#C9958D',
+            },
+            espresso: {
+              700: '#5C4B43',
+              800: '#42352F',
+              900: '#2D231F',
+            },
+            gold: {
+              300: '#DFC59E',
+              500: '#B59264',
+            },
+            sage: {
+              100: '#EFF3EC',
+              200: '#DCE4D6',
+              600: '#6B7D62',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(251, 236, 230, 0.95) 0%, transparent 48%),
+        radial-gradient(circle at 88% 18%, rgba(243, 233, 220, 0.95) 0%, transparent 52%),
+        radial-gradient(circle at 50% 92%, rgba(229, 211, 190, 0.65) 0%, transparent 60%),
+        #FAF5EE;
+      color: #42352F;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Текстура плотной дизайнерской бумаги для листа календаря */
+    .paper-sheet {
+      background-color: #FEFCF9;
+      background-image:
+        radial-gradient(rgba(181, 146, 100, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, #FFFFFF 0%, #FDF8F1 62%, #F9EFE2 100%);
+      background-size: 16px 16px, 100% 100%;
+      box-shadow:
+        0 20px 44px -14px rgba(66, 53, 47, 0.18),
+        0 4px 12px -2px rgba(66, 53, 47, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    /* Стопка нижних листов перекидного календаря */
+    .calendar-stack::before,
+    .calendar-stack::after {
+      content: '';
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      bottom: -7px;
+      height: 18px;
+      background: #F6ECE0;
+      border: 1px solid rgba(212, 188, 160, 0.55);
+      border-radius: 0 0 24px 24px;
+      z-index: -1;
+      box-shadow: 0 6px 14px rgba(66, 53, 47, 0.08);
+      transition: transform 0.3s ease;
+    }
+
+    .calendar-stack::after {
+      left: 22px;
+      right: 22px;
+      bottom: -13px;
+      background: #EFE1D0;
+      z-index: -2;
+    }
+
+    .calendar-stack.shuffling::before {
+      transform: translateX(-4px) rotate(-0.8deg);
+    }
+
+    .calendar-stack.shuffling::after {
+      transform: translateX(4px) rotate(0.8deg);
+    }
+
+    /* Золотистые кольца переплёта сверху */
+    .binder-ring {
+      width: 14px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #B3936C 0%, #F5E6D3 42%, #C9A982 78%, #8B6E4E 100%);
+      box-shadow:
+        0 3px 5px rgba(66, 53, 47, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.85);
+      position: relative;
+      z-index: 20;
+    }
+
+    .binder-hole {
+      width: 16px;
+      height: 10px;
+      border-radius: 999px;
+      background: #DEC9B1;
+      box-shadow: inset 0 2px 3px rgba(66, 53, 47, 0.28);
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+    }
+
+    /* Бумажная ленточка из печенья с пожеланиями */
+    .fortune-ribbon {
+      position: relative;
+      background: linear-gradient(90deg, #FFFDF9 0%, #FFF9F2 50%, #FFFDF9 100%);
+      border: 1px solid rgba(201, 149, 141, 0.45);
+      box-shadow:
+        0 3px 10px rgba(92, 75, 67, 0.06),
+        inset 0 0 0 2px rgba(250, 245, 238, 0.8);
+    }
+
+    .fortune-ribbon::before,
+    .fortune-ribbon::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: repeating-linear-gradient(
+        180deg,
+        #E0B4AD 0px,
+        #E0B4AD 4px,
+        transparent 4px,
+        transparent 7px
+      );
+      opacity: 0.7;
+    }
+
+    .fortune-ribbon::before {
+      left: 0;
+    }
+
+    .fortune-ribbon::after {
+      right: 0;
+    }
+
+    /* Перспектива и анимации перелистывания и перетасовки */
+    .calendar-stage {
+      perspective: 1400px;
+    }
+
+    @keyframes flipForwardOut {
+      0% { opacity: 1; transform: rotateX(0deg) translateY(0) scale(1); }
+      100% { opacity: 0; transform: rotateX(32deg) translateY(-34px) scale(0.96); }
+    }
+
+    @keyframes flipForwardIn {
+      0% { opacity: 0; transform: rotateX(-16deg) translateY(18px) scale(0.97); }
+      100% { opacity: 1; transform: rotateX(0deg) translateY(0) scale(1); }
+    }
+
+    @keyframes flipBackwardOut {
+      0% { opacity: 1; transform: rotateX(0deg) translateY(0) scale(1); }
+      100% { opacity: 0; transform: rotateX(-24deg) translateY(26px) scale(0.96); }
+    }
+
+    @keyframes flipBackwardIn {
+      0% { opacity: 0; transform: rotateX(24deg) translateY(-26px) scale(0.97); }
+      100% { opacity: 1; transform: rotateX(0deg) translateY(0) scale(1); }
+    }
+
+    /* Эффектная анимация перетасовки колоды для режима "Наугад" */
+    @keyframes deckShuffleOut {
+      0% { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }
+      45% { opacity: 0.85; transform: translateX(26px) rotate(3.2deg) scale(0.97); }
+      100% { opacity: 0; transform: translateX(-36px) rotate(-3.5deg) scale(0.94); }
+    }
+
+    @keyframes deckShuffleIn {
+      0% { opacity: 0; transform: translateY(24px) rotate(2deg) scale(0.95); }
+      65% { opacity: 1; transform: translateY(-3px) rotate(-0.5deg) scale(1.005); }
+      100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    .anim-forward-out {
+      transform-origin: top center;
+      animation: flipForwardOut 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .anim-forward-in {
+      transform-origin: top center;
+      animation: flipForwardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-backward-out {
+      transform-origin: top center;
+      animation: flipBackwardOut 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .anim-backward-in {
+      transform-origin: top center;
+      animation: flipBackwardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-shuffle-out {
+      transform-origin: center center;
+      animation: deckShuffleOut 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .anim-shuffle-in {
+      transform-origin: center center;
+      animation: deckShuffleIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    .heart-pop {
+      animation: heartPop 0.32s ease-out;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between px-4 py-3.5 sm:py-6">
+
+  <!-- Верхняя панель: индикатор даты/пожелания дня и кнопки Избранного + Своего пожелания -->
+  <header class="w-full max-w-md flex items-center justify-between gap-2 mb-2.5">
+    <div class="flex flex-col min-w-0">
+      <div class="flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-blush-400 flex-shrink-0"></span>
+        <span id="todayDateLabel" class="text-[11px] font-medium tracking-wide uppercase text-espresso-700/80 truncate">
+          Пожелание дня
+        </span>
+      </div>
+      <h1 class="font-serif text-xl sm:text-2xl font-semibold text-espresso-900 leading-tight truncate">
+        Колода тёплых пожеланий
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-shrink-0">
+      <!-- Кнопка Избранное -->
+      <button
+        id="openFavoritesBtn"
+        type="button"
+        aria-label="Открыть любимые пожелания"
+        class="relative flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-2xl bg-white/85 hover:bg-white border border-ivory-300 text-espresso-800 text-xs font-medium shadow-sm transition active:scale-95"
+      >
+        <svg class="w-4 h-4 text-blush-400 fill-blush-400" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="hidden sm:inline">Любимые</span>
+        <span id="favCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-blush-100 text-espresso-800 font-semibold">0</span>
+      </button>
+
+      <!-- Кнопка Добавить своё пожелание -->
+      <button
+        id="openAddModalBtn"
+        type="button"
+        aria-label="Добавить своё пожелание"
+        class="flex items-center gap-1 px-3 py-2 rounded-2xl bg-espresso-800 hover:bg-espresso-900 text-ivory-50 text-xs font-medium shadow-sm transition active:scale-95"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>Своё пожелание</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Центральная область: перекидной настольный календарь-колода -->
+  <main class="w-full max-w-md flex-1 flex flex-col items-center justify-center my-1">
+    <div class="calendar-stage w-full relative pt-3">
+
+      <!-- Кольца пружины сверху -->
+      <div class="w-full px-8 sm:px-10 flex items-center justify-between absolute top-0 left-0 right-0 z-20 pointer-events-none" aria-hidden="true">
+        <div class="relative flex flex-col items-center"><div class="binder-ring"></div><div class="binder-hole"></div></div>
+        <div class="relative flex flex-col items-center"><div class="binder-ring"></div><div class="binder-hole"></div></div>
+        <div class="relative flex flex-col items-center"><div class="binder-ring"></div><div class="binder-hole"></div></div>
+        <div class="relative flex flex-col items-center"><div class="binder-ring"></div><div class="binder-hole"></div></div>
+        <div class="relative flex flex-col items-center"><div class="binder-ring"></div><div class="binder-hole"></div></div>
+        <div class="relative flex flex-col items-center"><div class="binder-ring"></div><div class="binder-hole"></div></div>
+      </div>
+
+      <!-- Контейнер стопки и активного листа -->
+      <div id="calendarStack" class="calendar-stack relative w-full">
+        <article
+          id="calendarCard"
+          class="paper-sheet relative w-full rounded-[28px] border border-ivory-300/90 px-5 pt-7 pb-5 sm:px-7 sm:pt-8 sm:pb-6 flex flex-col justify-between min-h-[445px] sm:min-h-[480px]"
+        >
+          <!-- Верхняя панель карточки: категория, бейдж "Пожелание дня" и кнопки действий -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span id="sheetCategory" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-peach-100 text-espresso-800 border border-peach-200/80">
+                Лёгкость
+              </span>
+              <span id="dailyPickBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-gold-300/35 text-espresso-800 border border-gold-300/60">
+                ✦ Пожелание дня
+              </span>
+              <span id="customBadge" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sage-100 text-sage-600 border border-sage-200">
+                Моё
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <!-- Удалить пользовательскую карточку -->
+              <button
+                id="deleteCustomBtn"
+                type="button"
+                title="Удалить своё пожелание"
+                aria-label="Удалить своё пожелание"
+                class="hidden p-2 rounded-full text-espresso-700/60 hover:text-red-600 hover:bg-red-50 transition active:scale-90"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+              </button>
+
+              <!-- Кнопка Скопировать / Поделиться -->
+              <button
+                id="shareCopyBtn"
+                type="button"
+                title="Скопировать пожелание для отправки"
+                aria-label="Скопировать пожелание"
+                class="p-2.5 rounded-full bg-ivory-100 hover:bg-peach-100 border border-ivory-200 text-espresso-700 transition active:scale-90"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                </svg>
+              </button>
+
+              <!-- Кнопка В любимые -->
+              <button
+                id="favoriteToggleBtn"
+                type="button"
+                title="Сохранить в любимые"
+                aria-label="Сохранить пожелание в любимые"
+                class="p-2.5 rounded-full bg-ivory-100 hover:bg-blush-100 border border-ivory-200 transition active:scale-90"
+              >
+                <svg id="favoriteHeartIcon" class="w-4 h-4 text-espresso-700/65 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ботанический / уютный векторный символ -->
+          <div id="illustrationBox" class="my-3 flex items-center justify-center">
+            <!-- SVG вставляется скриптом -->
+          </div>
+
+          <!-- Основное пожелание на день -->
+          <div class="text-center space-y-2.5 my-auto px-1">
+            <h2 id="sheetTitle" class="font-serif text-2xl sm:text-[28px] font-semibold text-espresso-900 leading-snug">
+              Пусть сегодняшний день сложится мягко и красиво
+            </h2>
+            <p id="sheetWish" class="text-[15px] sm:text-base text-espresso-700 leading-relaxed font-normal max-w-sm mx-auto">
+              Пусть нужные слова находятся легко, дела двигаются без надрыва, а внутри остаётся тихое приятное чувство: всё идёт как надо.
+            </p>
+          </div>
+
+          <!-- Бумажная ленточка из печенья с пожеланиями внизу -->
+          <div class="mt-5 pt-3">
+            <div class="fortune-ribbon rounded-xl px-4 py-3 text-center">
+              <div class="text-[10px] uppercase tracking-[0.16em] font-semibold text-blush-400 mb-0.5" id="ribbonLabel">
+                Твой фокус дня
+              </div>
+              <p id="sheetRibbonText" class="font-serif italic text-[17px] sm:text-lg font-semibold text-espresso-900 leading-snug">
+                Сделай одно важное дело с удовольствием — и похвали себя за него.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Подсказка и счётчик карточек -->
+    <div class="w-full flex items-center justify-between px-2 mt-4 text-[11px] text-espresso-700/65">
+      <span>Свайп влево / вправо для листания</span>
+      <span id="sheetCounter" class="font-semibold text-espresso-800 tabular-nums">1 / 24</span>
+    </div>
+  </main>
+
+  <!-- Нижняя навигация: Предыдущее / Наугад ✨ / Следующее -->
+  <footer class="w-full max-w-md pt-2 pb-1">
+    <div class="grid grid-cols-12 gap-2">
+      <!-- Предыдущее -->
+      <button
+        id="prevBtn"
+        type="button"
+        aria-label="Предыдущее пожелание"
+        class="col-span-3 flex items-center justify-center gap-1 py-3.5 px-2 rounded-2xl bg-white/85 hover:bg-white border border-ivory-300 text-espresso-800 text-xs sm:text-sm font-medium shadow-sm transition active:scale-95"
+      >
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+        <span class="truncate">Назад</span>
+      </button>
+
+      <!-- Главная кнопка: Вытянуть пожелание наугад -->
+      <button
+        id="randomWishBtn"
+        type="button"
+        aria-label="Вытянуть пожелание наугад"
+        class="col-span-6 flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-blush-300 via-peach-200 to-blush-300 hover:brightness-[0.98] border border-blush-400/50 text-espresso-900 text-sm font-semibold shadow-md transition active:scale-95"
+      >
+        <span>Наугад ✨</span>
+      </button>
+
+      <!-- Следующее -->
+      <button
+        id="nextBtn"
+        type="button"
+        aria-label="Следующее пожелание"
+        class="col-span-3 flex items-center justify-center gap-1 py-3.5 px-2 rounded-2xl bg-white/85 hover:bg-white border border-ivory-300 text-espresso-800 text-xs sm:text-sm font-medium shadow-sm transition active:scale-95"
+      >
+        <span class="truncate">Дальше</span>
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Всплывающее уведомление (вместо alert) -->
+  <div
+    id="toastMessage"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-espresso-900/95 text-ivory-50 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2 whitespace-nowrap"
+  >
+    Пожелание скопировано
+  </div>
+
+  <!-- Модальное окно: Любимые пожелания -->
+  <div
+    id="favoritesModal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-espresso-900/40 backdrop-blur-[2px] p-0 sm:p-4"
+  >
+    <div class="w-full max-w-md bg-ivory-50 border border-ivory-300 rounded-t-[28px] sm:rounded-[28px] p-6 max-h-[84dvh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3.5 border-b border-ivory-200">
+        <div>
+          <h3 class="font-serif text-2xl font-semibold text-espresso-900">Любимые пожелания</h3>
+          <p class="text-xs text-espresso-700/75">Нажмите на карточку, чтобы открыть её в календаре</p>
+        </div>
+        <button
+          id="closeFavoritesBtn"
+          type="button"
+          aria-label="Закрыть"
+          class="p-2 rounded-full bg-ivory-200/75 hover:bg-ivory-200 text-espresso-800 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="favoritesListContainer" class="mt-4 space-y-3 overflow-y-auto no-scrollbar flex-1 pr-0.5">
+        <!-- Список избранного -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Добавить своё пожелание -->
+  <div
+    id="addSheetModal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-espresso-900/40 backdrop-blur-[2px] p-0 sm:p-4"
+  >
+    <div class="w-full max-w-md bg-ivory-50 border border-ivory-300 rounded-t-[28px] sm:rounded-[28px] p-6 max-h-[90dvh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-ivory-200">
+        <div>
+          <h3 class="font-serif text-2xl font-semibold text-espresso-900">Своё пожелание в колоду</h3>
+          <p class="text-xs text-espresso-700/75">Создайте тёплую карточку для себя или близких</p>
+        </div>
+        <button
+          id="closeAddModalBtn"
+          type="button"
+          aria-label="Закрыть"
+          class="p-2 rounded-full bg-ivory-200/75 hover:bg-ivory-200 text-espresso-800 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addSheetForm" class="mt-4 space-y-3.5">
+        <div>
+          <label for="inputCategory" class="block text-xs font-medium text-espresso-800 mb-1">Категория / настрой</label>
+          <select
+            id="inputCategory"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-ivory-300 text-sm text-espresso-900 focus:outline-none focus:border-blush-400"
+          >
+            <option value="Лёгкость">Лёгкость</option>
+            <option value="Радость момента">Радость момента</option>
+            <option value="Энергия дела">Энергия дела</option>
+            <option value="Уют">Уют</option>
+            <option value="Уверенность">Уверенность</option>
+            <option value="Маленькое чудо">Маленькое чудо</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inputTitle" class="block text-xs font-medium text-espresso-800 mb-1">Заголовок пожелания *</label>
+          <input
+            id="inputTitle"
+            type="text"
+            required
+            maxlength="68"
+            placeholder="Например: Пусть сегодня будет повод улыбнуться"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-ivory-300 text-sm text-espresso-900 focus:outline-none focus:border-blush-400"
+          />
+        </div>
+
+        <div>
+          <label for="inputWish" class="block text-xs font-medium text-espresso-800 mb-1">Текст пожелания *</label>
+          <textarea
+            id="inputWish"
+            rows="3"
+            required
+            maxlength="240"
+            placeholder="Напишите тёплые, вдохновляющие слова на день..."
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-ivory-300 text-sm text-espresso-900 focus:outline-none focus:border-blush-400 resize-none"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="inputRibbon" class="block text-xs font-medium text-espresso-800 mb-1">Строка на бумажной ленточке</label>
+          <input
+            id="inputRibbon"
+            type="text"
+            maxlength="110"
+            placeholder="Например: Сделай паузу на вкусный чай и похвали себя"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-ivory-300 text-sm text-espresso-900 focus:outline-none focus:border-blush-400"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-espresso-800 mb-1.5">Символ карточки</label>
+          <div id="iconPicker" class="grid grid-cols-6 gap-1.5">
+            <!-- Кнопки выбора символа -->
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2">
+          <button
+            type="button"
+            id="cancelAddBtn"
+            class="w-1/3 py-3 rounded-2xl bg-ivory-200/85 hover:bg-ivory-200 text-espresso-800 text-sm font-medium transition"
+          >
+            Отмена
+          </button>
+          <button
+            type="submit"
+            class="w-2/3 py-3 rounded-2xl bg-espresso-800 hover:bg-espresso-900 text-ivory-50 text-sm font-medium shadow-sm transition"
+          >
+            Добавить в колоду
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Тонкие ботанические и уютные векторные иллюстрации
+     */
+    const ILLUSTRATIONS = {
+      sun: {
+        label: 'Солнце',
+        svg: `
+          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="48" r="34" fill="#FBECE6" />
+            <circle cx="48" cy="48" r="17" fill="#F5D7B8" stroke="#B59264" stroke-width="1.5"/>
+            <path d="M48 16V23M48 73V80M16 48H23M73 48H80M25.4 25.4L30.3 30.3M65.7 65.7L70.6 70.6M70.6 25.4L65.7 30.3M30.3 65.7L25.4 70.6" stroke="#B59264" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>`
+      },
+      cookie: {
+        label: 'Печенье',
+        svg: `
+          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="48" r="34" fill="#F9ECEA" />
+            <path d="M26 52C26 37 37 28 48 28C59 28 70 37 70 52C70 58 65 62 59 60C54 58.5 51 54 48 54C45 54 42 58.5 37 60C31 62 26 58 26 52Z" fill="#F4D7B6" stroke="#9B7553" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M48 28C47 38 47.5 46 48 54" stroke="#9B7553" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M35 63L24 68L27 73L39 67" fill="#FFFDF9" stroke="#C9958D" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M61 63L72 68L69 73L57 67" fill="#FFFDF9" stroke="#C9958D" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>`
+      },
+      cup: {
+        label: 'Чашка',
+        svg: `
+          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="49" r="34" fill="#F3E9DC" />
+            <path d="M31 44H61V55C61 63.2843 54.2843 70 46 70C37.7157 70 31 63.2843 31 55V44Z" fill="#FEFCF9" stroke="#8E725E" stroke-width="1.6"/>
+            <path d="M61 48H65.5C68.5376 48 71 50.4624 71 53.5C71 56.5376 68.5376 59 65.5 59H61" stroke="#8E725E" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M26 71.5H66" stroke="#B59264" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M41 36C41 33 43 31.5 43 28.5M49 36C49 33 51 31.5 51 28.5" stroke="#C9958D" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M46 53.5C46 53.5 42 50.8 42 48.6C42 47.4 43 46.5 44.1 46.5C44.9 46.5 45.6 47 46 47.7C46.4 47 47.1 46.5 47.9 46.5C49 46.5 50 47.4 50 48.6C50 50.8 46 53.5 46 53.5Z" fill="#E0B4AD"/>
+          </svg>`
+      },
+      branch: {
+        label: 'Веточка',
+        svg: `
+          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="48" r="34" fill="#EFF3EC" />
+            <path d="M30 70C38 56 50 42 66 26" stroke="#6B7D62" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M42 54C35 53 31 48 32 42C38 42 42 47 42 54Z" fill="#D5DFCE" stroke="#6B7D62" stroke-width="1.4"/>
+            <path d="M51 43C44 42 41 37 42 31C48 31 51 36 51 43Z" fill="#D5DFCE" stroke="#6B7D62" stroke-width="1.4"/>
+            <path d="M46 50C53 50 58 54 58 60C52 60 47 56 46 50Z" fill="#E3E8DF" stroke="#6B7D62" stroke-width="1.4"/>
+            <path d="M56 38C63 38 67 42 67 48C61 48 57 44 56 38Z" fill="#E3E8DF" stroke="#6B7D62" stroke-width="1.4"/>
+            <circle cx="67" cy="25" r="3" fill="#E0B4AD"/>
+          </svg>`
+      },
+      flower: {
+        label: 'Цветок',
+        svg: `
+          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="48" r="34" fill="#F9ECEA" />
+            <path d="M48 52V74" stroke="#6B7D62" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M48 64C42 63 38 59 39 54C44 54 48 58 48 64Z" fill="#D5DFCE" stroke="#6B7D62" stroke-width="1.3"/>
+            <circle cx="48" cy="34" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
+            <circle cx="39" cy="41" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
+            <circle cx="57" cy="41" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
+            <circle cx="42" cy="49" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
+            <circle cx="54" cy="49" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
+            <circle cx="48" cy="42" r="5.5" fill="#F4D5A6" stroke="#B59264" stroke-width="1.3"/>
+          </svg>`
+      },
+      sparkle: {
+        label: 'Искры',
+        svg: `
+          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="48" r="34" fill="#FBECE6" />
+            <path d="M48 24C49.5 36 56 42.5 68 44C56 45.5 49.5 52 48 64C46.5 52 40 45.5 28 44C40 42.5 46.5 36 48 24Z" fill="#FFFDF9" stroke="#B59264" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M64 58C64.7 63 67.5 65.8 72.5 66.5C67.5 67.2 64.7 70 64 75C63.3 70 60.5 67.2 55.5 66.5C60.5 65.8 63.3 63 64 58Z" fill="#F5D7D2" stroke="#C9958D" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="31" cy="30" r="2.5" fill="#C9958D"/>
+          </svg>`
+      }
+    };
+
+    /**
+     * 24 живых, небанальных, тёплых пожелания на день
+     */
+    const DEFAULT_WISHES = [
+      {
+        id: 'wish-1',
+        category: 'Лёгкость',
+        title: 'Пусть сегодняшний день сложится без лишней суеты',
+        wish: 'Пусть нужные слова находятся легко, рабочие задачи решаются спокойно, а внутри остаётся светлое чувство, что вы всё успеваете в своём ритме.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Выбери одно главное дело утра и сделай его спокойно, без спешки.',
+        icon: 'sun'
+      },
+      {
+        id: 'wish-2',
+        category: 'Радость момента',
+        title: 'Пусть сегодня найдётся повод искренне улыбнуться',
+        wish: 'Иногда хорошее настроение начинается с самой простой вещи: ароматного кофе, удачной шутки или красивого света из окна. Заметь этот момент и забери его с собой.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Выпей утренний напиток из любимой кружки и не спеши в телефон.',
+        icon: 'cup'
+      },
+      {
+        id: 'wish-3',
+        category: 'Энергия дела',
+        title: 'Пусть в работе сегодня появится приятный азарт',
+        wish: 'Желаю, чтобы сложная задача вдруг показалась интересной, идеи приходили вовремя, а к вечеру осталось гордое и тёплое чувство: «Я молодец».',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Сделай первый 10-минутный шаг в задаче, которую откладывала.',
+        icon: 'branch'
+      },
+      {
+        id: 'wish-4',
+        category: 'Уверенность',
+        title: 'Пусть внутри будет тихая и надёжная опора',
+        wish: 'У тебя уже есть опыт, вкус и здравый смысл, чтобы справиться с любым поворотом дня. Доверяй своим решениям и не сравнивай свой путь с чужим.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Вспомни одну вещь, с которой ты отлично справилась на прошлой неделе.',
+        icon: 'flower'
+      },
+      {
+        id: 'wish-5',
+        category: 'Маленькое чудо',
+        title: 'Пусть день принесёт приятную неожиданность',
+        wish: 'Добрая весть от близкого человека, удачное стечение обстоятельств или свежая идея, которая давно не приходила в голову — пусть сегодня для этого откроется дверь.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Оставь в расписании 15 свободных минут для приятной спонтанности.',
+        icon: 'cookie'
+      },
+      {
+        id: 'wish-6',
+        category: 'Уют',
+        title: 'Пусть вокруг тебя сегодня будет тепло и спокойно',
+        wish: 'Позаботься о своём пространстве так, как заботятся о любимом человеке: свежий воздух, порядок на столе, мягкий свет и доброе отношение к себе.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Убери со стола три лишние вещи — и голове сразу станет легче.',
+        icon: 'cup'
+      },
+      {
+        id: 'wish-7',
+        category: 'Лёгкость',
+        title: 'Пусть плечи опустятся, а дыхание станет глубже',
+        wish: 'Сегодня не нужно тащить на себе весь мир. Оставь только то, что действительно важно, а всё лишнее смело отложи без капли чувства вины.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Расправь плечи, сделай глубокий вдох и мягко выдохни напряжение.',
+        icon: 'branch'
+      },
+      {
+        id: 'wish-8',
+        category: 'Энергия дела',
+        title: 'Пусть твои идеи сегодня находят отклик',
+        wish: 'Говори о своих мыслях смело и ясно. То, что ты придумываешь и делаешь с душой, обязательно находит нужных людей и правильное время.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Запиши в заметки одну смелую идею, которую хочется воплотить.',
+        icon: 'sparkle'
+      },
+      {
+        id: 'wish-9',
+        category: 'Радость момента',
+        title: 'Пусть сегодняшний день запомнится чем-то живым',
+        wish: 'Не цифрами в списке задач, а живым разговором, прогулкой на свежем воздухе или ощущением, что ты действительно прожила этот день, а не просто пробежала его.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Выйди на улицу хотя бы на 10 минут без наушников и посмотри вокруг.',
+        icon: 'sun'
+      },
+      {
+        id: 'wish-10',
+        category: 'Уверенность',
+        title: 'Пусть тебе хватит смелости выбирать себя',
+        wish: 'Говорить «да» тому, что вдохновляет, и спокойное «нет» тому, что забирает силы. Когда ты бережёшь свой ресурс, энергии хватает на всё по-настоящему важное.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Сегодня поставь свой отдых в расписание наравне с рабочими делами.',
+        icon: 'flower'
+      },
+      {
+        id: 'wish-11',
+        category: 'Уют',
+        title: 'Пусть рядом будут люди, с которыми легко молчать и смеяться',
+        wish: 'Желаю тёплых сообщений, поддержки без лишних советов и ощущения, что ты не одна в своих заботах и мечтах.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Отправь это пожелание подруге или близкому человеку просто так.',
+        icon: 'cookie'
+      },
+      {
+        id: 'wish-12',
+        category: 'Энергия дела',
+        title: 'Пусть порядок в делах подарит ясность и свободу',
+        wish: 'Когда задачи разложены по полочкам, исчезает тревога и появляется приятный драйв. Шаг за шагом ты сдвинешь даже то, что казалось большим.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Ограничь список на сегодня тремя самыми важными пунктами.',
+        icon: 'branch'
+      },
+      {
+        id: 'wish-13',
+        category: 'Маленькое чудо',
+        title: 'Пусть сегодня сложится то, о чём ты тихо мечтала',
+        wish: 'Иногда сдвиг начинается с крошечного совпадения: нужной ссылки, случайной встречи или внезапного решения. Будь внимательна к подсказкам дня.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Сделай один маленький шаг навстречу своей давней задумке.',
+        icon: 'sparkle'
+      },
+      {
+        id: 'wish-14',
+        category: 'Лёгкость',
+        title: 'Пусть вечер встретит тебя приятной усталостью, а не выгоранием',
+        wish: 'Работай в человеческом темпе, делай короткие паузы для глаз и спины и помни: твоё самочувствие важнее любой галочки в планере.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Каждые полтора часа вставай из-за стола на пару минут потянуться.',
+        icon: 'sun'
+      },
+      {
+        id: 'wish-15',
+        category: 'Радость момента',
+        title: 'Пусть сегодня будет вкусно, красиво и по-доброму',
+        wish: 'Не откладывай красивую посуду, приятную музыку и маленькие радости на «особенный случай». Сегодняшний день — уже самый подходящий повод.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Порадуй себя вкусным обедом или десертом без спешки.',
+        icon: 'cup'
+      },
+      {
+        id: 'wish-16',
+        category: 'Уверенность',
+        title: 'Пусть твоя внутренняя планка станет чуть добрее к тебе',
+        wish: 'Не обязательно делать всё на сто процентов идеально. Сделанное с теплом и вниманием здесь и сейчас всегда ценнее идеального, но не начатого.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Разреши себе сделать задачу «достаточно хорошо» и двигаться дальше.',
+        icon: 'flower'
+      },
+      {
+        id: 'wish-17',
+        category: 'Энергия дела',
+        title: 'Пусть в голове будет свежо, а в действиях — чёткость',
+        wish: 'Желаю быстро отделять главное от второстепенного, не тратить силы на чужую суету и получить настоящее удовольствие от своего мастерства.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Выключи лишние уведомления на один час глубокой работы.',
+        icon: 'branch'
+      },
+      {
+        id: 'wish-18',
+        category: 'Уют',
+        title: 'Пусть сегодняшний день обнимет тебя добрыми мелочами',
+        wish: 'Тёплый свитер, вовремя зелёный светофор, любимая песня по радио и спокойный вечер дома — пусть из таких звеньев соберётся весь день.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Включи фоном музыку, которая сразу поднимает тебе настроение.',
+        icon: 'cookie'
+      },
+      {
+        id: 'wish-19',
+        category: 'Маленькое чудо',
+        title: 'Пусть сегодняшний поворот окажется к лучшему',
+        wish: 'Даже если что-то пойдёт не по первоначальному плану, пусть именно это освободит место для более удачного и лёгкого решения.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'На любую заминку скажи себе: «Посмотрим, к чему хорошему это приведёт».',
+        icon: 'sparkle'
+      },
+      {
+        id: 'wish-20',
+        category: 'Лёгкость',
+        title: 'Пусть утренний свет зарядит тебя спокойной бодростью',
+        wish: 'Желаю проснуться с ощущением свежего листа: вчерашние заботы остались во вчера, а сегодня перед тобой чистый и понятный день.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Выпей стакан чистой воды и открой шторы пошире.',
+        icon: 'sun'
+      },
+      {
+        id: 'wish-21',
+        category: 'Радость момента',
+        title: 'Пусть у тебя сегодня будет время никуда не торопиться',
+        wish: 'Хотя бы полчаса только для себя — без списков, отчётов и чужих ожиданий. Именно в тишине возвращается вкус к жизни и новые силы.',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Подари себе 20 минут вечерней тишины без экрана.',
+        icon: 'cup'
+      },
+      {
+        id: 'wish-22',
+        category: 'Уверенность',
+        title: 'Пусть ты сегодня увидишь, как много уже умеешь',
+        wish: 'Мы часто бежим вперёд и забываем оглянуться назад. Посмотри, сколько всего ты уже создала, выдержала и освоила — этим правда можно гордиться.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Похвали себя вслух или мысленно за любую сегодняшнюю победу.',
+        icon: 'flower'
+      },
+      {
+        id: 'wish-23',
+        category: 'Энергия дела',
+        title: 'Пусть вдохновение придёт прямо в процессе',
+        wish: 'Не жди особого настроения, чтобы начать. Стоит сделать первый спокойный штрих — и руки сами вспомнят, как здорово создавать что-то своими силами.',
+        ribbonLabel: 'Твой фокус дня',
+        ribbon: 'Поставь таймер на 15 минут и просто начни с самого понятного кусочка.',
+        icon: 'branch'
+      },
+      {
+        id: 'wish-24',
+        category: 'Маленькое чудо',
+        title: 'Пусть сегодня в твоём дне будет больше света, чем забот',
+        wish: 'Пусть всё нужное успеется, люди вокруг будут доброжелательными, а перед сном захочется улыбнуться и сказать: «Хороший был день».',
+        ribbonLabel: 'Маленький знак',
+        ribbon: 'Перед сном вспомни три самых тёплых момента сегодняшнего дня.',
+        icon: 'cookie'
+      }
+    ];
+
+    // Ключи хранения в localStorage
+    const STORAGE_KEYS = {
+      CUSTOM_WISHES: 'fortune_calendar_custom_v1',
+      FAVORITES: 'fortune_calendar_favorites_v1',
+      DAILY_PICK: 'fortune_calendar_daily_pick_v1'
+    };
+
+    // Состояние приложения
+    let customWishes = [];
+    let favoriteIds = [];
+    let dailyWishId = null;
+    let currentIndex = 0;
+    let isAnimating = false;
+    let selectedNewIcon = 'cookie';
+    let toastTimer = null;
+
+    // Ссылки на DOM
+    const calendarStackEl = document.getElementById('calendarStack');
+    const cardEl = document.getElementById('calendarCard');
+    const sheetCategoryEl = document.getElementById('sheetCategory');
+    const dailyPickBadgeEl = document.getElementById('dailyPickBadge');
+    const customBadgeEl = document.getElementById('customBadge');
+    const deleteCustomBtn = document.getElementById('deleteCustomBtn');
+    const illustrationBoxEl = document.getElementById('illustrationBox');
+    const sheetTitleEl = document.getElementById('sheetTitle');
+    const sheetWishEl = document.getElementById('sheetWish');
+    const ribbonLabelEl = document.getElementById('ribbonLabel');
+    const sheetRibbonTextEl = document.getElementById('sheetRibbonText');
+    const sheetCounterEl = document.getElementById('sheetCounter');
+    const favoriteToggleBtn = document.getElementById('favoriteToggleBtn');
+    const favoriteHeartIcon = document.getElementById('favoriteHeartIcon');
+    const favCountBadge = document.getElementById('favCountBadge');
+    const todayDateLabel = document.getElementById('todayDateLabel');
+    const toastMessage = document.getElementById('toastMessage');
+
+    /**
+     * Возвращает строковый ключ сегодняшней даты (YYYY-MM-DD)
+     */
+    function getTodayDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Объединённый массив всех карточек-пожеланий
+     */
+    function getAllWishes() {
+      return [...customWishes, ...DEFAULT_WISHES];
+    }
+
+    /**
+     * Загрузка данных из localStorage и выбор "Пожелания дня"
+     */
+    function loadState() {
+      try {
+        const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_WISHES);
+        if (savedCustom) {
+          const parsed = JSON.parse(savedCustom);
+          if (Array.isArray(parsed)) customWishes = parsed;
+        }
+
+        const savedFavs = localStorage.getItem(STORAGE_KEYS.FAVORITES);
+        if (savedFavs) {
+          const parsedFavs = JSON.parse(savedFavs);
+          if (Array.isArray(parsedFavs)) favoriteIds = parsedFavs;
+        }
+
+        const all = getAllWishes();
+        const todayKey = getTodayDateKey();
+        const savedDailyRaw = localStorage.getItem(STORAGE_KEYS.DAILY_PICK);
+        let restoredIndex = -1;
+
+        if (savedDailyRaw) {
+          const parsedDaily = JSON.parse(savedDailyRaw);
+          if (parsedDaily && parsedDaily.date === todayKey && parsedDaily.wishId) {
+            restoredIndex = all.findIndex((w) => w.id === parsedDaily.wishId);
+            if (restoredIndex !== -1) {
+              dailyWishId = parsedDaily.wishId;
+              currentIndex = restoredIndex;
+            }
+          }
+        }
+
+        // Если на сегодня ещё не вытянуто пожелание дня — выбираем его наугад и запоминаем
+        if (restoredIndex === -1 && all.length > 0) {
+          const randomIdx = Math.floor(Math.random() * all.length);
+          currentIndex = randomIdx;
+          dailyWishId = all[randomIdx].id;
+          saveDailyPick(dailyWishId);
+        }
+      } catch (err) {
+        console.error('Ошибка чтения localStorage:', err);
+      }
+    }
+
+    /**
+     * Сохранение пожелания дня на текущую дату
+     */
+    function saveDailyPick(wishId) {
+      dailyWishId = wishId;
+      try {
+        localStorage.setItem(
+          STORAGE_KEYS.DAILY_PICK,
+          JSON.stringify({ date: getTodayDateKey(), wishId })
+        );
+      } catch (err) {
+        console.error('Ошибка сохранения пожелания дня:', err);
+      }
+    }
+
+    /**
+     * Сохранение пользовательских пожеланий и избранного
+     */
+    function saveCollections() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_WISHES, JSON.stringify(customWishes));
+        localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favoriteIds));
+      } catch (err) {
+        console.error('Ошибка сохранения в localStorage:', err);
+      }
+    }
+
+    /**
+     * Отображение сегодняшней даты в шапке
+     */
+    function renderTodayDate() {
+      try {
+        const now = new Date();
+        const formatted = now.toLocaleDateString('ru-RU', {
+          day: 'numeric',
+          month: 'long',
+          weekday: 'short'
+        });
+        todayDateLabel.textContent = `Сегодня · ${formatted}`;
+      } catch (e) {
+        todayDateLabel.textContent = 'Пожелание дня';
+      }
+    }
+
+    /**
+     * Красивое всплывающее уведомление (без alert)
+     */
+    function showToast(text) {
+      toastMessage.textContent = text;
+      toastMessage.classList.remove('opacity-0', 'translate-y-2');
+      toastMessage.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastMessage.classList.remove('opacity-100', 'translate-y-0');
+        toastMessage.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    /**
+     * Отрисовка текущей карточки-пожелания
+     */
+    function renderCurrentCard() {
+      const wishes = getAllWishes();
+      if (wishes.length === 0) return;
+
+      if (currentIndex >= wishes.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = wishes.length - 1;
+
+      const card = wishes[currentIndex];
+      const isCustom = Boolean(card.isCustom);
+      const isFav = favoriteIds.includes(card.id);
+      const isDaily = card.id === dailyWishId;
+
+      sheetCategoryEl.textContent = card.category || 'Лёгкость';
+      sheetTitleEl.textContent = card.title;
+      sheetWishEl.textContent = card.wish;
+      ribbonLabelEl.textContent = card.ribbonLabel || 'Твой фокус дня';
+      sheetRibbonTextEl.textContent = card.ribbon || 'Сделай маленькую паузу и улыбнись себе.';
+
+      // Бейдж "Пожелание дня"
+      if (isDaily) {
+        dailyPickBadgeEl.classList.remove('hidden');
+      } else {
+        dailyPickBadgeEl.classList.add('hidden');
+      }
+
+      // Бейдж и кнопка удаления для пользовательских карточек
+      if (isCustom) {
+        customBadgeEl.classList.remove('hidden');
+        deleteCustomBtn.classList.remove('hidden');
+      } else {
+        customBadgeEl.classList.add('hidden');
+        deleteCustomBtn.classList.add('hidden');
+      }
+
+      // Иллюстрация
+      const iconObj = ILLUSTRATIONS[card.icon] || ILLUSTRATIONS.cookie;
+      illustrationBoxEl.innerHTML = iconObj.svg;
+
+      // Состояние сердечка
+      if (isFav) {
+        favoriteHeartIcon.setAttribute('fill', '#C9958D');
+        favoriteHeartIcon.setAttribute('stroke', '#C9958D');
+        favoriteHeartIcon.classList.remove('text-espresso-700/65');
+      } else {
+        favoriteHeartIcon.setAttribute('fill', 'none');
+        favoriteHeartIcon.setAttribute('stroke', 'currentColor');
+        favoriteHeartIcon.classList.add('text-espresso-700/65');
+      }
+
+      // Счётчики
+      sheetCounterEl.textContent = `${currentIndex + 1} / ${wishes.length}`;
+      favCountBadge.textContent = String(favoriteIds.length);
+    }
+
+    /**
+     * Переход к выбранной карточке с плавной анимацией
+     * @param {number} targetIndex
+     * @param {'forward'|'backward'|'shuffle'} mode
+     * @param {boolean} setAsDaily - назначить ли карточку новым пожеланием дня
+     */
+    function transitionToIndex(targetIndex, mode = 'forward', setAsDaily = false) {
+      const wishes = getAllWishes();
+      if (isAnimating || wishes.length <= 1) return;
+
+      isAnimating = true;
+      let outClass = 'anim-forward-out';
+      let inClass = 'anim-forward-in';
+
+      if (mode === 'backward') {
+        outClass = 'anim-backward-out';
+        inClass = 'anim-backward-in';
+      } else if (mode === 'shuffle') {
+        outClass = 'anim-shuffle-out';
+        inClass = 'anim-shuffle-in';
+        calendarStackEl.classList.add('shuffling');
+      }
+
+      cardEl.classList.remove(
+        'anim-forward-in', 'anim-backward-in', 'anim-shuffle-in',
+        'anim-forward-out', 'anim-backward-out', 'anim-shuffle-out'
+      );
+      cardEl.classList.add(outClass);
+
+      const outDuration = mode === 'shuffle' ? 260 : 230;
+      const inDuration = mode === 'shuffle' ? 370 : 320;
+
+      setTimeout(() => {
+        currentIndex = (targetIndex + wishes.length) % wishes.length;
+        if (setAsDaily && wishes[currentIndex]) {
+          saveDailyPick(wishes[currentIndex].id);
+        }
+        renderCurrentCard();
+
+        cardEl.classList.remove(outClass);
+        cardEl.classList.add(inClass);
+
+        setTimeout(() => {
+          cardEl.classList.remove(inClass);
+          calendarStackEl.classList.remove('shuffling');
+          isAnimating = false;
+        }, inDuration);
+      }, outDuration);
+    }
+
+    /**
+     * Следующая карточка
+     */
+    function goNext() {
+      transitionToIndex(currentIndex + 1, 'forward', false);
+    }
+
+    /**
+     * Предыдущая карточка
+     */
+    function goPrev() {
+      transitionToIndex(currentIndex - 1, 'backward', false);
+    }
+
+    /**
+     * Вытянуть случайное пожелание наугад с эффектом перетасовки
+     */
+    function drawRandomWish() {
+      const wishes = getAllWishes();
+      if (wishes.length <= 1) return;
+
+      let nextIdx = currentIndex;
+      while (nextIdx === currentIndex) {
+        nextIdx = Math.floor(Math.random() * wishes.length);
+      }
+
+      transitionToIndex(nextIdx, 'shuffle', true);
+    }
+
+    /**
+     * Копирование текста текущего пожелания в буфер обмена
+     */
+    function copyCurrentWish() {
+      const wishes = getAllWishes();
+      const card = wishes[currentIndex];
+      if (!card) return;
+
+      const shareText = `✨ Пожелание на день (${card.category}):\n«${card.title}»\n\n${card.wish}\n\n✦ ${card.ribbonLabel || 'Фокус дня'}: ${card.ribbon}`;
+
+      // Используем надёжный способ копирования через textarea + execCommand('copy')
+      const tempArea = document.createElement('textarea');
+      tempArea.value = shareText;
+      tempArea.setAttribute('readonly', '');
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast('Пожелание скопировано — можно отправить близким');
+        } else {
+          showToast('Не удалось скопировать текст');
+        }
+      } catch (err) {
+        console.error('Ошибка копирования:', err);
+        showToast('Не удалось скопировать текст');
+      } finally {
+        document.body.removeChild(tempArea);
+      }
+    }
+
+    /**
+     * Добавление или удаление из избранного
+     */
+    function toggleFavorite() {
+      const wishes = getAllWishes();
+      const card = wishes[currentIndex];
+      if (!card) return;
+
+      const idx = favoriteIds.indexOf(card.id);
+      if (idx === -1) {
+        favoriteIds.push(card.id);
+        showToast('Сохранено в любимые пожелания');
+      } else {
+        favoriteIds.splice(idx, 1);
+        showToast('Убрано из любимых');
+      }
+
+      favoriteHeartIcon.classList.remove('heart-pop');
+      void favoriteHeartIcon.offsetWidth;
+      favoriteHeartIcon.classList.add('heart-pop');
+
+      saveCollections();
+      renderCurrentCard();
+    }
+
+    /**
+     * Экранирование HTML
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Отрисовка списка избранных карточек
+     */
+    function renderFavoritesModal() {
+      const container = document.getElementById('favoritesListContainer');
+      const all = getAllWishes();
+      const favList = all.filter((w) => favoriteIds.includes(w.id));
+
+      if (favList.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl bg-white/80 border border-ivory-200">
+            <p class="font-serif text-xl text-espresso-900 mb-1">Пока нет сохранённых пожеланий</p>
+            <p class="text-xs text-espresso-700/75 leading-relaxed">
+              Нажмите на сердечко в правом верхнем углу карточки, чтобы сохранить самое тёплое пожелание.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = favList.map((item) => {
+        const idx = all.findIndex((w) => w.id === item.id);
+        return `
+          <button
+            type="button"
+            data-jump-index="${idx}"
+            class="w-full text-left p-4 rounded-2xl bg-white hover:bg-peach-100/60 border border-ivory-300/90 transition shadow-sm flex flex-col gap-1.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-peach-100 text-espresso-800">
+                ${escapeHtml(item.category)}
+              </span>
+              <span class="text-[11px] text-espresso-700/60">Карточка #${idx + 1}</span>
+            </div>
+            <div class="font-serif text-lg font-semibold text-espresso-900 leading-snug">
+              ${escapeHtml(item.title)}
+            </div>
+            <p class="text-xs text-espresso-700 line-clamp-2">
+              ${escapeHtml(item.wish)}
+            </p>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-jump-index]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.getAttribute('data-jump-index'));
+          closeModal(document.getElementById('favoritesModal'));
+          if (!Number.isNaN(target) && target !== currentIndex) {
+            transitionToIndex(target, target > currentIndex ? 'forward' : 'backward', false);
+          }
+        });
+      });
+    }
+
+    /**
+     * Выбор иконки при создании своей карточки
+     */
+    function initIconPicker() {
+      const picker = document.getElementById('iconPicker');
+      picker.innerHTML = Object.entries(ILLUSTRATIONS).map(([key, item]) => `
+        <button
+          type="button"
+          data-icon-key="${key}"
+          class="icon-choice-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl border transition ${
+            key === selectedNewIcon
+              ? 'bg-peach-100 border-blush-400 ring-1 ring-blush-400'
+              : 'bg-white border-ivory-300 hover:bg-ivory-100'
+          }"
+        >
+          <div class="w-8 h-8 flex items-center justify-center scale-[0.42] origin-center pointer-events-none">
+            ${item.svg}
+          </div>
+          <span class="text-[10px] text-espresso-800 leading-none mt-0.5">${item.label}</span>
+        </button>
+      `).join('');
+
+      picker.querySelectorAll('.icon-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedNewIcon = btn.getAttribute('data-icon-key') || 'cookie';
+          initIconPicker();
+        });
+      });
+    }
+
+    function openModal(el) {
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(el) {
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    /**
+     * Поддержка свайпов влево / вправо пальцем на мобильном экране
+     */
+    function setupTouchSwipe() {
+      let startX = 0;
+      let startY = 0;
+
+      cardEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      cardEl.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0) {
+              goNext();
+            } else {
+              goPrev();
+            }
+          }
+        }
+      }, { passive: true });
+    }
+
+    /**
+     * Инициализация приложения при загрузке страницы
+     */
+    window.onload = function () {
+      loadState();
+      renderTodayDate();
+      renderCurrentCard();
+      initIconPicker();
+      setupTouchSwipe();
+
+      // Кнопки навигации и действий
+      document.getElementById('prevBtn').addEventListener('click', goPrev);
+      document.getElementById('nextBtn').addEventListener('click', goNext);
+      document.getElementById('randomWishBtn').addEventListener('click', drawRandomWish);
+      document.getElementById('shareCopyBtn').addEventListener('click', copyCurrentWish);
+      favoriteToggleBtn.addEventListener('click', toggleFavorite);
+
+      // Удаление пользовательского пожелания
+      deleteCustomBtn.addEventListener('click', () => {
+        const wishes = getAllWishes();
+        const current = wishes[currentIndex];
+        if (!current || !current.isCustom) return;
+
+        customWishes = customWishes.filter((w) => w.id !== current.id);
+        favoriteIds = favoriteIds.filter((id) => id !== current.id);
+        if (dailyWishId === current.id) {
+          const remaining = getAllWishes();
+          if (remaining.length > 0) saveDailyPick(remaining[0].id);
+        }
+        saveCollections();
+        showToast('Своё пожелание удалено');
+        renderCurrentCard();
+      });
+
+      // Модальное окно Избранного
+      const favoritesModal = document.getElementById('favoritesModal');
+      document.getElementById('openFavoritesBtn').addEventListener('click', () => {
+        renderFavoritesModal();
+        openModal(favoritesModal);
+      });
+      document.getElementById('closeFavoritesBtn').addEventListener('click', () => closeModal(favoritesModal));
+      favoritesModal.addEventListener('click', (e) => {
+        if (e.target === favoritesModal) closeModal(favoritesModal);
+      });
+
+      // Модальное окно Добавления своего пожелания
+      const addSheetModal = document.getElementById('addSheetModal');
+      const addSheetForm = document.getElementById('addSheetForm');
+
+      document.getElementById('openAddModalBtn').addEventListener('click', () => openModal(addSheetModal));
+      document.getElementById('closeAddModalBtn').addEventListener('click', () => closeModal(addSheetModal));
+      document.getElementById('cancelAddBtn').addEventListener('click', () => closeModal(addSheetModal));
+      addSheetModal.addEventListener('click', (e) => {
+        if (e.target === addSheetModal) closeModal(addSheetModal);
+      });
+
+      addSheetForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const categoryVal = document.getElementById('inputCategory').value;
+        const titleVal = document.getElementById('inputTitle').value.trim();
+        const wishVal = document.getElementById('inputWish').value.trim();
+        const ribbonVal = document.getElementById('inputRibbon').value.trim() || 'Сделай паузу на вкусный чай и улыбнись себе.';
+
+        if (!titleVal || !wishVal) return;
+
+        const newCard = {
+          id: 'custom-' + Date.now(),
+          category: categoryVal,
+          title: titleVal,
+          wish: wishVal,
+          ribbonLabel: 'Твой фокус дня',
+          ribbon: ribbonVal,
+          icon: selectedNewIcon,
+          isCustom: true
+        };
+
+        customWishes.unshift(newCard);
+        currentIndex = 0;
+        saveDailyPick(newCard.id);
+        saveCollections();
+
+        addSheetForm.reset();
+        selectedNewIcon = 'cookie';
+        initIconPicker();
+        closeModal(addSheetModal);
+        renderCurrentCard();
+        showToast('Ваше пожелание добавлено в колоду');
+      });
+
+      // Поддержка стрелок на клавиатуре
+      document.addEventListener('keydown', (e) => {
+        const modalOpen =
+          !favoritesModal.classList.contains('hidden') ||
+          !addSheetModal.classList.contains('hidden');
+        if (modalOpen) return;
+
+        if (e.key === 'ArrowRight') goNext();
+        if (e.key === 'ArrowLeft') goPrev();
+      });
+    };
+  </script>
+</body>
+</html>
