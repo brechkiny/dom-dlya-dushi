@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Конструктор заготовок для заморозки</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 2px solid var(--surface-alt);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 0.82rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: 0.12s;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .ing-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ing-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .ing-tag button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    .recipe-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .recipe-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-teal {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+    }
+
+    .badge-amber {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .recipe-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .recipe-section h4 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    ul.clean-list {
+      padding-left: 18px;
+      font-size: 0.94rem;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 4px;
+    }
+
+    .label-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      white-space: pre-line;
+      color: var(--text);
+    }
+
+    .alert-box {
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .alert-danger {
+      background: var(--danger-soft);
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      background: #ffffff;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Конструктор заготовок для заморозки</h1>
+      <div class="subtitle">Умная сборка рецептов строго из выбранных вами продуктов + расчёт граммовок и маркировки</div>
+    </div>
+    <div style="font-size: 0.85rem; color: var(--text-muted);">
+      Автономный офлайн-режим
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('builder', this)">Конструктор заготовок</button>
+    <button class="tab-btn" onclick="switchTab('favorites', this)">Сохранённые заготовки (<span id="fav-count">0</span>)</button>
+    <button class="tab-btn" onclick="switchTab('guide', this)">Памятка: сроки и правила</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: КОНСТРУКТОР -->
+  <div id="tab-builder" class="panel active">
+    <div class="card">
+      <div class="card-title">1. Какие продукты у вас есть сейчас?</div>
+      <div class="grid-2">
+        <div>
+          <label for="ing-input">Введите продукт и нажмите «Добавить» (можно через запятую)</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="ing-input" placeholder="Например: горбуша, цветная капуста, перец..." />
+            <button class="btn btn-primary" onclick="addIngredientFromInput()">Добавить</button>
+          </div>
+          <div class="ing-list" id="selected-ings"></div>
+        </div>
+        <div>
+          <label>Быстрый выбор частых продуктов:</label>
+          <div class="quick-chips" id="quick-chips"></div>
+        </div>
+      </div>
+      <div id="stoplist-warning" class="alert-box alert-danger" style="display: none; margin-top: 14px; margin-bottom: 0;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Параметры фасовки и формата</div>
+      <div class="grid-3">
+        <div>
+          <label for="format-select">Формат заготовки</label>
+          <select id="format-select">
+            <option value="all">Все подходящие варианты</option>
+            <option value="combo">Всё в одном пакете (основа + овощи)</option>
+            <option value="meat">Маринованное мясо / птица / рыба</option>
+            <option value="soup">Суповые брикеты и заправки</option>
+            <option value="veg">Овощные смеси и гарниры</option>
+            <option value="semi">Рубленые полуфабрикаты (котлеты / фрикадельки)</option>
+          </select>
+        </div>
+        <div>
+          <label for="portions-input">Количество пакетов / порций</label>
+          <input type="number" id="portions-input" min="1" max="30" value="4" />
+        </div>
+        <div>
+          <label for="prep-level">Степень готовности перед морозилкой</label>
+          <select id="prep-level">
+            <option value="any">Любая (оптимальная для рецепта)</option>
+            <option value="raw">Сырая заготовка (нарезка / маринад)</option>
+            <option value="blanched">С термообработкой (бланширование / пассеровка)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="generateRecipes()">Сформировать варианты из моих продуктов</button>
+        <button class="btn btn-secondary" onclick="clearSelection()">Очистить выбранные продукты</button>
+      </div>
+    </div>
+
+    <div id="results-area"></div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ИЗБРАННОЕ -->
+  <div id="tab-favorites" class="panel">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+        <div class="card-title" style="margin-bottom: 0;">Мои сохранённые заготовки</div>
+        <button class="btn btn-secondary btn-sm" onclick="exportAllFavorites()">Скачать всё одним файлом (.txt)</button>
+      </div>
+      <div id="favorites-list"></div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: ПАМЯТКА -->
+  <div id="tab-guide" class="panel">
+    <div class="card">
+      <div class="card-title">Сроки хранения при температуре −18 °C</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Категория заготовки</th>
+            <th>Оптимальный срок</th>
+            <th>Правило упаковки</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Рыба и морепродукты</td>
+            <td>2–3 месяца</td>
+            <td>Плотно удалить воздух, избегать пересушивания; жирная рыба лучше хранится в маринаде или вакууме</td>
+          </tr>
+          <tr>
+            <td>Суповые брикеты и пассерованные заправки</td>
+            <td>3–4 месяца</td>
+            <td>Плоские брикеты в зип-пакетах или пищевой плёнке, выпустить воздух</td>
+          </tr>
+          <tr>
+            <td>Маринованное мясо и птица</td>
+            <td>3–6 месяцев</td>
+            <td>Плотные пакеты или вакуум; маринад без майонеза и кефира</td>
+          </tr>
+          <tr>
+            <td>Бланшированные овощи и смеси</td>
+            <td>6–8 месяцев</td>
+            <td>После кипятка сразу в ледяную воду, затем тщательно обсушить на полотенце</td>
+          </tr>
+          <tr>
+            <td>Полуфабрикаты из фарша/рыбы/птицы</td>
+            <td>2–3 месяца</td>
+            <td>Сначала подморозить на доске 1,5–2 часа, затем пересыпать в общий пакет</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Что не стоит замораживать в чистом виде</div>
+      <ul class="clean-list">
+        <li><strong>Сырой картофель:</strong> крахмал превращается в сахар, картофель темнеет и становится сладковатым и рыхлым.</li>
+        <li><strong>Кисломолочные соусы и майонез:</strong> при разморозке расслаиваются на воду и хлопья.</li>
+        <li><strong>Свежие огурцы, редис, листовой салат:</strong> теряют тургор и превращаются в кашу.</li>
+        <li><strong>Варёные яйца:</strong> белок становится резиновым после морозилки.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const QUICK_INGREDIENTS = [
+    "Горбуша", "Креветки", "Куриное филе", "Бедро индейки", "Говядина", "Фарш",
+    "Морковь", "Лук репчатый", "Болгарский перец", "Томаты",
+    "Кабачок", "Цветная капуста", "Брокколи", "Зелень (укроп/петрушка)",
+    "Чеснок", "Грибы шампиньоны", "Свёкла", "Капуста белокочанная"
+  ];
+
+  const STOP_WORDS = {
+    "картофель": "Сырой картофель после заморозки темнеет и становится сладким — лучше добавлять его свежим уже при варке.",
+    "картошка": "Сырую картошку лучше не замораживать: после разморозки она становится рыхлой и сладковатой.",
+    "майонез": "Майонез при заморозке расслаивается. Замените его в маринаде на оливковое/растительное масло с лимоном, горчицей или травами.",
+    "огурец": "Свежие огурцы после морозилки теряют хруст и превращаются в воду.",
+    "огурцы": "Свежие огурцы после морозилки теряют хруст и превращаются в воду.",
+    "сметана": "Сметана при заморозке расслаивается на сыворотку и хлопья — добавляйте её только при подаче."
+  };
+
+  let selectedIngredients = [];
+  let favorites = JSON.parse(localStorage.getItem("valenta_freezer_favs") || "[]");
+
+  function init() {
+    renderQuickChips();
+    renderSelectedIngredients();
+    updateFavCount();
+    renderFavorites();
+
+    document.getElementById("ing-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addIngredientFromInput();
+      }
+    });
+  }
+
+  function switchTab(tabName, btn) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + tabName).classList.add("active");
+    if (tabName === "favorites") {
+      renderFavorites();
+    }
+  }
+
+  function renderQuickChips() {
+    const container = document.getElementById("quick-chips");
+    container.innerHTML = "";
+    QUICK_INGREDIENTS.forEach(item => {
+      const isSelected = selectedIngredients.some(s => s.toLowerCase() === item.toLowerCase());
+      const chip = document.createElement("span");
+      chip.className = "chip" + (isSelected ? " selected" : "");
+      chip.textContent = item;
+      chip.onclick = () => toggleIngredient(item);
+      container.appendChild(chip);
+    });
+  }
+
+  function toggleIngredient(name) {
+    const idx = selectedIngredients.findIndex(s => s.toLowerCase() === name.toLowerCase());
+    if (idx >= 0) {
+      selectedIngredients.splice(idx, 1);
+    } else {
+      selectedIngredients.push(name);
+    }
+    renderQuickChips();
+    renderSelectedIngredients();
+    checkStopWords();
+  }
+
+  function addIngredientFromInput() {
+    const input = document.getElementById("ing-input");
+    const raw = input.value.trim();
+    if (!raw) return;
+
+    const parts = raw.split(",").map(p => p.trim()).filter(Boolean);
+    parts.forEach(part => {
+      const formatted = part.charAt(0).toUpperCase() + part.slice(1);
+      if (!selectedIngredients.some(s => s.toLowerCase() === formatted.toLowerCase())) {
+        selectedIngredients.push(formatted);
+      }
+    });
+
+    input.value = "";
+    renderQuickChips();
+    renderSelectedIngredients();
+    checkStopWords();
+  }
+
+  function removeIngredient(index) {
+    selectedIngredients.splice(index, 1);
+    renderQuickChips();
+    renderSelectedIngredients();
+    checkStopWords();
+  }
+
+  function clearSelection() {
+    selectedIngredients = [];
+    renderQuickChips();
+    renderSelectedIngredients();
+    checkStopWords();
+    document.getElementById("results-area").innerHTML = "";
+  }
+
+  function renderSelectedIngredients() {
+    const container = document.getElementById("selected-ings");
+    if (selectedIngredients.length === 0) {
+      container.innerHTML = '<span style="font-size: 0.85rem; color: var(--text-muted);">Выберите продукты справа или введите свои — все варианты будут собраны строго из вашего набора.</span>';
+      return;
+    }
+    container.innerHTML = selectedIngredients.map((item, idx) => `
+      <span class="ing-tag">
+        ${escapeHtml(item)}
+        <button title="Удалить" onclick="removeIngredient(${idx})">&times;</button>
+      </span>
+    `).join("");
+  }
+
+  function checkStopWords() {
+    const warnBox = document.getElementById("stoplist-warning");
+    const warnings = [];
+    selectedIngredients.forEach(ing => {
+      const lower = ing.toLowerCase();
+      Object.keys(STOP_WORDS).forEach(stopKey => {
+        if (lower.includes(stopKey) && !warnings.includes(STOP_WORDS[stopKey])) {
+          warnings.push(STOP_WORDS[stopKey]);
+        }
+      });
+    });
+
+    if (warnings.length > 0) {
+      warnBox.style.display = "block";
+      warnBox.innerHTML = "<strong>Обратите внимание:</strong><br>" + warnings.join("<br>");
+    } else {
+      warnBox.style.display = "none";
+    }
+  }
+
+  // Классификация любого введённого продукта по ролям
+  function classifyIngredients(list) {
+    const fishKeys = ["горбуша", "рыба", "лосось", "сёмга", "семга", "форель", "минтай", "треска", "хек", "скумбрия", "кефаль", "судак", "креветк", "морепродукт", "кальмар", "мидии", "гребешок"];
+    const poultryKeys = ["кури", "курица", "филе", "бедро", "грудк", "индейк", "утк", "гусь"];
+    const meatKeys = ["говядин", "свинин", "фарш", "телятин", "баранин", "мяс", "печен", "сердц"];
+    const aromaticKeys = ["чеснок", "зелен", "укроп", "петрушк", "кинз", "базилик", "имбир", "лук"];
+    const cruciferousKeys = ["цветная капуста", "брокколи", "капуста"];
+
+    const result = {
+      proteins: [],     // { name, type: 'fish' | 'poultry' | 'meat' }
+      vegetables: [],   // овощи и грибы (кроме ароматики)
+      aromatics: [],    // лук, чеснок, зелень
+      cruciferous: []   // требующие бланширования (брокколи, цветная капуста)
+    };
+
+    list.forEach(item => {
+      const l = item.toLowerCase();
+      if (fishKeys.some(k => l.includes(k))) {
+        result.proteins.push({ name: item, type: "fish" });
+      } else if (poultryKeys.some(k => l.includes(k))) {
+        result.proteins.push({ name: item, type: "poultry" });
+      } else if (meatKeys.some(k => l.includes(k))) {
+        result.proteins.push({ name: item, type: "meat" });
+      } else if (aromaticKeys.some(k => l.includes(k))) {
+        result.aromatics.push(item);
+      } else {
+        result.vegetables.push(item);
+        if (cruciferousKeys.some(k => l.includes(k))) {
+          result.cruciferous.push(item);
+        }
+      }
+    });
+
+    return result;
+  }
+
+  function generateRecipes() {
+    const format = document.getElementById("format-select").value;
+    const portions = Math.max(1, parseInt(document.getElementById("portions-input").value, 10) || 4);
+    const prepLevel = document.getElementById("prep-level").value;
+    const resultsArea = document.getElementById("results-area");
+
+    if (selectedIngredients.length === 0) {
+      resultsArea.innerHTML = '<div class="alert-box">Сначала выберите хотя бы один продукт выше — тогда конструктор соберёт 3–4 варианта заготовок именно из ваших ингредиентов.</div>';
+      return;
+    }
+
+    const parsed = classifyIngredients(selectedIngredients);
+    const generated = [];
+
+    // 1. Для каждого выбранного белка (мясо / птица / рыба / морепродукты) строим профильные варианты
+    parsed.proteins.forEach(prot => {
+      const isFish = prot.type === "fish";
+      const shelf = isFish ? "2–3 месяца" : (prot.type === "poultry" ? "3–4 месяца" : "4–5 месяцев");
+      const aromaticsUsed = parsed.aromatics.length > 0 ? parsed.aromatics : ["Чеснок и зелень (из запасов)"];
+
+      // Вариант А: Основной белок + выбранные овощи в одном пакете (для запекания / сковороды / вока)
+      if (parsed.vegetables.length > 0) {
+        const vegNames = parsed.vegetables.join(", ");
+        const ingList = [
+          { name: prot.name, grams: isFish ? 400 : 420, fromUser: true },
+          ...parsed.vegetables.map(v => ({ name: v, grams: Math.round(280 / parsed.vegetables.length), fromUser: true })),
+          ...parsed.aromatics.map(a => ({ name: a, grams: 20, fromUser: true })),
+          { name: "Масло растительное или оливковое + соль + специи", grams: 25, fromUser: false }
+        ];
+
+        const needBlanch = parsed.cruciferous.length > 0;
+        const prepSteps = [
+          `Подготовьте «${prot.name}»: нарежьте порционными кусками или ломтиками, обсушите бумажным полотенцем.`,
+          needBlanch
+            ? `Соцветия (${parsed.cruciferous.join(", ")}) бланшируйте в кипятке 2 минуты, сразу охладите в ледяной воде и обсушите. Остальные овощи (${parsed.vegetables.filter(v => !parsed.cruciferous.includes(v)).join(", ") || "овощи"}) нарежьте крупными кусочками.`
+            : `Овощи (${vegNames}) промойте, обсушите и нарежьте одинаковыми кусочками для равномерного приготовления.`,
+          `Соедините «${prot.name}», овощи и ароматику (${aromaticsUsed.join(", ")}) с маслом и специями, разложите порционно по пакетам и выпустите воздух.`
+        ];
+
+        const cookSteps = isFish
+          ? [
+              `Разморозьте пакет в холодильнике, выложите содержимое в форму или на лист фольги/пергамента.`,
+              `Запекайте 20–25 минут при 185 °C до готовности рыбы и мягкости овощей.`
+            ]
+          : [
+              `Выложите содержимое пакета на разогретую сковороду или в форму для запекания (можно сразу без полной разморозки под крышкой на среднем огне).`,
+              `Готовьте 18–25 минут до полной готовности основного продукта и овощей.`
+            ];
+
+        generated.push({
+          id: "combo-" + prot.name,
+          title: `${prot.name} с овощами (${vegNames}) — всё в одном пакете`,
+          format: "combo",
+          prep: needBlanch ? "blanched" : "raw",
+          shelfLife: shelf,
+          container: "Плотный пакет для заморозки или рукав/форма для запекания",
+          baseIngredients: ingList,
+          prepSteps,
+          cookSteps
+        });
+      }
+
+      // Вариант Б: Порционный маринад только для белка (на базе выбранной ароматики)
+      const marinadeDesc = parsed.aromatics.length > 0
+        ? `в маринаде (${parsed.aromatics.join(" + ")})`
+        : (isFish ? "в лимонно-пряном маринаде" : "в чесночно-горчичном маринаде");
+
+      generated.push({
+        id: "marinade-" + prot.name,
+        title: `${prot.name} ${marinadeDesc}`,
+        format: "meat",
+        prep: "raw",
+        shelfLife: shelf,
+        container: "Плотный зип-пакет или вакуум в один слой",
+        baseIngredients: [
+          { name: prot.name, grams: 450, fromUser: true },
+          ...parsed.aromatics.map(a => ({ name: a, grams: 20, fromUser: true })),
+          { name: isFish ? "Масло растительное + лимонный сок + соль/перец" : "Масло растительное + горчица/паприка + соль", grams: 25, fromUser: false }
+        ],
+        prepSteps: [
+          `Промойте и обязательно обсушите «${prot.name}» бумажным полотенцем.`,
+          `Смешайте с маслом, специями и выбранными добавками (${aromaticsUsed.join(", ")}), равномерно распределите по кусочкам.`,
+          `Уложите в пакет плоским слоем, выпустите воздух и уберите в морозилку.`
+        ],
+        cookSteps: isFish
+          ? [
+              `Разморозьте в холодильнике, запеките в пергаменте 18–20 минут при 185 °C или обжарьте по 3–4 минуты с каждой стороны.`
+            ]
+          : [
+              `Разморозьте в холодильнике, обжарьте на сковороде по 4–5 минут с каждой стороны или запеките в духовке 20–25 минут при 190 °C.`
+            ]
+      });
+
+      // Вариант В: Суповая заготовка или уха / бульонная основа с этим белком и овощами
+      const soupVegs = [...parsed.vegetables, ...parsed.aromatics];
+      if (soupVegs.length > 0) {
+        generated.push({
+          id: "soup-set-" + prot.name,
+          title: isFish
+            ? `Набор для ухи или рыбного супа (${prot.name} + ${soupVegs.slice(0, 3).join(", ")})`
+            : `Суповой набор «Быстрый обед» (${prot.name} + ${soupVegs.slice(0, 3).join(", ")})`,
+          format: "soup",
+          prep: "raw",
+          shelfLife: shelf,
+          container: "Двухсекционная фасовка или 2 отдельных пакета в одном (основа + овощная заправка)",
+          baseIngredients: [
+            { name: `${prot.name} (кусочками для супа)`, grams: 350, fromUser: true },
+            ...soupVegs.map(v => ({ name: `${v} (нарезка для супа)`, grams: Math.round(220 / soupVegs.length), fromUser: true })),
+            { name: "Лавровый лист, перец горошком, соль (добавить при варке)", grams: 5, fromUser: false }
+          ],
+          prepSteps: [
+            `Нарежьте «${prot.name}» порционными суповыми кусочками и сложите в первый маленький пакет.`,
+            `Овощи и зелень (${soupVegs.join(", ")}) мелко нарежьте, перемешайте и сложите во второй пакет (или плоским брикетом).`,
+            `Объедините оба пакетика в один общий пакет-набор на 1 кастрюлю супа.`
+          ],
+          cookSteps: [
+            `Опустите кусочки «${prot.name}» в холодную или закипающую воду, снимите пену и варите ${isFish ? "10–12 минут" : "20–25 минут"}.`,
+            `Добавьте замороженную овощную заправку из второго пакетика (и при желании картофель или крупу), доведите до готовности за 8–10 минут.`
+          ]
+        });
+      }
+
+      // Вариант Г: Рубленые котлеты / фрикадельки (если это рыба, птица или мясо/фарш)
+      if (!prot.name.toLowerCase().includes("креветк") && !prot.name.toLowerCase().includes("морепродукт")) {
+        const herbs = parsed.aromatics.length > 0 ? parsed.aromatics.join(", ") : "лук и зелень";
+        generated.push({
+          id: "patties-" + prot.name,
+          title: `Рубленые котлеты или фрикадельки из продукта «${prot.name}»`,
+          format: "semi",
+          prep: "raw",
+          shelfLife: "2–3 месяца",
+          container: "Заморозить на доске 2 часа, затем пересыпать в пакет",
+          baseIngredients: [
+            { name: `${prot.name} (измельчить ножом или в мясорубке)`, grams: 420, fromUser: true },
+            ...parsed.aromatics.map(a => ({ name: `${a} (очень мелко)`, grams: 25, fromUser: true })),
+            { name: "Соль, чёрный перец (при необходимости 1 ст. л. овсяных хлопьев или сухарей)", grams: 15, fromUser: false }
+          ],
+          prepSteps: [
+            `Мелко порубите или прокрутите «${prot.name}», добавьте измельчённые добавки (${herbs}), соль и перец.`,
+            `Сформируйте порционные котлеты или фрикадельки, выложите на доску с плёнкой.`,
+            `Подморозьте 1,5–2 часа в морозилке, чтобы не слиплись, затем переложите в пакет.`
+          ],
+          cookSteps: [
+            `Котлеты обжарьте под крышкой на среднем огне по 5–6 минут с каждой стороны; фрикадельки опустите сразу в кипящий бульон или соус на 8–10 минут.`
+          ]
+        });
+      }
+    });
+
+    // 2. Если выбраны овощи / зелень (независимо от того, есть ли белок) — формируем овощные и суповые заготовки строго из них
+    const allVegAndAromatics = [...parsed.vegetables, ...parsed.aromatics];
+    if (allVegAndAromatics.length > 0) {
+      const vegTitleList = allVegAndAromatics.join(", ");
+      const hasCruciferous = parsed.cruciferous.length > 0;
+
+      generated.push({
+        id: "veg-mix-custom",
+        title: `Овощная смесь для гарнира, рагу или омлета (${vegTitleList})`,
+        format: "veg",
+        prep: hasCruciferous ? "blanched" : "raw",
+        shelfLife: "6 месяцев",
+        container: "Плотный пакет для заморозки (удалить воздух)",
+        baseIngredients: [
+          ...allVegAndAromatics.map(v => ({
+            name: v,
+            grams: Math.round(450 / allVegAndAromatics.length),
+            fromUser: true
+          })),
+          { name: "Масло растительное или сливочное (добавить при жарке)", grams: 15, fromUser: false }
+        ],
+        prepSteps: [
+          hasCruciferous
+            ? `Бланшируйте «${parsed.cruciferous.join(", ")}» в кипятке ровно 2 минуты, затем сразу переложите в ледяную воду на 3 минуты и обсушите на полотенце.`
+            : `Тщательно промойте и полностью обсушите все выбранные овощи и зелень от лишней влаги.`,
+          `Нарежьте всё удобными кусочками для быстрой готовки, перемешайте и расфасуйте порционно.`
+        ],
+        cookSteps: [
+          `Не размораживайте! Высыпьте смесь прямо из пакета на разогретую сковороду с маслом.`,
+          `Готовьте на среднем огне 8–12 минут, в конце посолите — можно подавать как гарнир или залить яйцами для быстрого завтрака.`
+        ]
+      });
+
+      generated.push({
+        id: "soup-brick-custom",
+        title: `Ароматный суповой брикет / заправка (${vegTitleList})`,
+        format: "soup",
+        prep: "blanched",
+        shelfLife: "3–4 месяца",
+        container: "Плоский пакет с насечками на квадраты или силиконовые формочки",
+        baseIngredients: [
+          ...allVegAndAromatics.map(v => ({
+            name: `${v} (мелкий кубик / тёрка)`,
+            grams: Math.round(360 / allVegAndAromatics.length),
+            fromUser: true
+          })),
+          { name: "Масло растительное или топлёное", grams: 20, fromUser: false }
+        ],
+        prepSteps: [
+          `Мелко нарежьте или натрите плотные овощи, слегка припустите их на масле 4–5 минут до мягкости.`,
+          `В самом конце вмешайте зелень и чеснок (если они выбраны), сразу снимите с огня и остудите.`,
+          `Разложите тонким пластом (1,5 см) в пакет и заморозьте.`
+        ],
+        cookSteps: [
+          `Отломите нужную порцию или опустите весь брикет в кипящий бульон за 7–10 минут до окончания варки супа.`
+        ]
+      });
+    }
+
+    // Фильтрация по выбранному пользователем формату и степени готовности
+    let filtered = generated.filter(r => {
+      if (format !== "all" && r.format !== format) return false;
+      if (prepLevel !== "any" && r.prep !== prepLevel) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      resultsArea.innerHTML = '<div class="alert-box">Для выбранного узкого фильтра (формат + степень готовности) вариантов нет. Выберите в фильтре «Все подходящие варианты» или «Любая (оптимальная для рецепта)».</div>';
+      return;
+    }
+
+    const topRecipes = filtered.slice(0, 4);
+    const today = new Date();
+    const dateStr = formatDateRu(today);
+
+    resultsArea.innerHTML = `
+      <div style="margin-bottom: 12px; font-weight: 700; font-size: 1.05rem;">
+        Собрано вариантов из ваших продуктов: ${topRecipes.length} (расчёт на ${portions} ${pluralizePackets(portions)})
+      </div>
+    ` + topRecipes.map((recipe, index) => {
+      const expiryDate = addMonthsRu(today, parseInt(recipe.shelfLife, 10) || 3);
+      const uniqueDomId = `rec-${index}-${Date.now()}`;
+      const labelText = [
+        `ЗАГОТОВКА: ${recipe.title}`,
+        `Дата заморозки: ${dateStr} | Годен до: ${expiryDate}`,
+        `Фасовка: 1 пакет`,
+        `Приготовление: ${recipe.cookSteps[0]}`
+      ].join("\n");
+
+      const ingListHtml = recipe.baseIngredients.map(bi => {
+        const totalGrams = bi.grams * portions;
+        const weightText = totalGrams >= 1000
+          ? `${(totalGrams / 1000).toFixed(2).replace(/\.00$/, "")} кг`
+          : `${totalGrams} г`;
+        const statusMark = bi.fromUser
+          ? '<span style="color: var(--primary); font-weight: 600;">[из вашего набора]</span>'
+          : '<span style="color: var(--text-muted);">[базовая добавка]</span>';
+        return `<li><strong>${escapeHtml(bi.name)}</strong> — ${weightText} ${statusMark}</li>`;
+      }).join("");
+
+      const prepBadge = recipe.prep === "blanched"
+        ? '<span class="badge badge-amber">С предварительной термообработкой</span>'
+        : '<span class="badge badge-teal">Сырая заготовка (без варки)</span>';
+
+      return `
+        <div class="recipe-card">
+          <div class="recipe-header">
+            <div>
+              <div class="recipe-title">${escapeHtml(recipe.title)}</div>
+              <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;">
+                ${prepBadge}
+                <span class="badge badge-teal">Хранение: ${escapeHtml(recipe.shelfLife)}</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-secondary btn-sm" onclick='saveRecipeData(${JSON.stringify(recipe)}, ${portions})'>Сохранить в избранное</button>
+              <button class="btn btn-secondary btn-sm" onclick='downloadRecipeData(${JSON.stringify(recipe)}, ${portions})'>Скачать TXT</button>
+            </div>
+          </div>
+
+          <div class="recipe-section">
+            <h4>Состав на ${portions} ${pluralizePackets(portions)} (фасовка: ${escapeHtml(recipe.container)})</h4>
+            <ul class="clean-list">${ingListHtml}</ul>
+          </div>
+
+          <div class="grid-2 recipe-section">
+            <div>
+              <h4>Этап 1: Подготовка к заморозке</h4>
+              <ul class="clean-list">
+                ${recipe.prepSteps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+              </ul>
+            </div>
+            <div>
+              <h4>Этап 2: Как готовить из морозилки</h4>
+              <ul class="clean-list">
+                ${recipe.cookSteps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          <div class="recipe-section">
+            <h4>Текст для этикетки / наклейки на пакет</h4>
+            <div class="label-box" id="label-${uniqueDomId}">${escapeHtml(labelText)}</div>
+            <button class="btn btn-secondary btn-sm" style="margin-top: 8px;" onclick="copyLabel('label-${uniqueDomId}', this)">Скопировать текст этикетки</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function saveRecipeData(recipe, portions) {
+    const entry = {
+      uid: Date.now(),
+      recipeId: recipe.id,
+      title: recipe.title,
+      portions: portions,
+      savedAt: formatDateRu(new Date()),
+      shelfLife: recipe.shelfLife,
+      container: recipe.container,
+      ingredients: recipe.baseIngredients.map(bi => ({
+        name: bi.name,
+        totalGrams: bi.grams * portions
+      })),
+      prepSteps: recipe.prepSteps,
+      cookSteps: recipe.cookSteps
+    };
+
+    favorites.unshift(entry);
+    localStorage.setItem("valenta_freezer_favs", JSON.stringify(favorites));
+    updateFavCount();
+    alert("Заготовка «" + recipe.title + "» сохранена во вкладку «Сохранённые заготовки».");
+  }
+
+  function deleteFavorite(uid) {
+    favorites = favorites.filter(f => f.uid !== uid);
+    localStorage.setItem("valenta_freezer_favs", JSON.stringify(favorites));
+    updateFavCount();
+    renderFavorites();
+  }
+
+  function updateFavCount() {
+    document.getElementById("fav-count").textContent = favorites.length;
+  }
+
+  function renderFavorites() {
+    const container = document.getElementById("favorites-list");
+    if (favorites.length === 0) {
+      container.innerHTML = '<div style="color: var(--text-muted); font-size: 0.92rem;">Список пуст. Сформируйте рецепты на первой вкладке и нажмите «Сохранить в избранное».</div>';
+      return;
+    }
+
+    container.innerHTML = favorites.map(fav => `
+      <div class="recipe-card">
+        <div class="recipe-header">
+          <div>
+            <div class="recipe-title">${escapeHtml(fav.title)} (${fav.portions} ${pluralizePackets(fav.portions)})</div>
+            <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">
+              Сохранено: ${fav.savedAt} | Срок хранения: ${fav.shelfLife}
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="color: var(--danger);" onclick="deleteFavorite(${fav.uid})">Удалить</button>
+        </div>
+        <div class="recipe-section">
+          <h4>Ингредиенты</h4>
+          <ul class="clean-list">
+            ${fav.ingredients.map(i => `<li>${escapeHtml(i.name)} — ${i.totalGrams >= 1000 ? (i.totalGrams / 1000).toFixed(2).replace(/\.00$/, "") + " кг" : i.totalGrams + " г"}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Приготовление из морозилки</h4>
+          <ul class="clean-list">
+            ${fav.cookSteps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ul>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function buildRecipePlainText(recipe, portions) {
+    const today = new Date();
+    const lines = [
+      `=== ${recipe.title.toUpperCase()} ===`,
+      `Расчёт на: ${portions} ${pluralizePackets(portions)}`,
+      `Фасовка: ${recipe.container}`,
+      `Срок хранения: ${recipe.shelfLife} (с ${formatDateRu(today)})`,
+      ``,
+      `ИНГРЕДИЕНТЫ:`,
+      ...recipe.baseIngredients.map(bi => {
+        const g = bi.grams * portions;
+        const w = g >= 1000 ? `${(g / 1000).toFixed(2).replace(/\.00$/, "")} кг` : `${g} г`;
+        return `- ${bi.name}: ${w}`;
+      }),
+      ``,
+      `ПОДГОТОВКА К ЗАМОРОЗКЕ:`,
+      ...recipe.prepSteps.map((s, i) => `${i + 1}. ${s}`),
+      ``,
+      `КАК ГОТОВИТЬ ИЗ МОРОЗИЛКИ:`,
+      ...recipe.cookSteps.map((s, i) => `${i + 1}. ${s}`)
+    ];
+    return lines.join("\n");
+  }
+
+  function downloadRecipeData(recipe, portions) {
+    const text = buildRecipePlainText(recipe, portions);
+    triggerDownload(text, `zagotovka.txt`);
+  }
+
+  function exportAllFavorites() {
+    if (favorites.length === 0) {
+      alert("Нет сохранённых заготовок для выгрузки.");
+      return;
+    }
+    const blocks = favorites.map(fav => {
+      const lines = [
+        `=== ${fav.title.toUpperCase()} (${fav.portions} ${pluralizePackets(fav.portions)}) ===`,
+        `Сохранено: ${fav.savedAt} | Срок хранения: ${fav.shelfLife}`,
+        `Фасовка: ${fav.container}`,
+        ``,
+        `ИНГРЕДИЕНТЫ:`,
+        ...fav.ingredients.map(i => `- ${i.name}: ${i.totalGrams >= 1000 ? (i.totalGrams / 1000).toFixed(2).replace(/\.00$/, "") + " кг" : i.totalGrams + " г"}`),
+        ``,
+        `КАК ГОТОВИТЬ ИЗ МОРОЗИЛКИ:`,
+        ...fav.cookSteps.map((s, idx) => `${idx + 1}. ${s}`)
+      ];
+      return lines.join("\n");
+    });
+    triggerDownload(blocks.join("\n\n----------------------------------------\n\n"), "moi_zagotovki.txt");
+  }
+
+  function triggerDownload(content, filename) {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function copyLabel(elementId, btn) {
+    const text = document.getElementById(elementId).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = "Скопировано!";
+      setTimeout(() => btn.textContent = orig, 1500);
+    });
+  }
+
+  function pluralizePackets(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return "пакет";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "пакета";
+    return "пакетов";
+  }
+
+  function formatDateRu(date) {
+    const d = String(date.getDate()).padStart(2, "0");
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const y = date.getFullYear();
+    return `${d}.${m}.${y}`;
+  }
+
+  function addMonthsRu(date, months) {
+    const copy = new Date(date.getTime());
+    copy.setMonth(copy.getMonth() + months);
+    return formatDateRu(copy);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  init();
+</script>
+</body>
+</html>
