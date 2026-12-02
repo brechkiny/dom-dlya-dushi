@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Помощник для мультиварки-скороварки</title>
+  <!-- Tailwind CSS для адаптивной вёрстки и аккуратных карточек в светлой теме -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast-anim {
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased min-h-screen pb-16">
+
+  <!-- Контейнер мягких уведомлений (вместо alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
+    <!-- Шапка приложения -->
+    <header class="border-b-2 border-slate-100 pb-5 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-teal-700 text-white font-bold text-lg shadow-xs">
+            🍲
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Помощник для мультиварки-скороварки
+          </h1>
+        </div>
+        <p class="text-sm text-slate-600 mt-1.5">
+          Подбор рецептов под давление, быстрые сценарии из заморозки, расчёт жидкости, сброс пара и калькулятор времени
+        </p>
+      </div>
+
+      <!-- Кнопка скачивания автономного HTML-файла приложения -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          onclick="downloadAppHtml()"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-semibold text-sm shadow-xs transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          Скачать HTML-файл приложения
+        </button>
+      </div>
+    </header>
+
+    <!-- Навигация по разделам -->
+    <nav class="flex flex-wrap gap-2 mb-6" aria-label="Разделы помощника">
+      <button
+        type="button"
+        data-tab="builder"
+        onclick="switchTab('builder', this)"
+        class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-teal-700 text-white border-teal-700 shadow-xs"
+      >
+        Конструктор и 5–10 минут
+      </button>
+      <button
+        type="button"
+        data-tab="calculator"
+        onclick="switchTab('calculator', this)"
+        class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+      >
+        Калькулятор времени варки
+      </button>
+      <button
+        type="button"
+        data-tab="favorites"
+        onclick="switchTab('favorites', this)"
+        class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+      >
+        Избранное (<span id="fav-count">0</span>)
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: КОНСТРУКТОР И БЫСТРЫЕ СЦЕНАРИИ -->
+    <main id="tab-builder" class="panel block space-y-6">
+      <!-- Блок быстрых сценариев «5–10 минут из заморозки» -->
+      <section class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Быстрые сценарии «5–10 минут из заморозки»</h2>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Нажмите на готовый сценарий, чтобы подставить продукты в конструктор и сразу увидеть расчёт под давление
+            </p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 shrink-0 self-start sm:self-auto">
+            Экспресс-режим
+          </span>
+        </div>
+
+        <div id="quick-scenarios-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3"></div>
+      </section>
+
+      <!-- Шаг 1: Ввод и выбор продуктов -->
+      <section class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">1. Какие продукты есть сейчас (свежие или из морозилки)?</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <label for="ing-input" class="block text-sm font-semibold text-slate-800 mb-2">
+              Введите продукт и нажмите «Добавить» (или Enter, можно через запятую)
+            </label>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="ing-input"
+                placeholder="Например: замороженный бульон, рис, сосиски..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+              />
+              <button
+                type="button"
+                onclick="addIngredientFromInput()"
+                class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shrink-0 transition cursor-pointer"
+              >
+                Добавить
+              </button>
+            </div>
+
+            <div id="selected-ings" class="flex flex-wrap gap-2 mt-3.5 min-h-[34px] items-center"></div>
+          </div>
+
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-2">
+              Быстрый выбор частых продуктов и заготовок:
+            </span>
+            <div id="quick-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Подсказка безопасности для скороварки (пенообразование, жидкость, заморозка) -->
+        <div
+          id="pressure-safety-note"
+          class="hidden mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-sm leading-relaxed"
+        ></div>
+      </section>
+
+      <!-- Шаг 2: Параметры скороварки и объёма -->
+      <section class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">2. Параметры готовки в скороварке</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="dish-type" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Тип блюда
+            </label>
+            <select
+              id="dish-type"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+            >
+              <option value="all">Все подходящие варианты</option>
+              <option value="soup">Супы и бульоны</option>
+              <option value="main">Вторые блюда и тушение</option>
+              <option value="side">Гарниры, крупы и бобовые</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="portions-select" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Сколько порций нужно
+            </label>
+            <select
+              id="portions-select"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+            >
+              <option value="2">2 порции (компактно)</option>
+              <option value="4" selected>4 порции (стандартная чаша)</option>
+              <option value="6">6 порций (большой запас)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="state-select" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Состояние основных продуктов
+            </label>
+            <select
+              id="state-select"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+            >
+              <option value="mixed">Смешанное (заморозка + свежее)</option>
+              <option value="frozen">Из морозилки (бульон / овощи / мясо)</option>
+              <option value="fresh">Свежие продукты</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="bowl-volume" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Объём чаши скороварки
+            </label>
+            <select
+              id="bowl-volume"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+            >
+              <option value="3">3 л (макс. заполнение ~2 л)</option>
+              <option value="5" selected>5 л (макс. заполнение ~3,3 л)</option>
+              <option value="6">6 л (макс. заполнение ~4 л)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 mt-5">
+          <button
+            type="button"
+            onclick="generatePressureRecipes()"
+            class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-xs transition cursor-pointer"
+          >
+            Сформировать рецепты под давление
+          </button>
+          <button
+            type="button"
+            onclick="clearSelection()"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition cursor-pointer"
+          >
+            Очистить продукты
+          </button>
+        </div>
+      </section>
+
+      <!-- Результаты подбора рецептов -->
+      <section id="results-area" class="space-y-5"></section>
+    </main>
+
+    <!-- ВКЛАДКА 2: КАЛЬКУЛЯТОР ВРЕМЕНИ ВАРКИ ПОД ДАВЛЕНИЕМ -->
+    <section id="tab-calculator" class="panel hidden space-y-6">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-slate-900 mb-1.5">Калькулятор времени варки под давлением</h2>
+        <p class="text-sm text-slate-600 mb-5">
+          Выберите группу, конкретный продукт и состояние («свежее» или «из морозилки»), чтобы узнать время под высоким давлением, норму жидкости и безопасный способ сброса пара.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div>
+            <label for="calc-category" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Категория продукта
+            </label>
+            <select
+              id="calc-category"
+              onchange="populateCalcProducts()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+            >
+              <option value="broths_frozen">Замороженные основы и бульоны</option>
+              <option value="grains">Крупы</option>
+              <option value="legumes">Бобовые</option>
+              <option value="poultry_meat">Мясо и птица</option>
+              <option value="fish">Рыба и морепродукты</option>
+              <option value="vegetables">Овощи и грибы</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="calc-product" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Продукт
+            </label>
+            <select
+              id="calc-product"
+              onchange="updateCalculatorResult()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+            ></select>
+          </div>
+
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Состояние продукта
+            </span>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-label="Состояние продукта">
+              <button
+                type="button"
+                id="state-btn-fresh"
+                onclick="setCalcFrozenState(false)"
+                class="px-3 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-teal-700 text-white border-teal-700"
+              >
+                Свежее
+              </button>
+              <button
+                type="button"
+                id="state-btn-frozen"
+                onclick="setCalcFrozenState(true)"
+                class="px-3 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+              >
+                Из морозилки
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="calculator-output" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ИЗБРАННОЕ -->
+    <section id="tab-favorites" class="panel hidden">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Сохранённые рецепты для скороварки</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Хранятся локально в вашем браузере (localStorage)</p>
+          </div>
+          <button
+            type="button"
+            onclick="exportAllFavoritesTxt()"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Скачать всё в .TXT
+          </button>
+        </div>
+        <div id="favorites-list" class="space-y-4"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Быстрые сценарии «5–10 минут из заморозки»
+    const QUICK_SCENARIOS = [
+      {
+        id: "broth-rice-sausages",
+        badge: "5–7 мин",
+        title: "Суп из замороженного бульона с рисом и сосисками",
+        ingredients: ["Замороженный бульон", "Рис", "Сосиски", "Морковь", "Зелень"],
+        dishType: "soup",
+        state: "frozen"
+      },
+      {
+        id: "pea-soup-smoked",
+        badge: "15–20 мин",
+        title: "Гороховый суп с копчёностями",
+        ingredients: ["Копчёности", "Горох колотый", "Морковь", "Лук репчатый", "Замороженный бульон"],
+        dishType: "soup",
+        state: "mixed"
+      },
+      {
+        id: "borsch-pressure",
+        badge: "12–15 мин",
+        title: "Борщ со свёклой и капустой",
+        ingredients: ["Свёкла", "Капуста белокочанная", "Морковь", "Лук репчатый", "Говядина", "Томаты"],
+        dishType: "soup",
+        state: "mixed"
+      },
+      {
+        id: "fast-stew-meat-veg",
+        badge: "10–15 мин",
+        title: "Быстрое тушение птицы/мяса с овощами",
+        ingredients: ["Куриное филе", "Цветная капуста", "Болгарский перец", "Морковь", "Чеснок"],
+        dishType: "main",
+        state: "frozen"
+      }
+    ];
+
+    // Чипсы частых продуктов и заготовок
+    const QUICK_CHIPS = [
+      "Замороженный бульон", "Горох колотый", "Копчёности", "Сосиски",
+      "Свёкла", "Капуста белокочанная", "Рис", "Гречка",
+      "Куриное филе", "Говядина", "Горбуша", "Креветки",
+      "Морковь", "Лук репчатый", "Болгарский перец", "Томаты",
+      "Цветная капуста", "Брокколи", "Кабачок", "Зелень", "Чеснок"
+    ];
+
+    // Справочник калькулятора времени варки под высоким давлением
+    const COOK_TIME_DATA = {
+      broths_frozen: [
+        {
+          name: "Замороженный бульонный брикет (основа для супа)",
+          freshMin: 0,
+          frozenMin: 5,
+          liquidRule: "Добавьте 150–300 мл воды или бульона при старте, чтобы брикет быстрее растаял и дно не перегрелось до набора давления.",
+          releaseType: "Естественный сброс 5–7 минут или аккуратный импульсный выпуск пара (следите за уровнем жидкости).",
+          tip: "Удобнее всего класть плоские брикеты — они быстрее прогреваются на дне чаши."
+        },
+        {
+          name: "Замороженная овощная зажарка / суповой брикет",
+          freshMin: 4,
+          frozenMin: 6,
+          liquidRule: "Используйте вместе с бульоном или водой (от 400–600 мл на порцию супа), чтобы создать пар.",
+          releaseType: "Естественный сброс 5 минут либо быстрый выпуск пара при достаточном объёме бульона.",
+          tip: "Добавляйте в конце варки, если хотите сохранить яркий цвет овощей и зелени."
+        }
+      ],
+      grains: [
+        {
+          name: "Рис (белый длиннозёрный или круглозёрный)",
+          freshMin: 5,
+          frozenMin: 7,
+          liquidRule: "Пропорция 1 : 1,25 (на 1 стакан риса — 1,25 стакана жидкости/бульона) для рассыпчатого гарнира или больше для супа.",
+          releaseType: "Естественный сброс 10 минут — крупа дойдёт в остаточном тепле и не разбрызгает крахмальную пену.",
+          tip: "Не заполняйте чашу рисом с жидкостью выше 1/2 объёма, чтобы клапан не забился пеной."
+        },
+        {
+          name: "Гречка (ядрица)",
+          freshMin: 5,
+          frozenMin: 6,
+          liquidRule: "Пропорция 1 : 1,5 (на 1 часть гречки — 1,5 части бульона или воды).",
+          releaseType: "Естественный сброс 8–10 минут.",
+          tip: "Перед варкой гречку можно слегка прогреть на режиме «Жарка» 2 минуты для более выраженного орехового аромата."
+        },
+        {
+          name: "Перловая крупа",
+          freshMin: 22,
+          frozenMin: 25,
+          liquidRule: "Минимум 3 части воды или бульона на 1 часть перловки (перловка сильно впитывает влагу и пенится).",
+          releaseType: "Естественный сброс 15 минут.",
+          tip: "Заполнение чаши не более чем на половину — перловка заметно увеличивается при варке."
+        }
+      ],
+      legumes: [
+        {
+          name: "Горох колотый (сухой / без замачивания)",
+          freshMin: 16,
+          frozenMin: 20,
+          liquidRule: "Не менее 800–1200 мл бульона или воды на 200–250 г колотого гороха; добавьте 1 ч. л. масла, чтобы меньше пенился.",
+          releaseType: "Строго естественный сброс давления (15–20 минут)! При быстром выпуске густой горох может выстрелить через клапан.",
+          tip: "Колотый горох в скороварке разваривается в нежную текстуру без предварительного замачивания."
+        },
+        {
+          name: "Чечевица (красная / зелёная)",
+          freshMin: 6,
+          frozenMin: 8,
+          liquidRule: "Для красной — 1 : 2 (быстро разваривается), для зелёной — 1 : 2,5 жидкости.",
+          releaseType: "Естественный сброс 10 минут.",
+          tip: "Красная чечевица отлично подходит для быстрых густых супов за 6 минут под давлением."
+        }
+      ],
+      poultry_meat: [
+        {
+          name: "Куриное филе или бедро (кусочками / стейками)",
+          freshMin: 8,
+          frozenMin: 12,
+          liquidRule: "Минимум 150–250 мл бульона, воды или томатного соуса на дне чаши для стабильного набора давления.",
+          releaseType: "Естественный сброс 5–8 минут, затем остаток пара можно выпустить аккуратно.",
+          tip: "Замороженное мясо перед закрытием крышки лучше сбрызнуть жидкостью и разложить не плотным комком."
+        },
+        {
+          name: "Говядина (кусочками для гуляша или супа)",
+          freshMin: 25,
+          frozenMin: 32,
+          liquidRule: "200–350 мл бульона или воды для тушения; для супа — по норме бульона (1,2–2 л).",
+          releaseType: "Естественный сброс 15 минут — мясо остаётся мягким и сочным.",
+          tip: "Предварительное лёгкое обжаривание на «Жарке» даёт более насыщенный вкус бульону и подливе."
+        },
+        {
+          name: "Копчёности (рёбрышки, грудинка, копчёная курица)",
+          freshMin: 12,
+          frozenMin: 15,
+          liquidRule: "Используйте бульон или воду (от 250 мл для тушения до 1,5 л для горохового супа).",
+          releaseType: "Естественный сброс 10–15 минут.",
+          tip: "Копчёности отлично отдают аромат бульону и гороху уже в процессе варки под давлением."
+        },
+        {
+          name: "Сосиски / колбасные изделия (в суп или рагу)",
+          freshMin: 3,
+          frozenMin: 5,
+          liquidRule: "Достаточно жидкости основного блюда (бульон, соус или подлива).",
+          releaseType: "Быстрый или естественный сброс 5 минут (если варятся вместе с крупой — сначала естественный сброс 5–7 минут).",
+          tip: "Чтобы сосиски не лопнули, лучше добавлять их в готовый горячий бульон или на короткий цикл 3–5 минут."
+        }
+      ],
+      fish: [
+        {
+          name: "Горбуша / красная рыба (стейки или филе)",
+          freshMin: 5,
+          frozenMin: 7,
+          liquidRule: "150–250 мл жидкости (бульон, вода или соус) для создания пара.",
+          releaseType: "Аккуратный выпуск пара через 5 минут после окончания таймера, чтобы рыба не пересушилась.",
+          tip: "Горбуша быстро становится суховатой при долгом томлении — 5–7 минут под давлением ей достаточно."
+        },
+        {
+          name: "Креветки / морепродукты",
+          freshMin: 2,
+          frozenMin: 3,
+          liquidRule: "150 мл бульона или соуса.",
+          releaseType: "Быстрый выпуск пара сразу по окончании цикла.",
+          tip: "Морепродукты готовятся моментально — при передержке становятся жёсткими."
+        }
+      ],
+      vegetables: [
+        {
+          name: "Свёкла (кубиками или на тёрке)",
+          freshMin: 10,
+          frozenMin: 12,
+          liquidRule: "150–250 мл воды/бульона (или в составе борща); капля уксуса или лимона помогает сохранить цвет.",
+          releaseType: "Естественный сброс 5–10 минут.",
+          tip: "В скороварке свёкла готовится в разы быстрее, чем на обычной плите."
+        },
+        {
+          name: "Капуста белокочанная (шинкованная)",
+          freshMin: 3,
+          frozenMin: 5,
+          liquidRule: "150–200 мл бульона или воды.",
+          releaseType: "Быстрый или естественный сброс 5 минут.",
+          tip: "Капуста быстро размягчается под давлением, поэтому в борщ её удобно класть на короткое время или вместе с основой."
+        },
+        {
+          name: "Цветная капуста / брокколи (соцветия)",
+          freshMin: 2,
+          frozenMin: 3,
+          liquidRule: "150 мл воды или бульона на дне чаши.",
+          releaseType: "Быстрый выпуск пара сразу после сигнала, чтобы соцветия не превратились в пюре.",
+          tip: "Для замороженных соцветий достаточно 2–3 минут под давлением."
+        }
+      ]
+    };
+
+    let selectedIngredients = [];
+    let calcIsFrozen = false;
+    let favorites = [];
+
+    try {
+      favorites = JSON.parse(localStorage.getItem("pressure_cooker_favs") || "[]");
+    } catch (e) {
+      favorites = [];
+    }
+
+    function init() {
+      renderQuickScenarios();
+      renderQuickChips();
+      renderSelectedIngredients();
+      checkPressureSafety();
+      populateCalcProducts();
+      updateFavCount();
+      renderFavorites();
+
+      const inputEl = document.getElementById("ing-input");
+      if (inputEl) {
+        inputEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addIngredientFromInput();
+          }
+        });
+      }
+    }
+
+    // Показ мягких уведомлений
+    function showToast(message, isError = false) {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `toast-anim pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium border ${
+        isError
+          ? "bg-red-800 text-white border-red-900"
+          : "bg-slate-900 text-white border-slate-800"
+      }`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    // Скачивание текущего автономного HTML-файла
+    function downloadAppHtml() {
+      try {
+        const content = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pomoshnik_skorowarki.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Файл pomoshnik_skorowarki.html скачивается.");
+      } catch (err) {
+        showToast("Не удалось скачать файл автоматически. Используйте сохранение страницы в браузере.", true);
+      }
+    }
+
+    // Переключение вкладок
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("bg-teal-700", "text-white", "border-teal-700", "shadow-xs");
+        b.classList.add("bg-white", "text-slate-700", "border-slate-300", "hover:bg-slate-50");
+      });
+      document.querySelectorAll(".panel").forEach(p => {
+        p.classList.add("hidden");
+        p.classList.remove("block");
+      });
+
+      btn.classList.remove("bg-white", "text-slate-700", "border-slate-300", "hover:bg-slate-50");
+      btn.classList.add("bg-teal-700", "text-white", "border-teal-700", "shadow-xs");
+
+      const target = document.getElementById("tab-" + tabName);
+      if (target) {
+        target.classList.remove("hidden");
+        target.classList.add("block");
+      }
+
+      if (tabName === "favorites") {
+        renderFavorites();
+      }
+    }
+
+    // Рендер быстрых сценариев «5–10 минут из заморозки»
+    function renderQuickScenarios() {
+      const grid = document.getElementById("quick-scenarios-grid");
+      grid.innerHTML = QUICK_SCENARIOS.map(sc => `
+        <button
+          type="button"
+          onclick='applyQuickScenario("${sc.id}")'
+          class="text-left bg-white hover:bg-teal-50/50 border border-slate-200 hover:border-teal-600 rounded-xl p-3.5 transition cursor-pointer flex flex-col justify-between gap-2 shadow-2xs"
+        >
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md text-xs font-bold bg-teal-100 text-teal-900 mb-1.5">
+              ${escapeHtml(sc.badge)}
+            </span>
+            <div class="text-sm font-bold text-slate-900 leading-snug">
+              ${escapeHtml(sc.title)}
+            </div>
+          </div>
+          <div class="text-xs text-slate-500">
+            Продукты: ${escapeHtml(sc.ingredients.join(", "))}
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function applyQuickScenario(scenarioId) {
+      const sc = QUICK_SCENARIOS.find(s => s.id === scenarioId);
+      if (!sc) return;
+
+      selectedIngredients = [...sc.ingredients];
+      document.getElementById("dish-type").value = sc.dishType;
+      document.getElementById("state-select").value = sc.state;
+
+      renderQuickChips();
+      renderSelectedIngredients();
+      checkPressureSafety();
+      generatePressureRecipes();
+      showToast(`Подставлен сценарий: «${sc.title}»`);
+    }
+
+    // Рендер чипсов продуктов
+    function renderQuickChips() {
+      const container = document.getElementById("quick-chips");
+      container.innerHTML = "";
+      QUICK_CHIPS.forEach(item => {
+        const active = selectedIngredients.some(s => s.toLowerCase() === item.toLowerCase());
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "px-3 py-1 rounded-full text-xs font-medium border border-teal-700 bg-teal-700 text-white transition cursor-pointer"
+          : "px-3 py-1 rounded-full text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:border-teal-600 hover:bg-teal-50 transition cursor-pointer";
+        btn.textContent = item;
+        btn.onclick = () => toggleIngredient(item);
+        container.appendChild(btn);
+      });
+    }
+
+    function toggleIngredient(name) {
+      const idx = selectedIngredients.findIndex(s => s.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) {
+        selectedIngredients.splice(idx, 1);
+      } else {
+        selectedIngredients.push(name);
+      }
+      renderQuickChips();
+      renderSelectedIngredients();
+      checkPressureSafety();
+    }
+
+    function addIngredientFromInput() {
+      const input = document.getElementById("ing-input");
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      raw.split(",").map(p => p.trim()).filter(Boolean).forEach(part => {
+        const formatted = part.charAt(0).toUpperCase() + part.slice(1);
+        if (!selectedIngredients.some(s => s.toLowerCase() === formatted.toLowerCase())) {
+          selectedIngredients.push(formatted);
+        }
+      });
+
+      input.value = "";
+      renderQuickChips();
+      renderSelectedIngredients();
+      checkPressureSafety();
+    }
+
+    function removeIngredient(idx) {
+      selectedIngredients.splice(idx, 1);
+      renderQuickChips();
+      renderSelectedIngredients();
+      checkPressureSafety();
+    }
+
+    function clearSelection() {
+      selectedIngredients = [];
+      renderQuickChips();
+      renderSelectedIngredients();
+      checkPressureSafety();
+      document.getElementById("results-area").innerHTML = "";
+    }
+
+    function renderSelectedIngredients() {
+      const box = document.getElementById("selected-ings");
+      if (selectedIngredients.length === 0) {
+        box.innerHTML = '<span class="text-xs text-slate-500">Выберите продукты чипсами, введите свои или нажмите на быстрый сценарий выше.</span>';
+        return;
+      }
+      box.innerHTML = selectedIngredients.map((item, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-teal-600 text-slate-900 text-xs sm:text-sm font-medium">
+          ${escapeHtml(item)}
+          <button
+            type="button"
+            title="Удалить"
+            onclick="removeIngredient(${idx})"
+            class="text-red-600 hover:text-red-800 font-bold text-base leading-none ml-0.5 cursor-pointer"
+          >&times;</button>
+        </span>
+      `).join("");
+    }
+
+    // Проверка особенностей давления (пенообразование гороха/круп, замороженные брикеты)
+    function checkPressureSafety() {
+      const noteEl = document.getElementById("pressure-safety-note");
+      const joined = selectedIngredients.join(" ").toLowerCase();
+      const notes = [];
+
+      if (joined.includes("горох") || joined.includes("фасол") || joined.includes("нут") || joined.includes("рис") || joined.includes("перлов")) {
+        notes.push("Горох и крупы при кипении дают пену и увеличиваются в объёме: не заполняйте чашу выше 1/2 уровня, добавьте каплю масла и используйте естественный сброс давления.");
+      }
+      if (joined.includes("бульон") || joined.includes("замороз")) {
+        notes.push("Для замороженных брикетов бульона или продуктов добавьте немного жидкой основы при старте, чтобы скороварка ровно набрала давление без ошибки перегрева.");
+      }
+
+      if (notes.length > 0) {
+        noteEl.classList.remove("hidden");
+        noteEl.innerHTML = `<strong class="font-bold block mb-1">Подсказка по работе скороварки с выбранным набором:</strong>` +
+          notes.map(n => `<div class="mt-0.5">• ${escapeHtml(n)}</div>`).join("");
+      } else {
+        noteEl.classList.add("hidden");
+        noteEl.innerHTML = "";
+      }
+    }
+
+    // Классификация ингредиентов для построения рецептов
+    function analyzeIngredients(list) {
+      const brothKeys = ["бульон", "основа", "заправк"];
+      const grainKeys = ["рис", "гречк", "перлов", "пшено", "булгур", "кускус", "макарон", "вермишел"];
+      const legumeKeys = ["горох", "чечевиц", "фасол", "нут"];
+      const meatKeys = ["курин", "куриц", "филе", "бедро", "говядин", "свинин", "индейк", "фарш", "копчён", "копчен", "сосиск", "колбас", "рёбр", "ребр", "горбуш", "рыб", "креветк", "морепродукт", "кальмар"];
+      const vegKeys = ["свёкл", "свекл", "капуст", "морков", "лук", "перец", "томат", "кабач", "броккол", "цветн", "зелен", "укроп", "петрушк", "чеснок", "гриб", "картоф"];
+
+      const groups = {
+        broths: [],
+        grains: [],
+        legumes: [],
+        proteins: [],
+        vegetables: [],
+        other: []
+      };
+
+      list.forEach(item => {
+        const l = item.toLowerCase();
+        if (brothKeys.some(k => l.includes(k))) groups.broths.push(item);
+        else if (grainKeys.some(k => l.includes(k))) groups.grains.push(item);
+        else if (legumeKeys.some(k => l.includes(k))) groups.legumes.push(item);
+        else if (meatKeys.some(k => l.includes(k))) groups.proteins.push(item);
+        else if (vegKeys.some(k => l.includes(k))) groups.vegetables.push(item);
+        else groups.other.push(item);
+      });
+
+      return groups;
+    }
+
+    // Генерация пошаговых рецептов строго из выбранных продуктов
+    function generatePressureRecipes() {
+      const dishType = document.getElementById("dish-type").value;
+      const portions = parseInt(document.getElementById("portions-select").value, 10) || 4;
+      const state = document.getElementById("state-select").value;
+      const bowlVol = parseInt(document.getElementById("bowl-volume").value, 10) || 5;
+      const resultsArea = document.getElementById("results-area");
+
+      if (selectedIngredients.length === 0) {
+        resultsArea.innerHTML = `
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm">
+            Сначала выберите хотя бы один продукт или нажмите на быстрый сценарий «5–10 минут из заморозки» выше.
+          </div>
+        `;
+        return;
+      }
+
+      const g = analyzeIngredients(selectedIngredients);
+      const isFrozenMode = state === "frozen" || state === "mixed" || g.broths.length > 0;
+      const safeFillLiters = (bowlVol * 0.65).toFixed(1).replace(".", ",");
+      const recipes = [];
+
+      const allUserItems = selectedIngredients;
+      const mainProteins = g.proteins.length > 0 ? g.proteins : [];
+      const mainStarches = [...g.grains, ...g.legumes];
+      const mainVegs = g.vegetables;
+      const mainBroths = g.broths;
+
+      // 1. Суповой сценарий (если есть бульон, крупа/бобовые, белок или овощи)
+      if (mainBroths.length > 0 || mainStarches.length > 0 || mainProteins.length > 0 || mainVegs.length > 0) {
+        const hasPeaOrGrain = g.legumes.length > 0 || g.grains.length > 0;
+        const hasSmokedOrMeat = mainProteins.some(p => /копч|сосиск|колбас|говяд|курин|горбуш|рыб/i.test(p));
+        const baseMinutes = g.legumes.length > 0 ? 18 : (hasSmokedOrMeat ? 12 : 7);
+        const pressureMinutes = isFrozenMode ? baseMinutes + 3 : baseMinutes;
+        const liquidMl = portions * 250;
+        const liquidFormatted = liquidMl >= 1000 ? `${(liquidMl / 1000).toFixed(2).replace(/\.00$/, "").replace(".", ",")} л` : `${liquidMl} мл`;
+
+        const soupTitle = g.legumes.length > 0
+          ? `Наваристый суп с бобовыми (${[...g.legumes, ...mainProteins, ...mainVegs].slice(0, 4).join(", ")})`
+          : (mainBroths.length > 0
+              ? `Быстрый суп на основе «${mainBroths[0]}» (${[...mainStarches, ...mainProteins, ...mainVegs].filter(x => x !== mainBroths[0]).slice(0, 3).join(", ") || "овощи и добавки"})`
+              : `Ароматный суп в скороварке (${allUserItems.slice(0, 4).join(", ")})`);
+
+        const ingLines = [];
+        if (mainBroths.length > 0) {
+          ingLines.push({ name: `${mainBroths[0]} (брикеты / основа)`, amount: `${portions} порц. (${liquidFormatted} жидкости)`, fromUser: true });
+        } else {
+          ingLines.push({ name: "Бульон или вода (жидкая основа для давления)", amount: liquidFormatted, fromUser: false });
+        }
+        mainProteins.forEach(p => {
+          ingLines.push({ name: p, amount: `${portions * 90} г`, fromUser: true });
+        });
+        mainStarches.forEach(s => {
+          ingLines.push({ name: s, amount: `${portions * 45} г`, fromUser: true });
+        });
+        mainVegs.forEach(v => {
+          ingLines.push({ name: v, amount: `${portions * 70} г`, fromUser: true });
+        });
+        g.other.forEach(o => {
+          ingLines.push({ name: o, amount: `${portions * 60} г`, fromUser: true });
+        });
+        ingLines.push({ name: "Соль, лавровый лист, перец и капля масла (при пенящихся крупах/бобовых)", amount: "по вкусу", fromUser: false });
+
+        const steps = [
+          mainBroths.length > 0
+            ? `Положите замороженные брикеты «${mainBroths[0]}» на дно чаши и влейте около 150–250 мл тёплой воды или бульона, чтобы основа быстрее прогрелась без пригорания.`
+            : `Влейте в чашу ${liquidFormatted} бульона или воды (не выше отметки MAX / ~${safeFillLiters} л для чаши ${bowlVol} л).`,
+          `Добавьте выбранные продукты (${allUserItems.join(", ")}), соль и специи. Если есть крупа или горох — добавьте 1 ч. л. масла для уменьшения пены.`,
+          `Закройте крышку, проверьте клапан давления и готовьте под высоким давлением ${pressureMinutes} мин${isFrozenMode ? " (с поправкой +3 мин на заморозку/холодный старт)" : ""}.`,
+          hasPeaOrGrain
+            ? `Сделайте естественный сброс давления 10–15 минут, затем аккуратно стравите остаток пара и откройте крышку.`
+            : `Дайте давлению сброситься естественно 5–7 минут (или аккуратно выпустите пар), перемешайте суп и разлейте по тарелкам.`
+        ];
+
+        recipes.push({
+          id: "soup-" + allUserItems.join("-"),
+          type: "soup",
+          title: soupTitle,
+          portionsText: `${portions} порц. (чаша ${bowlVol} л, безопасно до ~${safeFillLiters} л)`,
+          pressureTime: `${pressureMinutes} мин под давлением`,
+          frozenNote: isFrozenMode ? `Поправка на заморозку учтена (+3 мин к базовому времени ${baseMinutes} мин)` : "Режим для свежих продуктов",
+          liquidAmount: liquidFormatted,
+          releaseMethod: hasPeaOrGrain ? "Естественный сброс 10–15 мин (защита от пены и брызг)" : "Естественный сброс 5–7 мин / аккуратный выпуск пара",
+          ingredients: ingLines,
+          steps
+        });
+      }
+
+      // 2. Сценарий второго блюда / тушения (если есть мясо/рыба/сосиски/овощи/другие продукты)
+      if (mainProteins.length > 0 || mainVegs.length > 0 || g.other.length > 0) {
+        const hasFish = mainProteins.some(p => /горбуш|рыб|креветк|морепродукт|кальмар/i.test(p));
+        const hasBeef = mainProteins.some(p => /говяд|свинин/i.test(p));
+        const baseMainMin = hasBeef ? 22 : (hasFish ? 5 : 10);
+        const pressureMainMin = isFrozenMode ? baseMainMin + 3 : baseMainMin;
+        const stewLiquidMl = Math.max(150, portions * 50);
+
+        const mainTitle = `Тушёное блюдо в скороварке (${[...mainProteins, ...mainVegs, ...g.other].slice(0, 4).join(", ")})`;
+        const mainIngs = [
+          ...mainProteins.map(p => ({ name: p, amount: `${portions * 120} г`, fromUser: true })),
+          ...mainVegs.map(v => ({ name: v, amount: `${portions * 90} г`, fromUser: true })),
+          ...g.other.map(o => ({ name: o, amount: `${portions * 80} г`, fromUser: true })),
+          { name: "Жидкость для пара (бульон, вода или томатный соус)", amount: `${stewLiquidMl} мл`, fromUser: false },
+          { name: "Масло растительное, соль и любимые специи", amount: "по вкусу", fromUser: false }
+        ];
+
+        const mainSteps = [
+          `Подготовьте выбранные ингредиенты (${[...mainProteins, ...mainVegs, ...g.other].join(", ")}). При желании можно слегка прогреть овощи или мясо на режиме «Жарка» 3–4 минуты.`,
+          `Уложите продукты в чашу и влейте ${stewLiquidMl} мл жидкости (необходимый минимум для стабильного набора давления и защиты от пригорания).`,
+          `Закройте крышку и готовьте под высоким давлением ${pressureMainMin} мин${isFrozenMode ? " (учтена поправка на заморозку)" : ""}.`,
+          hasFish
+            ? `Через 5 минут после завершения аккуратно выпустите остаток пара, чтобы рыба сохранила сочность и форму.`
+            : `Оставьте давление сбрасываться естественно 7–10 минут, затем откройте крышку и перемешайте.`
+        ];
+
+        recipes.push({
+          id: "main-" + allUserItems.join("-"),
+          type: "main",
+          title: mainTitle,
+          portionsText: `${portions} порц. (чаша ${bowlVol} л, безопасно до ~${safeFillLiters} л)`,
+          pressureTime: `${pressureMainMin} мин под давлением`,
+          frozenNote: isFrozenMode ? `Поправка на заморозку учтена (+3 мин к базовому времени ${baseMainMin} мин)` : "Режим для свежих продуктов",
+          liquidAmount: `${stewLiquidMl} мл`,
+          releaseMethod: hasFish ? "Аккуратный выпуск пара через 5 мин" : "Естественный сброс 7–10 мин",
+          ingredients: mainIngs,
+          steps: mainSteps
+        });
+      }
+
+      // 3. Гарнирный / крупяной / овощной сценарий (если есть крупы, бобовые или овощи)
+      if (mainStarches.length > 0 || mainVegs.length > 0) {
+        const hasLegume = g.legumes.length > 0;
+        const baseSideMin = hasLegume ? 15 : 6;
+        const pressureSideMin = isFrozenMode ? baseSideMin + 2 : baseSideMin;
+        const sideLiquidMl = portions * 140;
+
+        const sideTitle = `Гарнир / основа из выбранных продуктов (${[...mainStarches, ...mainVegs].slice(0, 4).join(", ")})`;
+        const sideIngs = [
+          ...mainStarches.map(s => ({ name: s, amount: `${portions * 65} г`, fromUser: true })),
+          ...mainVegs.map(v => ({ name: v, amount: `${portions * 85} г`, fromUser: true })),
+          { name: "Бульон или вода для варки под давлением", amount: `${sideLiquidMl} мл`, fromUser: false },
+          { name: "Соль и масло (сливочное или растительное)", amount: "по вкусу", fromUser: false }
+        ];
+
+        const sideSteps = [
+          `Промойте крупу/бобовые и подготовьте овощи (${[...mainStarches, ...mainVegs].join(", ")}).`,
+          `Загрузите в чашу, влейте ${sideLiquidMl} мл жидкости, добавьте соль и немного масла.`,
+          `Готовьте под давлением ${pressureSideMin} мин${isFrozenMode ? " (с поправкой на заморозку)" : ""}.`,
+          `Дайте давлению спасть естественно 10 минут — так гарнир пропитается и получится рассыпчатым.`
+        ];
+
+        recipes.push({
+          id: "side-" + allUserItems.join("-"),
+          type: "side",
+          title: sideTitle,
+          portionsText: `${portions} порц. (чаша ${bowlVol} л, безопасно до ~${safeFillLiters} л)`,
+          pressureTime: `${pressureSideMin} мин под давлением`,
+          frozenNote: isFrozenMode ? `Поправка на заморозку учтена (+2 мин)` : "Режим для свежих продуктов",
+          liquidAmount: `${sideLiquidMl} мл`,
+          releaseMethod: "Естественный сброс 10 мин",
+          ingredients: sideIngs,
+          steps: sideSteps
+        });
+      }
+
+      // 4. Экспресс-сценарий «5–7 минут» из замороженного бульона и быстрых добавок
+      const fastMinutes = isFrozenMode ? 7 : 5;
+      const fastLiquidMl = portions * 220;
+      recipes.push({
+        id: "fast-" + allUserItems.join("-"),
+        type: "soup",
+        title: `Экспресс-вариант (5–7 мин): быстрый сбор из «${allUserItems[0]}» и выбранных продуктов`,
+        portionsText: `${portions} порц. (чаша ${bowlVol} л, безопасно до ~${safeFillLiters} л)`,
+        pressureTime: `${fastMinutes} мин под давлением`,
+        frozenNote: isFrozenMode ? "Учтён быстрый старт из заморозки / холодильника" : "Экспресс-режим",
+        liquidAmount: `${fastLiquidMl} мл`,
+        releaseMethod: "Естественный сброс 5 мин или осторожный выпуск пара",
+        ingredients: [
+          ...allUserItems.map(item => ({ name: item, amount: `${portions * 80} г / порц.`, fromUser: true })),
+          { name: "Бульон или горячая вода (если мало жидкой основы)", amount: `${fastLiquidMl} мл`, fromUser: false },
+          { name: "Соль, зелень, специи по вкусу", amount: "по вкусу", fromUser: false }
+        ],
+        steps: [
+          `Сложите выбранные продукты (${allUserItems.join(", ")}) в чашу скороварки и влейте ${fastLiquidMl} мл жидкости (если используете замороженный бульон, добавьте немного воды для быстрого прогрева).`,
+          `Закройте крышку и включите высокое давление на ${fastMinutes} минут — идеально, когда нужно горячее блюдо без долгого ожидания.`,
+          `Сделайте сброс давления (5 минут естественно или аккуратно выпустите пар), проверьте на соль и подавайте.`
+        ]
+      });
+
+      const filtered = dishType === "all" ? recipes : recipes.filter(r => r.type === dishType);
+
+      if (filtered.length === 0) {
+        resultsArea.innerHTML = `
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm">
+            Для выбранного типа блюда («${escapeHtml(document.getElementById("dish-type").selectedOptions[0].text)}») из текущего набора продуктов рецептов не нашлось. Выберите «Все подходящие варианты» или добавьте подходящий продукт.
+          </div>
+        `;
+        return;
+      }
+
+      resultsArea.innerHTML = `
+        <h3 class="text-lg font-bold text-slate-900">
+          Рецепты под давление скороварки (${filtered.length}):
+        </h3>
+      ` + filtered.map((rec, idx) => {
+        const recPayload = encodeURIComponent(JSON.stringify(rec));
+        return `
+          <article class="bg-white border border-slate-200 border-l-4 border-l-teal-700 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h4 class="text-lg font-bold text-slate-900">${escapeHtml(rec.title)}</h4>
+                <div class="flex flex-wrap gap-2 mt-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-teal-100 text-teal-900">
+                    ⏱ ${escapeHtml(rec.pressureTime)}
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-950">
+                    💧 Жидкость: ${escapeHtml(rec.liquidAmount)}
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800">
+                    🍽 ${escapeHtml(rec.portionsText)}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1.5">
+                  ${escapeHtml(rec.frozenNote)} • <strong>Сброс давления:</strong> ${escapeHtml(rec.releaseMethod)}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="saveRecipeFromEncoded('${recPayload}')"
+                  class="px-3 py-1.5 rounded-xl bg-white hover:bg-teal-50 text-teal-800 border border-teal-600 font-semibold text-xs transition cursor-pointer"
+                >
+                  В избранное
+                </button>
+                <button
+                  type="button"
+                  onclick="downloadRecipeFromEncoded('${recPayload}')"
+                  class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs transition cursor-pointer"
+                >
+                  Скачать .TXT
+                </button>
+              </div>
+            </div>
+
+            <!-- Ингредиенты -->
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Ингредиенты и жидкость
+              </div>
+              <ul class="list-disc pl-5 space-y-1 text-sm text-slate-800">
+                ${rec.ingredients.map(i => `
+                  <li>
+                    <strong>${escapeHtml(i.name)}</strong> — ${escapeHtml(i.amount)}
+                    ${i.fromUser
+                      ? '<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-xs font-semibold border border-teal-200">выбрано</span>'
+                      : '<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs">базовое</span>'}
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+
+            <!-- Пошаговая инструкция -->
+            <div class="pt-3 border-t border-slate-100">
+              <div class="text-xs font-bold uppercase tracking-wider text-teal-800 mb-2">
+                Пошаговое приготовление под давлением
+              </div>
+              <ol class="list-decimal pl-5 space-y-1.5 text-sm text-slate-800 leading-relaxed">
+                ${rec.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+              </ol>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Калькулятор времени варки
+    function populateCalcProducts() {
+      const catKey = document.getElementById("calc-category").value;
+      const prodSelect = document.getElementById("calc-product");
+      const items = COOK_TIME_DATA[catKey] || [];
+
+      prodSelect.innerHTML = items.map((item, index) => `
+        <option value="${index}">${escapeHtml(item.name)}</option>
+      `).join("");
+
+      updateCalculatorResult();
+    }
+
+    function setCalcFrozenState(isFrozen) {
+      calcIsFrozen = isFrozen;
+      const freshBtn = document.getElementById("state-btn-fresh");
+      const frozenBtn = document.getElementById("state-btn-frozen");
+
+      if (isFrozen) {
+        frozenBtn.className = "px-3 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-teal-700 text-white border-teal-700";
+        freshBtn.className = "px-3 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+      } else {
+        freshBtn.className = "px-3 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-teal-700 text-white border-teal-700";
+        frozenBtn.className = "px-3 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+      }
+
+      updateCalculatorResult();
+    }
+
+    function updateCalculatorResult() {
+      const catKey = document.getElementById("calc-category").value;
+      const prodIdx = parseInt(document.getElementById("calc-product").value, 10) || 0;
+      const items = COOK_TIME_DATA[catKey] || [];
+      const item = items[prodIdx] || items[0];
+      const out = document.getElementById("calculator-output");
+
+      if (!item) return;
+
+      const minutes = calcIsFrozen ? item.frozenMin : item.freshMin;
+      const stateLabel = calcIsFrozen ? "Из морозилки (замороженное)" : "Свежее";
+
+      out.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-semibold ${calcIsFrozen ? "bg-sky-100 text-sky-900" : "bg-teal-100 text-teal-900"} mb-1">
+              ${stateLabel}
+            </span>
+            <h3 class="text-lg font-bold text-slate-900">${escapeHtml(item.name)}</h3>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-teal-700 text-white font-bold text-lg text-center shrink-0">
+            ${minutes} мин
+            <span class="block text-[11px] font-normal text-teal-100">под давлением</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 text-sm text-slate-800">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 mb-1">💧 Жидкость для набора давления</div>
+            <p class="leading-relaxed text-slate-700">${escapeHtml(item.liquidRule)}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 mb-1">💨 Способ сброса давления</div>
+            <p class="leading-relaxed text-slate-700">${escapeHtml(item.releaseType)}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">
+          <strong>Практический совет:</strong> ${escapeHtml(item.tip)}
+        </div>
+      `;
+    }
+
+    // Работа с Избранным (localStorage)
+    function saveRecipeFromEncoded(encoded) {
+      try {
+        const rec = JSON.parse(decodeURIComponent(encoded));
+        const entry = {
+          uid: Date.now(),
+          savedAt: formatDateRu(new Date()),
+          ...rec
+        };
+        favorites.unshift(entry);
+        localStorage.setItem("pressure_cooker_favs", JSON.stringify(favorites));
+        updateFavCount();
+        renderFavorites();
+        showToast(`Рецепт «${rec.title}» сохранён в Избранное.`);
+      } catch (e) {
+        showToast("Не удалось сохранить рецепт.", true);
+      }
+    }
+
+    function deleteFavorite(uid) {
+      favorites = favorites.filter(f => f.uid !== uid);
+      try {
+        localStorage.setItem("pressure_cooker_favs", JSON.stringify(favorites));
+      } catch (e) {}
+      updateFavCount();
+      renderFavorites();
+      showToast("Рецепт удалён из Избранного.");
+    }
+
+    function updateFavCount() {
+      document.getElementById("fav-count").textContent = favorites.length;
+    }
+
+    function renderFavorites() {
+      const container = document.getElementById("favorites-list");
+      if (favorites.length === 0) {
+        container.innerHTML = '<div class="text-sm text-slate-500 py-4">Пока нет сохранённых рецептов. Нажмите «В избранное» на любой карточке рецепта.</div>';
+        return;
+      }
+
+      container.innerHTML = favorites.map(fav => `
+        <article class="bg-white border border-slate-200 border-l-4 border-l-teal-700 rounded-2xl p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">${escapeHtml(fav.title)}</h3>
+              <p class="text-xs text-slate-500 mt-1">
+                Сохранено: ${escapeHtml(fav.savedAt || "")} • ${escapeHtml(fav.pressureTime)} • Жидкость: ${escapeHtml(fav.liquidAmount)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="deleteFavorite(${fav.uid})"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-200 font-semibold text-xs transition cursor-pointer"
+            >
+              Удалить
+            </button>
+          </div>
+
+          <div class="pt-3 text-sm text-slate-700">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Сброс давления и шаги</div>
+            <p class="text-xs font-semibold text-slate-800 mb-2">Сброс: ${escapeHtml(fav.releaseMethod)}</p>
+            <ol class="list-decimal pl-5 space-y-1">
+              ${(fav.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+            </ol>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Выгрузка рецептов в .TXT
+    function buildRecipeText(rec) {
+      const lines = [
+        `=== ${rec.title.toUpperCase()} ===`,
+        `Порции / чаша: ${rec.portionsText}`,
+        `Время под давлением: ${rec.pressureTime} (${rec.frozenNote})`,
+        `Жидкость: ${rec.liquidAmount}`,
+        `Сброс давления: ${rec.releaseMethod}`,
+        ``,
+        `ИНГРЕДИЕНТЫ:`,
+        ...(rec.ingredients || []).map(i => `- ${i.name}: ${i.amount}`),
+        ``,
+        `ПОШАГОВОЕ ПРИГОТОВЛЕНИЕ:`,
+        ...(rec.steps || []).map((s, i) => `${i + 1}. ${s}`)
+      ];
+      return lines.join("\n");
+    }
+
+    function downloadRecipeFromEncoded(encoded) {
+      try {
+        const rec = JSON.parse(decodeURIComponent(encoded));
+        triggerTxtDownload(buildRecipeText(rec), "recept_skorowarka.txt");
+        showToast("Рецепт скачивается в формате .TXT.");
+      } catch (e) {
+        showToast("Не удалось сформировать текстовый файл.", true);
+      }
+    }
+
+    function exportAllFavoritesTxt() {
+      if (favorites.length === 0) {
+        showToast("В Избранном пока нет рецептов для выгрузки.", true);
+        return;
+      }
+      const text = favorites.map(buildRecipeText).join("\n\n----------------------------------------\n\n");
+      triggerTxtDownload(text, "izbrannoe_skorowarka.txt");
+      showToast("Все избранные рецепты скачиваются в .TXT.");
+    }
+
+    function triggerTxtDownload(content, filename) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function formatDateRu(date) {
+      const d = String(date.getDate()).padStart(2, "0");
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const y = date.getFullYear();
+      return `${d}.${m}.${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
