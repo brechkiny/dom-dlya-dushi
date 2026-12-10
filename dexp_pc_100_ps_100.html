@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEXP PC-100 / PS-100 — Справочник режимов и давления</title>
+  <!-- Подключаем шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Подключаем Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FAF8F5',
+              100: '#F4F0EA',
+              200: '#EAE4DA',
+            },
+            graphite: {
+              900: '#1F2421',
+              800: '#2D3430',
+              700: '#424B46',
+              600: '#5A645E',
+              500: '#747E78',
+            },
+            sage: {
+              50: '#F2F6F3',
+              100: '#E1ECE4',
+              200: '#C3D8C8',
+              600: '#476B53',
+              700: '#375541',
+              800: '#294031',
+            },
+            amberwarm: {
+              50: '#FDF8EE',
+              100: '#F9EBD0',
+              700: '#8A5A14',
+              800: '#6B440E',
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(31, 36, 33, 0.05), 0 1px 3px -1px rgba(31, 36, 33, 0.04)',
+            card: '0 10px 30px -5px rgba(31, 36, 33, 0.07), 0 2px 6px -1px rgba(31, 36, 33, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Плавный скролл и базовые стили для читаемости */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF8F5;
+      color: #1F2421;
+      overflow-x: hidden;
+    }
+    /* Кастомный стиль полосы прокрутки для таблиц на десктопе */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F0EA;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8C0B4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A99F91;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream-50 text-graphite-900 antialiased selection:bg-sage-200 selection:text-graphite-900">
+
+  <!-- Верхняя шапка приложения -->
+  <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur border-b border-cream-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Название и характеристики модели -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-800 border border-sage-200">
+              DEXP PC-100 / PS-100
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-cream-100 text-graphite-700 border border-cream-200">
+              Чаша 5,7 л · 1000 Вт
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-cream-100 text-graphite-700 border border-cream-200">
+              До 80 кПа · Формат ~6 QT
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-graphite-900">
+            Справочник режимов, давления и времени приготовления
+          </h1>
+          <p class="text-xs sm:text-sm text-graphite-600 max-w-3xl">
+            Практическая памятка с честным разделением подтверждённых правил эксплуатации, значений, требующих сверки по панели/ревизии, и расчётов по опыту скороварок 5,7 л / 6 QT.
+          </p>
+        </div>
+
+        <!-- Главные вкладки навигации -->
+        <nav aria-label="Основные разделы" class="flex p-1 rounded-2xl bg-cream-100 border border-cream-200 self-start lg:self-auto shrink-0">
+          <button
+            id="tab-auto"
+            type="button"
+            onclick="switchMainTab('auto')"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-sage-700 text-white shadow-sm"
+            aria-selected="true"
+          >
+            <span>Автоматические режимы (P01–P15)</span>
+          </button>
+          <button
+            id="tab-manual"
+            type="button"
+            onclick="switchMainTab('manual')"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-graphite-700 hover:text-graphite-900 hover:bg-cream-200/60"
+            aria-selected="false"
+          >
+            <span>Ручной режим и уровни давления</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Баннер честности данных и общей логики работы скороварки -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+    <div class="rounded-2xl bg-amberwarm-50 border border-amberwarm-100 p-4 sm:p-5 shadow-soft">
+      <div class="flex flex-col md:flex-row md:items-start gap-3">
+        <div class="shrink-0 w-8 h-8 rounded-xl bg-amberwarm-100 text-amberwarm-800 flex items-center justify-center font-bold text-sm">
+          i
+        </div>
+        <div class="space-y-1.5 text-xs sm:text-sm text-graphite-800 leading-relaxed">
+          <p class="font-semibold text-graphite-900">
+            Как устроены данные в этом справочнике:
+          </p>
+          <p>
+            Для DEXP PC-100 / PS-100 подтверждены ключевые характеристики и правила работы: рабочее давление устройства до <strong>80 кПа</strong>, автоматический переход в <strong>поддержание тепла (до 2 часов)</strong>, обратный отсчёт времени запускается после набора рабочих параметров, длительность зависит от объёма продуктов и может корректироваться вручную, в режиме <strong>«На пару»</strong> нужна вода и подставка/контейнер, а режим <strong>«Жарка»</strong> работает без давления.
+          </p>
+          <p class="text-graphite-700">
+            Точные заводские минуты, градусы и уровни давления по каждой конкретной ячейке P01–P15 в открытых выдержках инструкции могут быть не зафиксированы или зависеть от ревизии/регулировки — такие позиции помечены статусом <strong>«уточняется по панели/ревизии»</strong> и дополнены практическим ориентиром для чаши 5,7 л / 6 QT.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 1: АВТОМАТИЧЕСКИЕ РЕЖИМЫ (P01–P15)                            -->
+    <!-- ===================================================================== -->
+    <div id="section-auto" class="space-y-6">
+
+      <!-- Панель поиска и фильтрации по категориям -->
+      <div class="rounded-2xl bg-white border border-cream-200 p-4 sm:p-5 shadow-soft space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex-1">
+            <label for="search-programs" class="block text-xs font-semibold uppercase tracking-wider text-graphite-600 mb-1.5">
+              Поиск по коду или названию программы
+            </label>
+            <div class="relative">
+              <input
+                id="search-programs"
+                type="text"
+                oninput="renderProgramsList()"
+                placeholder="Например: P02, птица, мясо, пар, жарка, рис, каша, выпечка..."
+                class="w-full rounded-xl bg-cream-50 border border-cream-200 px-4 py-2.5 text-sm text-graphite-900 placeholder-graphite-500 focus:outline-none focus:ring-2 focus:ring-sage-600 focus:border-sage-600 transition"
+              />
+              <button
+                type="button"
+                onclick="clearProgramSearch()"
+                title="Очистить поиск"
+                class="hidden sm:inline-flex absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-medium text-graphite-600 hover:bg-cream-200 transition"
+                id="clear-search-btn"
+              >
+                Сброс
+              </button>
+            </div>
+          </div>
+
+          <div class="text-xs text-graphite-600 bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 md:self-end">
+            Найдено программ: <strong id="programs-count" class="text-graphite-900">15</strong> из 15
+          </div>
+        </div>
+
+        <!-- Фильтры категорий -->
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-graphite-600 mb-2">
+            Категория программ
+          </span>
+          <div id="category-filters" class="flex flex-wrap gap-2">
+            <!-- Кнопки категорий рендерятся скриптом -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Двухколоночная сетка: список программ слева, детальная карточка с чек-листом справа -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Левая колонка: карточки программ P01–P15 -->
+        <div class="lg:col-span-7 space-y-3" id="programs-list">
+          <!-- Список программ рендерится скриптом -->
+        </div>
+
+        <!-- Правая колонка: выбранная программа и чек-лист подготовки -->
+        <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-4" id="selected-program-panel">
+          <!-- Детальная карточка рендерится скриптом -->
+        </aside>
+      </div>
+
+      <!-- Сводная таблица всех 15 программ для быстрого сравнения -->
+      <div class="rounded-2xl bg-white border border-cream-200 p-4 sm:p-6 shadow-soft space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-graphite-900">Сводная таблица программ P01–P15</h2>
+            <p class="text-xs sm:text-sm text-graphite-600">
+              Нажмите на любую строку, чтобы открыть подробную карточку и чек-лист настройки.
+            </p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-sage-50 text-sage-800 border border-sage-200 self-start sm:self-auto">
+            Автоподогрев: до 2 ч (если не отключён)
+          </span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-cream-200">
+          <table class="min-w-full divide-y divide-cream-200 text-left text-xs sm:text-sm">
+            <thead class="bg-cream-100 text-graphite-800 font-semibold">
+              <tr>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Код</th>
+                <th scope="col" class="py-3 px-3.5">Программа</th>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Статус параметров</th>
+                <th scope="col" class="py-3 px-3.5">Ориентир (5,7 л / 6 QT)</th>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Клапан</th>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Уровень чаши</th>
+              </tr>
+            </thead>
+            <tbody id="programs-table-body" class="divide-y divide-cream-200 bg-white">
+              <!-- Строки таблицы рендерятся скриптом -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 2: РУЧНОЙ РЕЖИМ И УРОВНИ ДАВЛЕНИЯ                             -->
+    <!-- ===================================================================== -->
+    <div id="section-manual" class="hidden space-y-6">
+
+      <!-- Интерактивный переключатель уровней давления -->
+      <div class="rounded-2xl bg-white border border-cream-200 p-4 sm:p-6 shadow-soft space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-graphite-900">Уровни давления в ручном режиме</h2>
+            <p class="text-xs sm:text-sm text-graphite-600">
+              Переключайте уровень давления, чтобы изучить физику процесса, подходящие продукты и базовое время для чаши 5,7 л.
+            </p>
+          </div>
+          <span class="text-xs font-medium px-3 py-1 rounded-full bg-cream-100 text-graphite-700 border border-cream-200 self-start md:self-auto">
+            Максимум модели: до 80 кПа
+          </span>
+        </div>
+
+        <!-- 3 кнопки уровней давления -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="tablist" aria-label="Уровни давления">
+          <button
+            id="btn-pressure-low"
+            type="button"
+            onclick="selectPressureLevel('low')"
+            class="p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between gap-2"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cream-100 text-graphite-700">
+                Уровень 1
+              </span>
+              <span class="text-xs font-semibold text-graphite-600">~30–40 кПа</span>
+            </div>
+            <div>
+              <div class="text-base font-bold text-graphite-900">Низкое давление</div>
+              <div class="text-xs text-graphite-600 mt-0.5">Деликатные продукты, рыба, овощи, мягкая каша</div>
+            </div>
+          </button>
+
+          <button
+            id="btn-pressure-medium"
+            type="button"
+            onclick="selectPressureLevel('medium')"
+            class="p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between gap-2"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cream-100 text-graphite-700">
+                Уровень 2
+              </span>
+              <span class="text-xs font-semibold text-graphite-600">~50–60 кПа</span>
+            </div>
+            <div>
+              <div class="text-base font-bold text-graphite-900">Среднее давление</div>
+              <div class="text-xs text-graphite-600 mt-0.5">Птица, рис, корнеплоды, рагу, сбалансированный режим</div>
+            </div>
+          </button>
+
+          <button
+            id="btn-pressure-high"
+            type="button"
+            onclick="selectPressureLevel('high')"
+            class="p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between gap-2"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cream-100 text-graphite-700">
+                Уровень 3
+              </span>
+              <span class="text-xs font-semibold text-graphite-600">до 80 кПа</span>
+            </div>
+            <div>
+              <div class="text-base font-bold text-graphite-900">Высокое давление (до 80 кПа)</div>
+              <div class="text-xs text-graphite-600 mt-0.5">Говядина, бобовые, костные бульоны, плотные волокна</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Подробное описание выбранного уровня давления -->
+        <div id="pressure-details-box" class="rounded-2xl bg-cream-50 border border-cream-200 p-4 sm:p-5 space-y-4">
+          <!-- Заполняется скриптом -->
+        </div>
+      </div>
+
+      <!-- Интерактивный калькулятор времени и жидкости -->
+      <div class="rounded-2xl bg-white border border-cream-200 p-4 sm:p-6 shadow-soft space-y-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-graphite-900">Калькулятор времени приготовления и жидкости</h2>
+          <p class="text-xs sm:text-sm text-graphite-600">
+            Выберите продукт, вес, форму нарезки и уровень давления — калькулятор пересчитает ориентировочное время под давлением, способ сброса пара и объём жидкости.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Левая часть калькулятора: параметры -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Выбор продукта -->
+            <div>
+              <label for="calc-product" class="block text-xs font-semibold uppercase tracking-wider text-graphite-600 mb-1.5">
+                Продукт или блюдо
+              </label>
+              <select
+                id="calc-product"
+                onchange="calculateCooking()"
+                class="w-full rounded-xl bg-cream-50 border border-cream-200 px-3.5 py-2.5 text-sm font-medium text-graphite-900 focus:outline-none focus:ring-2 focus:ring-sage-600"
+              >
+                <!-- Опции заполняются скриптом -->
+              </select>
+            </div>
+
+            <!-- Выбор уровня давления для калькулятора -->
+            <div>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-graphite-600 mb-1.5">
+                Давление в расчёте
+              </span>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  id="calc-p-low"
+                  onclick="setCalcPressure('low')"
+                  class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition"
+                >
+                  Низкое
+                </button>
+                <button
+                  type="button"
+                  id="calc-p-medium"
+                  onclick="setCalcPressure('medium')"
+                  class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition"
+                >
+                  Среднее
+                </button>
+                <button
+                  type="button"
+                  id="calc-p-high"
+                  onclick="setCalcPressure('high')"
+                  class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition"
+                >
+                  Высокое (до 80 кПа)
+                </button>
+              </div>
+            </div>
+
+            <!-- Вес и нарезка -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="calc-weight" class="text-xs font-semibold uppercase tracking-wider text-graphite-600">
+                    Масса / объём
+                  </label>
+                  <span id="calc-weight-label" class="text-sm font-bold text-sage-800">800 г</span>
+                </div>
+                <input
+                  id="calc-weight"
+                  type="range"
+                  min="200"
+                  max="2000"
+                  step="100"
+                  value="800"
+                  oninput="calculateCooking()"
+                  class="w-full accent-sage-700 cursor-pointer"
+                />
+                <div class="flex justify-between text-[11px] text-graphite-500 mt-1">
+                  <span>200 г</span>
+                  <span>1000 г</span>
+                  <span>2000 г</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="calc-cut" class="block text-xs font-semibold uppercase tracking-wider text-graphite-600 mb-1.5">
+                  Нарезка / состояние
+                </label>
+                <select
+                  id="calc-cut"
+                  onchange="calculateCooking()"
+                  class="w-full rounded-xl bg-cream-50 border border-cream-200 px-3.5 py-2.5 text-sm font-medium text-graphite-900 focus:outline-none focus:ring-2 focus:ring-sage-600"
+                >
+                  <option value="small">Мелко / кусочки 2–3 см</option>
+                  <option value="medium" selected>Средне / стандартная порция</option>
+                  <option value="large">Крупно / целым куском</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Состояние продукта (свежий / замороженный / замоченный) -->
+            <div>
+              <label for="calc-state" class="block text-xs font-semibold uppercase tracking-wider text-graphite-600 mb-1.5">
+                Исходное состояние продукта
+              </label>
+              <select
+                id="calc-state"
+                onchange="calculateCooking()"
+                class="w-full rounded-xl bg-cream-50 border border-cream-200 px-3.5 py-2.5 text-sm font-medium text-graphite-900 focus:outline-none focus:ring-2 focus:ring-sage-600"
+              >
+                <option value="fresh" selected>Охлаждённый / свежий / сухой (базовый)</option>
+                <option value="frozen">Из морозилки (+25–35% ко времени)</option>
+                <option value="soaked">Предварительно замоченный (-35% времени для круп/бобовых)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Правая часть калькулятора: результат расчёта -->
+          <div class="lg:col-span-5 rounded-2xl bg-sage-50 border border-sage-200 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-sage-800">
+                  Ориентировочный расчёт
+                </span>
+                <span id="calc-fill-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-sage-800 border border-sage-200">
+                  До 2/3 чаши
+                </span>
+              </div>
+
+              <div class="flex items-baseline gap-2 pt-1">
+                <span id="calc-result-minutes" class="text-4xl font-bold text-graphite-900">12 мин</span>
+                <span class="text-xs text-graphite-600">под давлением (после набора)</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                <div class="rounded-xl bg-white border border-sage-200/80 p-3">
+                  <div class="text-[11px] font-semibold uppercase text-graphite-500">Жидкость</div>
+                  <div id="calc-result-liquid" class="text-sm font-bold text-graphite-900 mt-0.5">200–300 мл</div>
+                </div>
+                <div class="rounded-xl bg-white border border-sage-200/80 p-3">
+                  <div class="text-[11px] font-semibold uppercase text-graphite-500">Сброс пара</div>
+                  <div id="calc-result-release" class="text-sm font-bold text-graphite-900 mt-0.5">NPR 10 мин</div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-white/90 border border-sage-200/80 p-3 text-xs text-graphite-700 leading-relaxed">
+                <span class="font-semibold text-graphite-900">Совет для DEXP PC-100:</span>
+                <span id="calc-result-tip">
+                  Время отсчитывается после выхода на рабочее давление. Не забудьте о времени на нагрев и набор пара (обычно 7–14 минут в зависимости от объёма жидкости).
+                </span>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-graphite-600 border-t border-sage-200 pt-3">
+              Расчёт носит справочный характер на основе практики скороварок 5,7 л / 6 QT и требует корректировки по плотности продукта и желаемой мягкости.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Справочная таблица времени разных продуктов по уровням давления -->
+      <div class="rounded-2xl bg-white border border-cream-200 p-4 sm:p-6 shadow-soft space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-graphite-900">Шпаргалка времени для разных продуктов (ориентир 5,7 л / 6 QT)</h2>
+            <p class="text-xs sm:text-sm text-graphite-600">
+              Базовые ориентиры в минутах под давлением после выхода на режим. Нажмите на продукт, чтобы подставить его в калькулятор выше.
+            </p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-cream-200">
+          <table class="min-w-full divide-y divide-cream-200 text-left text-xs sm:text-sm">
+            <thead class="bg-cream-100 text-graphite-800 font-semibold">
+              <tr>
+                <th scope="col" class="py-3 px-3.5">Продукт</th>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Низкое давление</th>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Среднее давление</th>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Высокое (до 80 кПа)</th>
+                <th scope="col" class="py-3 px-3.5 whitespace-nowrap">Сброс пара</th>
+                <th scope="col" class="py-3 px-3.5">Примечание</th>
+              </tr>
+            </thead>
+            <tbody id="products-table-body" class="divide-y divide-cream-200 bg-white">
+              <!-- Заполняется скриптом -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Памятка по безопасности и поведению пара -->
+      <div class="rounded-2xl bg-white border border-cream-200 p-4 sm:p-6 shadow-soft space-y-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-graphite-900">Безопасность, работа с паром и уход за чашей</h2>
+          <p class="text-xs sm:text-sm text-graphite-600">
+            Главные правила безопасной эксплуатации скороварки под давлением и сохранения ресурса прибора.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- NPR vs QPR -->
+          <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-graphite-900">Естественный (NPR) vs Быстрый выпуск пара (QPR)</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-graphite-700 leading-relaxed list-disc pl-4">
+              <li>
+                <strong>Естественный выпуск (NPR):</strong> прибор остывает сам, давление падает плавно. Обязателен для мяса крупными кусками, бульонов, бобовых, каш и пенящихся блюд — снижает риск выброса пены и жидкости через клапан и доводит волокна до мягкости.
+              </li>
+              <li>
+                <strong>Быстрый выпуск (QPR):</strong> принудительный сброс пара после завершения цикла. Подходит для овощей, брокколи, рыбы, яиц и деликатных гарниров, чтобы они не переварились от остаточного тепла. Держите руки и лицо в стороне от струи пара.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Клапан, уплотнитель и крышка -->
+          <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-graphite-900">Поплавковый клапан, уплотнитель и открытие крышки</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-graphite-700 leading-relaxed list-disc pl-4">
+              <li>
+                <strong>Поплавковый клапан:</strong> при наборе давления поднимается вверх и блокирует крышку. Пока шток поднят, внутри сохраняется избыточное давление — крышку открывать нельзя.
+              </li>
+              <li>
+                <strong>Уплотнительное кольцо и антипригарная чаша:</strong> перед каждой готовкой проверяйте, ровно ли сидит силиконовое кольцо и не забит ли паровой канал. Используйте бережные лопатки, чтобы не поцарапать покрытие чаши 5,7 л.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Короткий футер -->
+  <footer class="border-t border-cream-200 bg-cream-100/60 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-graphite-600">
+      <span>Справочник по мультиварке-скороварке DEXP PC-100 / PS-100 (5,7 л · 1000 Вт · до 80 кПа).</span>
+      <span>Перед началом работы убедитесь, что поплавковый клапан опустился и давление полностью сброшено.</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ДАННЫЕ И ИНТЕРАКТИВНАЯ ЛОГИКА                                        -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Данные автоматических программ P01–P15 для DEXP PC-100 / PS-100.
+     * Для каждой программы честно указано:
+     * - statusLabel: статус параметров ("Подтверждено правило" или "Уточняется по панели/ревизии")
+     * - confirmedFacts: что подтверждено характеристиками и логикой работы устройства
+     * - panelOrRevisionNote: что требует сверки по конкретной панели/ревизии
+     * - practicalGuide: практический ориентир по времени/температуре/давлению на основе опыта 5,7 л / 6 QT
+     * - valvePos: положение клапана ("Давление (закрыт)" или "Открыт / без давления")
+     * - fillLevel: уровень заполнения чаши ("До 1/2 чаши" или "До 2/3 чаши")
+     * - steamRelease: рекомендуемый способ сброса пара
+     * - checklist: массив шагов проверки перед запуском
+     */
+    const PROGRAMS = [
+      {
+        code: "P01",
+        name: "Мясо",
+        category: "meat_poultry",
+        categoryLabel: "Мясо и птица",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Рабочее давление скороварки — до 80 кПа; обратный отсчёт начинается после набора рабочих параметров.",
+          "По завершении цикла включается поддержание тепла (до 2 часов), если функция не отключена."
+        ],
+        panelOrRevisionNote: "Заводские минуты, точный уровень давления и температурный профиль по ячейке P01 уточняются по панели конкретной ревизии или задаются вручную.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: говядина кусками 25–35 мин, свинина 15–25 мин под высоким давлением + естественный сброс пара (NPR) 10–15 мин.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "До 2/3 чаши",
+        steamRelease: "NPR 10–15 мин (естественный)",
+        checklist: [
+          "Налейте достаточно жидкости/бульона (обычно от 150–250 мл), чтобы прибор вышел на рабочее давление без пригорания.",
+          "Не заполняйте чашу выше отметки 2/3.",
+          "Убедитесь, что уплотнительное кольцо и паровой клапан чистые и установлены правильно."
+        ]
+      },
+      {
+        code: "P02",
+        name: "Птица",
+        category: "meat_poultry",
+        categoryLabel: "Мясо и птица",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "После выхода на рабочие параметры запускается таймер обратного отсчёта; длительность зависит от объёма мяса и жидкости.",
+          "По окончании работы доступен автоподогрев до 2 часов."
+        ],
+        panelOrRevisionNote: "Точные заводские минуты и заданный уровень давления/температуры для P02 «Птица» уточняются по панели/ревизии или настраиваются вручную.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: филе/кусочки без кости — 6–10 мин, бедра/голени — 10–15 мин, целая птица (~1,2–1,5 кг) — 20–25 мин; после сигнала дайте 5–10 мин NPR.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "До 2/3 чаши",
+        steamRelease: "NPR 5–10 мин, затем остаток пара",
+        checklist: [
+          "Учтите толщину кусков и наличие кости: филе готовится быстрее, целая тушка требует больше времени и жидкости.",
+          "Проверьте наличие жидкости на дне (минимум ~150–200 мл).",
+          "После завершения программы не открывайте крышку до полного падения поплавка."
+        ]
+      },
+      {
+        code: "P03",
+        name: "Овощи",
+        category: "grains_sides",
+        categoryLabel: "Гарниры и крупы",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Длительность зависит от количества и плотности овощей, отсчёт начинается после набора параметров.",
+          "После завершения возможен переход в поддержание тепла до 2 часов (лучше не затягивать с выгрузкой нежных овощей)."
+        ],
+        panelOrRevisionNote: "Заводская длительность и уровень давления по программе P03 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: картофель кусочками — 4–6 мин, морковь — 4–6 мин, свёкла целиком/крупно — 20–30 мин, брокколи/цветная капуста — 1–2 мин с быстрым выпуском пара (QPR).",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "До 1/2 чаши (если склонны развариваться)",
+        steamRelease: "QPR (быстрый выпуск для сохранения цвета и формы)",
+        checklist: [
+          "Режьте овощи примерно одинаково, чтобы они приготовились равномерно.",
+          "Для нежных овощей используйте быстрый сброс пара и не оставляйте их долго на автоподогреве.",
+          "При большом объёме овощей придерживайтесь правила заполнения не выше 1/2–2/3."
+        ]
+      },
+      {
+        code: "P04",
+        name: "На пару",
+        category: "no_pressure_steam",
+        categoryLabel: "Без давления / Жарка и пар",
+        statusType: "confirmed_rule",
+        statusBadge: "Подтверждено правило",
+        confirmedFacts: [
+          "Для режима «На пару» обязательно требуется вода на дне чаши и паровая подставка/контейнер.",
+          "Продукты размещаются над водой, чтобы не касались кипящего слоя напрямую."
+        ],
+        panelOrRevisionNote: "Точное заводское время по умолчанию и конкретный температурно-силовой профиль P04 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: налейте ~250–350 мл воды; рыба и пельмени/манты — 6–10 мин, овощи — 2–7 мин, куриные грудки — 8–12 мин.",
+        valvePos: "По инструкции модели (обычно контроль пара / аккуратный выпуск)",
+        fillLevel: "Вода на дне (~250–350 мл), продукты в корзине",
+        steamRelease: "Осторожно, горячий пар; при давлении — по состоянию клапана",
+        checklist: [
+          "Обязательно налейте воду на дно чаши и установите контейнер/подставку для пара.",
+          "Следите, чтобы уровень воды не доставал до дна корзины с продуктами.",
+          "Будьте осторожны с горячим паром при снятии крышки и извлечении корзины."
+        ]
+      },
+      {
+        code: "P05",
+        name: "Жарка",
+        category: "no_pressure_steam",
+        categoryLabel: "Без давления / Жарка и пар",
+        statusType: "confirmed_rule",
+        statusBadge: "Подтверждено правило",
+        confirmedFacts: [
+          "В режиме «Жарка» нельзя использовать режим под давлением — готовка идёт в открытой чаше или без герметизации под давлением.",
+          "Подходит для обжаривания лука, мяса, специй и выпаривания лишней жидкости перед включением программ под давлением."
+        ],
+        panelOrRevisionNote: "Точная температура нагрева и длительность цикла по умолчанию уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: 5–12 мин с периодическим помешиванием; используйте силиконовую или деревянную лопатку, чтобы беречь антипригарное покрытие.",
+        valvePos: "Без давления (крышка открыта / не заперта под давлением)",
+        fillLevel: "До 1/2 чаши для удобного помешивания",
+        steamRelease: "Пар выходит свободно в процессе обжарки",
+        checklist: [
+          "Не закрывайте крышку для создания давления в режиме «Жарка».",
+          "Используйте бережную лопатку, чтобы не повредить антипригарное покрытие чаши.",
+          "После обжарки при необходимости снимите прижарки лопаткой с добавлением жидкости (деглазировка), чтобы избежать ошибки пригорания."
+        ]
+      },
+      {
+        code: "P06",
+        name: "Суп / Бульон",
+        category: "meat_poultry",
+        categoryLabel: "Мясо и птица",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Обратный отсчёт времени стартует после набора рабочих параметров; после завершения активен автоподогрев до 2 часов.",
+          "При кипении бульонов и супов важно соблюдать допустимый уровень заполнения."
+        ],
+        panelOrRevisionNote: "Заводское время и уровень давления по ячейке P06 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: овощной/куриный суп — 8–12 мин, костный/мясной бульон — 25–45 мин, естественный сброс пара (NPR) 10–15 мин.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "Не выше 2/3 чаши (для пенящихся/крупяных — до 1/2)",
+        steamRelease: "NPR 10–15 мин (обязательно при большом объёме жидкости)",
+        checklist: [
+          "Не наливайте жидкость выше отметки 2/3 (а при добавлении круп/бобовых — не выше 1/2).",
+          "Дождитесь естественного снижения давления, чтобы бульон не выплеснулся через клапан.",
+          "Не закладывайте сразу слишком мелкую/разваривающуюся вермишель до сброса давления — лучше добавить после."
+        ]
+      },
+      {
+        code: "P07",
+        name: "Рис / крупы",
+        category: "grains_sides",
+        categoryLabel: "Гарниры и крупы",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Длительность зависит от вида и объёма крупы; отсчёт идёт после выхода на рабочие параметры.",
+          "По окончании включается поддержание тепла до 2 часов."
+        ],
+        panelOrRevisionNote: "Заводские минуты и давление по программе P07 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: белый длиннозёрный рис — 3–5 мин (пропорция крупа:вода ~1:1–1:1,25), бурый рис — 15–20 мин (~1:1,5), гречка — 5–7 мин (~1:1,5); NPR 10 мин.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "До 1/2 чаши (крупы увеличиваются в объёме и пенятся)",
+        steamRelease: "NPR 10 мин, затем аккуратно открыть",
+        checklist: [
+          "Промойте рис до прозрачной воды, чтобы уменьшить пенообразование.",
+          "Соблюдайте уровень заполнения не выше 1/2 чаши с учётом жидкости и разбухания.",
+          "Дайте крупе постоять под давлением/теплом около 10 минут для ровной текстуры."
+        ]
+      },
+      {
+        code: "P08",
+        name: "Каша / Молочная каша",
+        category: "grains_sides",
+        categoryLabel: "Гарниры и крупы",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Молоко и крупы склонны к пенообразованию и развариванию — критически важен запас объёма и плавный сброс пара.",
+          "После завершения доступен автоподогрев до 2 часов."
+        ],
+        panelOrRevisionNote: "Заводское время и настройки по P08 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: овсянка — 3–5 мин, пшённая/рисовая молочная каша — 6–10 мин; заполнение строго до 1/2 чаши, NPR 10 мин, смажьте бортик чаши капелькой масла.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "Строго до 1/2 чаши",
+        steamRelease: "NPR 10 мин (не сбрасывайте пар резко — возможна пена)",
+        checklist: [
+          "Не заполняйте чашу выше половины объёма.",
+          "Смажьте верхний край чаши тонким слоем сливочного масла — это снижает риск «убегания» пены.",
+          "Используйте естественный выпуск пара перед открытием крышки."
+        ]
+      },
+      {
+        code: "P09",
+        name: "Бобовые",
+        category: "grains_sides",
+        categoryLabel: "Гарниры и крупы",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Бобовые при варке сильно пенятся и увеличиваются в объёме; отсчёт идёт после набора рабочих параметров.",
+          "После цикла включается поддержание тепла до 2 часов."
+        ],
+        panelOrRevisionNote: "Заводские минуты и уровень давления по P09 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: замоченный нут/фасоль — 8–15 мин, сухие без замачивания — 25–40 мин, чечевица — 5–8 мин; заполнение не выше 1/2 чаши, NPR 15–20 мин.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "Не выше 1/2 чаши",
+        steamRelease: "NPR 15–20 мин (критично из-за пены)",
+        checklist: [
+          "Строго соблюдайте уровень заполнения до 1/2 чаши — фасоль и нут дают обильную пену.",
+          "Дождитесь длительного естественного сброса пара (15–20 мин), чтобы избежать выброса пены через клапан.",
+          "Добавьте соль после готовки, если хотите, чтобы кожица оставалась более нежной."
+        ]
+      },
+      {
+        code: "P10",
+        name: "Тушение",
+        category: "meat_poultry",
+        categoryLabel: "Мясо и птица",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Время зависит от состава и объёма ингредиентов, отсчёт запускается после набора рабочих параметров.",
+          "По завершении доступен автоподогрев до 2 часов."
+        ],
+        panelOrRevisionNote: "Заводская длительность и уровень давления по P10 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: рагу с мясом и овощами — 12–20 мин, капуста/рагу из овощей — 5–10 мин; NPR 10 мин.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "До 2/3 чаши",
+        steamRelease: "NPR 10 мин",
+        checklist: [
+          "Добавьте немного жидкости или соуса, чтобы на дне не образовывалась сухая корка.",
+          "Не превышайте 2/3 объёма чаши.",
+          "При необходимости загустите соус уже после окончания программы."
+        ]
+      },
+      {
+        code: "P11",
+        name: "Холодец / Студень",
+        category: "meat_poultry",
+        categoryLabel: "Мясо и птица",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Требует достаточного количества жидкости, контроля уровня наполнения и плавного сброса давления.",
+          "После окончания цикла включается поддержание тепла до 2 часов."
+        ],
+        panelOrRevisionNote: "Заводское время и уровень давления по P11 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: рулька, говяжьи кости, куриные лапки/крылья с водой так, чтобы покрыть продукты до отметки ≤2/3 чаши — 45–75 мин под высоким давлением, полный NPR.",
+        valvePos: "Давление (закрыт)",
+        fillLevel: "Строго не выше 2/3 чаши (включая воду)",
+        steamRelease: "Полный естественный сброс (NPR)",
+        checklist: [
+          "Не наливайте воду выше отметки 2/3 чаши — при кипении возможен выброс жидкости.",
+          "Используйте кости и части с коллагеном для естественного желирования.",
+          "Дождитесь полного естественного снижения давления перед открытием крышки."
+        ]
+      },
+      {
+        code: "P12",
+        name: "Выпечка",
+        category: "baking_dairy",
+        categoryLabel: "Выпечка и молочные/доп. режимы",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Длительность зависит от теста и высоты пирога/запеканки; после завершения возможен автоподогрев до 2 часов.",
+          "В мультиварках-скороварках выпечка обычно ведётся без набора высокого давления под паром."
+        ],
+        panelOrRevisionNote: "Заводская длительность и температурный режим P12 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: кекс/шарлотка/запеканка — 30–45 мин; смажьте чашу или используйте пергамент/силиконовую форму подходящего диаметра.",
+        valvePos: "Без давления (по инструкции модели)",
+        fillLevel: "До 1/2 чаши (тесто поднимается при выпечке)",
+        steamRelease: "Дождаться остывания/проветривания перед извлечением",
+        checklist: [
+          "Смажьте дно и стенки чаши или застелите пергаментом, чтобы выпечка легко вышла.",
+          "Не наливайте тесто выше половины чаши — оно поднимется.",
+          "Проверьте готовность деревянной шпажкой по окончании цикла."
+        ]
+      },
+      {
+        code: "P13",
+        name: "Йогурт / Десерт",
+        category: "baking_dairy",
+        categoryLabel: "Выпечка и молочные/доп. режимы",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Для кисломолочных продуктов важна стабильность мягкого тепла и чистота чаши/баночек.",
+          "Длительность зависит от рецепта и закваски; при необходимости корректируется вручную."
+        ],
+        panelOrRevisionNote: "Точная температура ферментации и длительность по умолчанию по P13 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: сквашивание йогурта — обычно 6–8 часов при мягком нагреве (около 38–43 °C в профильных режимах); не взбалтывайте сгусток до охлаждения.",
+        valvePos: "Без давления",
+        fillLevel: "До 2/3 чаши (или в отдельных баночках на дне с водой)",
+        steamRelease: "Не требуется (без давления)",
+        checklist: [
+          "Ошпарьте чашу, венчик и баночки кипятком перед закладкой молока и закваски.",
+          "Не перемешивайте и не трясите готовый йогурт до полного охлаждения в холодильнике.",
+          "Следите, чтобы автоподогрев не перегревал закваску сверх нормы."
+        ]
+      },
+      {
+        code: "P14",
+        name: "Томление / Медленная варка",
+        category: "baking_dairy",
+        categoryLabel: "Выпечка и молочные/доп. режимы",
+        statusType: "revision",
+        statusBadge: "Уточняется по панели/ревизии",
+        confirmedFacts: [
+          "Предназначен для длительного щадящего приготовления; по завершении может переходить в автоподогрев до 2 часов.",
+          "Время зависит от объёма продуктов и желаемой мягкости."
+        ],
+        panelOrRevisionNote: "Заводские значения времени и температуры по P14 уточняются по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: томлёное мясо, соусы, рагу — от 1,5 до 4 часов в зависимости от рецепта и количества жидкости.",
+        valvePos: "По инструкции модели (щадящий режим / без высокого давления)",
+        fillLevel: "До 2/3 чаши",
+        steamRelease: "Аккуратно при открытии крышки (горячий пар)",
+        checklist: [
+          "Проверьте, достаточно ли жидкости для длительного томления.",
+          "Оцените итоговую мягкость ингредиентов по окончании программы."
+        ]
+      },
+      {
+        code: "P15",
+        name: "Подогрев / Ручной / Доп. режим",
+        category: "baking_dairy",
+        categoryLabel: "Выпечка и молочные/доп. режимы",
+        statusType: "confirmed_rule",
+        statusBadge: "Подтверждено правило",
+        confirmedFacts: [
+          "Поддержание тепла работает до 2 часов (если не отключено), длительность зависит от объёма и может корректироваться вручную.",
+          "В ручной настройке можно задавать время и уровень давления в рамках возможностей модели (до 80 кПа)."
+        ],
+        panelOrRevisionNote: "Точное назначение 15-й ячейки на конкретной панели управления (например, ручной режим / подогрев / разморозка) уточняется по панели/ревизии.",
+        practicalGuide: "Ориентир для 5,7 л / 6 QT: для разогрева готовых блюд добавьте 2–4 ст. ложки воды или бульона, чтобы еда не пересохла; для ручной готовки перейдите во вкладку «Ручной режим».",
+        valvePos: "Зависит от задачи (давление или разогрев без давления)",
+        fillLevel: "До 2/3 чаши (для круп/бобовых — до 1/2)",
+        steamRelease: "По обстоятельствам (NPR для жидкого/крупяного, QPR для плотного)",
+        checklist: [
+          "Сверьте обозначение кнопки/ячейки P15 на панели вашей модели.",
+          "При разогреве добавьте немного жидкости, чтобы блюдо оставалось сочным.",
+          "Не оставляйте деликатные блюда на подогреве дольше необходимого."
+        ]
+      }
+    ];
+
+    /**
+     * Категории фильтрации для вкладки 1.
+     */
+    const CATEGORIES = [
+      { id: "all", label: "Все программы (15)" },
+      { id: "meat_poultry", label: "Мясо и птица" },
+      { id: "grains_sides", label: "Гарниры и крупы" },
+      { id: "no_pressure_steam", label: "Без давления / Жарка и пар" },
+      { id: "baking_dairy", label: "Выпечка и молочные/доп. режимы" }
+    ];
+
+    /**
+     * Данные по уровням давления для вкладки 2.
+     */
+    const PRESSURE_LEVELS = {
+      low: {
+        id: "low",
+        title: "Низкое давление",
+        kpaRange: "ориентир ~30–40 кПа",
+        physics: "При умеренном повышении давления температура кипения воды растёт мягче, чем на максимуме. Это снижает риск разрыва нежных волокон, разваривания в кашу и чрезмерного уплотнения белка.",
+        bestFor: "Рыба и морепродукты, нежные овощи (брокколи, спаржа, кабачок), деликатные каши и овсянка, омлеты/запеканки, быстрый деликатный прогрев.",
+        caution: "Жёсткую говядину, крупные куски с соединительной тканью и сухие бобовые на низком давлении придётся готовить заметно дольше.",
+        defaultRelease: "QPR (для овощей и рыбы) или NPR 5–10 мин (для каш)"
+      },
+      medium: {
+        id: "medium",
+        title: "Среднее давление",
+        kpaRange: "ориентир ~50–60 кПа",
+        physics: "Баланс между ускорением теплопередачи и сохранением формы продуктов. Вода закипает выше 100 °C, ускоряя готовку, но структура большинства гарниров и птицы остаётся более контролируемой.",
+        bestFor: "Курица и птица (кусками и бедра/голени), белый и бурый рис, гречка, картофель и морковь, овощные и смешанные рагу, повседневные супы.",
+        caution: "При большом объёме круп или при готовке бобовых всё равно соблюдайте запас места в чаше и учитывайте пенообразование.",
+        defaultRelease: "NPR 5–10 мин для круп/птицы; QPR для корнеплодов"
+      },
+      high: {
+        id: "high",
+        title: "Высокое давление (до 80 кПа)",
+        kpaRange: "до 80 кПа (максимум модели)",
+        physics: "Максимально возможная для модели температура кипения жидкости под давлением резко ускоряет гидролиз коллагена и размягчение плотных растительных и мясных волокон. Но нежные продукты при нём легко переварить.",
+        bestFor: "Говядина и свинина, холодец/студень, насыщенные костные бульоны, сухая и замоченная фасоль, нут, горох, плотная свёкла, целая птица.",
+        caution: "Не используйте для нежной рыбы, листовой зелени и хрупких овощей — они потеряют форму. Для плотных и пенящихся блюд применяйте естественный сброс пара (NPR).",
+        defaultRelease: "NPR 10–20 мин (обязательно для мяса, бульонов и бобовых)"
+      }
+    };
+
+    /**
+     * База продуктов для калькулятора и справочной таблицы времени (базовый вес 800 г / стандарт, среднее давление как точка отсчёта).
+     * baseMin: базовые минуты при среднем давлении для стандартного объёма (около 800 г / стандарт порции).
+     * multByPressure: множители времени относительно среднего давления для 'low', 'medium', 'high'.
+     * liquidBase: базовая рекомендация по жидкости.
+     * fillRule: "half" (до 1/2 чаши) или "two_thirds" (до 2/3 чаши).
+     * release: рекомендуемый сброс пара.
+     * note: краткая заметка.
+     */
+    const PRODUCTS = [
+      {
+        id: "poultry",
+        name: "Курица / птица (куски / бедра)",
+        baseMin: 12,
+        multByPressure: { low: 1.25, medium: 1.0, high: 0.85 },
+        liquidBase: "180–250 мл (бульон/вода/соус)",
+        fillRule: "two_thirds",
+        release: "NPR 5–10 мин",
+        note: "Филе без кости ближе к нижней границе, куски с костью — к верхней."
+      },
+      {
+        id: "beef",
+        name: "Говядина (куски для тушения)",
+        baseMin: 30,
+        multByPressure: { low: 1.45, medium: 1.0, high: 0.8 },
+        liquidBase: "200–300 мл жидкости",
+        fillRule: "two_thirds",
+        release: "NPR 10–15 мин",
+        note: "Высокое давление (до 80 кПа) быстрее размягчает соединительную ткань."
+      },
+      {
+        id: "pork",
+        name: "Свинина (лопатка / шея / корейка)",
+        baseMin: 20,
+        multByPressure: { low: 1.3, medium: 1.0, high: 0.85 },
+        liquidBase: "180–250 мл жидкости",
+        fillRule: "two_thirds",
+        release: "NPR 10 мин",
+        note: "Не передерживайте постные куски, чтобы мясо осталось сочным."
+      },
+      {
+        id: "fish",
+        name: "Рыба (стейки / филе)",
+        baseMin: 4,
+        multByPressure: { low: 1.0, medium: 0.8, high: 0.65 },
+        liquidBase: "150–250 мл (на пару или в соусе)",
+        fillRule: "two_thirds",
+        release: "QPR (осторожно, сразу)",
+        note: "Лучше всего подходит низкое давление или щадящий пар, чтобы рыба не распалась."
+      },
+      {
+        id: "potato",
+        name: "Картофель",
+        baseMin: 5,
+        multByPressure: { low: 1.3, medium: 1.0, high: 0.8 },
+        liquidBase: "200–250 мл воды/бульона",
+        fillRule: "half",
+        release: "QPR (быстрый выпуск)",
+        note: "Мелкий и молодой картофель готовьте ближе к 3–4 мин, чтобы не развалился."
+      },
+      {
+        id: "carrot",
+        name: "Морковь",
+        baseMin: 5,
+        multByPressure: { low: 1.3, medium: 1.0, high: 0.8 },
+        liquidBase: "200–250 мл жидкости",
+        fillRule: "half",
+        release: "QPR (быстрый выпуск)",
+        note: "Толстые кружочки требуют чуть больше времени, чем тонкие."
+      },
+      {
+        id: "broccoli",
+        name: "Брокколи / цветная капуста",
+        baseMin: 2,
+        multByPressure: { low: 1.0, medium: 0.75, high: 0.5 },
+        liquidBase: "200–300 мл воды (для пара)",
+        fillRule: "half",
+        release: "QPR (немедленный)",
+        note: "Легко переварить: при высоком давлении достаточно 1–2 мин и быстрый сброс пара."
+      },
+      {
+        id: "white_rice",
+        name: "Белый рис",
+        baseMin: 4,
+        multByPressure: { low: 1.25, medium: 1.0, high: 0.85 },
+        liquidBase: "Пропорция ~1 : 1–1,25 к объёму риса",
+        fillRule: "half",
+        release: "NPR 10 мин",
+        note: "Промойте рис и оставьте на 10 мин естественного сброса пара."
+      },
+      {
+        id: "brown_rice",
+        name: "Бурый / нешлифованный рис",
+        baseMin: 18,
+        multByPressure: { low: 1.3, medium: 1.0, high: 0.85 },
+        liquidBase: "Пропорция ~1 : 1,5 к объёму крупы",
+        fillRule: "half",
+        release: "NPR 10 мин",
+        note: "Оболочка отрубей плотнее, поэтому варится дольше белого риса."
+      },
+      {
+        id: "oats",
+        name: "Овсянка (крупа / плющеная)",
+        baseMin: 4,
+        multByPressure: { low: 1.1, medium: 1.0, high: 0.85 },
+        liquidBase: "Пропорция ~1 : 2–2,5 (вода/молоко)",
+        fillRule: "half",
+        release: "NPR 10 мин",
+        note: "Овсянка пенится — заполняйте чашу не выше половины и делайте NPR."
+      },
+      {
+        id: "beans_chickpeas",
+        name: "Фасоль / нут",
+        baseMin: 28,
+        multByPressure: { low: 1.4, medium: 1.0, high: 0.8 },
+        liquidBase: "Покрыть бобовые + запас жидкости (≤1/2 чаши)",
+        fillRule: "half",
+        release: "NPR 15–20 мин",
+        note: "После замачивания время заметно сокращается; не допускайте резкого сброса пара."
+      },
+      {
+        id: "broth_soup",
+        name: "Бульоны и супы",
+        baseMin: 25,
+        multByPressure: { low: 1.3, medium: 1.0, high: 0.8 },
+        liquidBase: "До отметки не выше 2/3 чаши (для круп/бобовых ≤1/2)",
+        fillRule: "two_thirds",
+        release: "NPR 10–15 мин",
+        note: "Обязательно дожидайтесь спада давления, чтобы горячий бульон не выплеснулся."
+      }
+    ];
+
+    // Текущее состояние интерфейса
+    let state = {
+      activeMainTab: "auto",
+      selectedCategory: "all",
+      selectedProgramCode: "P02", // Начинаем с P02 «Птица», как упомянуто в запросе
+      selectedPressureLevel: "high",
+      calcPressureLevel: "medium"
+    };
+
+    /**
+     * Переключение между основными вкладками приложения.
+     */
+    function switchMainTab(tabName) {
+      state.activeMainTab = tabName;
+
+      const tabAuto = document.getElementById("tab-auto");
+      const tabManual = document.getElementById("tab-manual");
+      const secAuto = document.getElementById("section-auto");
+      const secManual = document.getElementById("section-manual");
+
+      if (tabName === "auto") {
+        tabAuto.className = "px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-sage-700 text-white shadow-sm";
+        tabAuto.setAttribute("aria-selected", "true");
+        tabManual.className = "px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-graphite-700 hover:text-graphite-900 hover:bg-cream-200/60";
+        tabManual.setAttribute("aria-selected", "false");
+
+        secAuto.classList.remove("hidden");
+        secManual.classList.add("hidden");
+      } else {
+        tabManual.className = "px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-sage-700 text-white shadow-sm";
+        tabManual.setAttribute("aria-selected", "true");
+        tabAuto.className = "px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-graphite-700 hover:text-graphite-900 hover:bg-cream-200/60";
+        tabAuto.setAttribute("aria-selected", "false");
+
+        secManual.classList.remove("hidden");
+        secAuto.classList.add("hidden");
+
+        // Обновляем отображение уровня давления и калькулятора при открытии вкладки
+        renderPressureDetails();
+        calculateCooking();
+      }
+    }
+
+    /**
+     * Рендер кнопок фильтрации категорий программ P01–P15.
+     */
+    function renderCategoryFilters() {
+      const container = document.getElementById("category-filters");
+      container.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const isActive = state.selectedCategory === cat.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          state.selectedCategory = cat.id;
+          renderCategoryFilters();
+          renderProgramsList();
+        };
+        btn.className = isActive
+          ? "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage-700 text-white shadow-sm transition"
+          : "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-cream-50 text-graphite-700 border border-cream-200 hover:bg-cream-100 transition";
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * Очистка поискового запроса.
+     */
+    function clearProgramSearch() {
+      const input = document.getElementById("search-programs");
+      input.value = "";
+      renderProgramsList();
+    }
+
+    /**
+     * Фильтрация программ по категории и поисковому запросу.
+     */
+    function getFilteredPrograms() {
+      const query = (document.getElementById("search-programs")?.value || "").trim().toLowerCase();
+      return PROGRAMS.filter((prog) => {
+        const matchesCat = state.selectedCategory === "all" || prog.category === state.selectedCategory;
+        const matchesQuery =
+          !query ||
+          prog.code.toLowerCase().includes(query) ||
+          prog.name.toLowerCase().includes(query) ||
+          prog.categoryLabel.toLowerCase().includes(query) ||
+          prog.practicalGuide.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+    }
+
+    /**
+     * Рендер списка программ, детальной карточки и сводной таблицы.
+     */
+    function renderProgramsList() {
+      const filtered = getFilteredPrograms();
+      const listContainer = document.getElementById("programs-list");
+      const countEl = document.getElementById("programs-count");
+      const clearBtn = document.getElementById("clear-search-btn");
+      const searchVal = (document.getElementById("search-programs")?.value || "").trim();
+
+      if (clearBtn) {
+        clearBtn.classList.toggle("hidden", !searchVal);
+      }
+
+      if (countEl) {
+        countEl.textContent = String(filtered.length);
+      }
+
+      listContainer.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="rounded-2xl bg-white border border-cream-200 p-6 text-center space-y-2 shadow-soft">
+            <p class="text-sm font-semibold text-graphite-900">Ничего не найдено</p>
+            <p class="text-xs text-graphite-600">Попробуйте изменить запрос или выбрать категорию «Все программы».</p>
+          </div>
+        `;
+        renderSelectedProgramCard(null);
+        renderProgramsTable(filtered);
+        return;
+      }
+
+      // Если текущая выбранная программа не попала в фильтр, выбираем первую найденную
+      if (!filtered.some((p) => p.code === state.selectedProgramCode)) {
+        state.selectedProgramCode = filtered[0].code;
+      }
+
+      filtered.forEach((prog) => {
+        const isSelected = prog.code === state.selectedProgramCode;
+        const badgeClass =
+          prog.statusType === "confirmed_rule"
+            ? "bg-sage-100 text-sage-800 border-sage-200"
+            : "bg-amberwarm-100 text-amberwarm-800 border-amberwarm-100";
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => selectProgram(prog.code);
+        card.className = `w-full text-left rounded-2xl p-4 transition-all duration-200 border ${
+          isSelected
+            ? "bg-white border-sage-600 ring-2 ring-sage-600/20 shadow-card"
+            : "bg-white border-cream-200 hover:border-sage-200 hover:bg-cream-50/70 shadow-soft"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-xl text-xs font-bold ${
+                isSelected ? "bg-sage-700 text-white" : "bg-cream-100 text-graphite-900"
+              }">
+                ${prog.code}
+              </span>
+              <div>
+                <h3 class="text-base font-bold text-graphite-900">${prog.name}</h3>
+                <span class="text-xs text-graphite-500">${prog.categoryLabel}</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+              ${prog.statusBadge}
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-graphite-700 mt-2.5 leading-relaxed">
+            ${prog.practicalGuide}
+          </p>
+        `;
+
+        listContainer.appendChild(card);
+      });
+
+      const currentProgram = PROGRAMS.find((p) => p.code === state.selectedProgramCode) || filtered[0];
+      renderSelectedProgramCard(currentProgram);
+      renderProgramsTable(filtered);
+    }
+
+    /**
+     * Выбор программы и прокрутка к карточке на мобильных экранах при необходимости.
+     */
+    function selectProgram(code) {
+      state.selectedProgramCode = code;
+      renderProgramsList();
+    }
+
+    /**
+     * Рендер правой детальной карточки программы с чек-листом.
+     */
+    function renderSelectedProgramCard(prog) {
+      const panel = document.getElementById("selected-program-panel");
+      if (!prog) {
+        panel.innerHTML = "";
+        return;
+      }
+
+      const badgeClass =
+        prog.statusType === "confirmed_rule"
+          ? "bg-sage-100 text-sage-800 border-sage-200"
+          : "bg-amberwarm-100 text-amberwarm-800 border-amberwarm-100";
+
+      const confirmedHtml = prog.confirmedFacts
+        .map((item) => `<li class="flex items-start gap-2"><span class="text-sage-700 font-bold mt-0.5">✓</span><span>${item}</span></li>`)
+        .join("");
+
+      const checklistHtml = prog.checklist
+        .map(
+          (step, idx) => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-cream-50 border border-cream-200/80 cursor-pointer hover:bg-cream-100/60 transition">
+            <input type="checkbox" class="mt-1 rounded border-graphite-500 text-sage-700 focus:ring-sage-600 cursor-pointer" />
+            <span class="text-xs sm:text-sm text-graphite-800 leading-snug"><strong class="text-graphite-900">${idx + 1}.</strong> ${step}</span>
+          </label>
+        `
+        )
+        .join("");
+
+      panel.innerHTML = `
+        <div class="rounded-2xl bg-white border border-cream-200 p-5 shadow-card space-y-5">
+          <div class="flex items-start justify-between gap-2 border-b border-cream-200 pb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-sage-700 text-white">${prog.code}</span>
+                <span class="text-xs font-medium text-graphite-500">${prog.categoryLabel}</span>
+              </div>
+              <h2 class="text-xl font-bold text-graphite-900 mt-1.5">${prog.name}</h2>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} shrink-0">
+              ${prog.statusBadge}
+            </span>
+          </div>
+
+          <!-- Ключевые параметры в быстрых плашках -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-cream-50 border border-cream-200 p-3">
+              <div class="text-[11px] font-semibold uppercase text-graphite-500">Клапан / давление</div>
+              <div class="text-xs sm:text-sm font-bold text-graphite-900 mt-0.5">${prog.valvePos}</div>
+            </div>
+            <div class="rounded-xl bg-cream-50 border border-cream-200 p-3">
+              <div class="text-[11px] font-semibold uppercase text-graphite-500">Уровень чаши</div>
+              <div class="text-xs sm:text-sm font-bold text-graphite-900 mt-0.5">${prog.fillLevel}</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-sage-50 border border-sage-200 p-3.5 space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-sage-800">Практический ориентир (5,7 л / 6 QT)</div>
+            <p class="text-xs sm:text-sm text-graphite-900 leading-relaxed">${prog.practicalGuide}</p>
+            <p class="text-xs text-sage-800 pt-1"><strong>Сброс пара:</strong> ${prog.steamRelease}</p>
+          </div>
+
+          <!-- Что подтверждено и что уточняется -->
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <h3 class="font-bold text-graphite-900 mb-1.5">Подтверждённые правила и особенности</h3>
+              <ul class="space-y-1.5 text-graphite-700 leading-relaxed">
+                ${confirmedHtml}
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-amberwarm-50 border border-amberwarm-100 p-3 text-xs text-graphite-800 leading-relaxed">
+              <span class="font-bold text-amberwarm-800">По ревизии / панели:</span> ${prog.panelOrRevisionNote}
+            </div>
+          </div>
+
+          <!-- Чек-лист перед стартом -->
+          <div class="space-y-2 pt-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-graphite-600">Чек-лист перед запуском</h3>
+            <div class="space-y-2">
+              ${checklistHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Рендер сводной таблицы программ.
+     */
+    function renderProgramsTable(rows) {
+      const tbody = document.getElementById("programs-table-body");
+      tbody.innerHTML = "";
+
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 px-4 text-center text-xs sm:text-sm text-graphite-500">
+              Нет программ, соответствующих текущему фильтру.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      rows.forEach((prog) => {
+        const isSelected = prog.code === state.selectedProgramCode;
+        const tr = document.createElement("tr");
+        tr.onclick = () => {
+          selectProgram(prog.code);
+          document.getElementById("selected-program-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        tr.className = `cursor-pointer transition ${
+          isSelected ? "bg-sage-50/90" : "hover:bg-cream-50"
+        }`;
+
+        const statusBadge =
+          prog.statusType === "confirmed_rule"
+            ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800">Правило подтверждено</span>`
+            : `<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amberwarm-100 text-amberwarm-800">Уточняется по панели/ревизии</span>`;
+
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 font-bold text-graphite-900 whitespace-nowrap">${prog.code}</td>
+          <td class="py-3 px-3.5 font-semibold text-graphite-900">${prog.name}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">${statusBadge}</td>
+          <td class="py-3 px-3.5 text-graphite-700 min-w-[220px]">${prog.practicalGuide}</td>
+          <td class="py-3 px-3.5 text-graphite-700">${prog.valvePos}</td>
+          <td class="py-3 px-3.5 text-graphite-700">${prog.fillLevel}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Выбор уровня давления в разделе «Ручной режим и уровни давления».
+     */
+    function selectPressureLevel(levelKey) {
+      state.selectedPressureLevel = levelKey;
+      renderPressureDetails();
+    }
+
+    /**
+     * Отрисовка кнопок и информационного блока выбранного уровня давления.
+     */
+    function renderPressureDetails() {
+      const keys = ["low", "medium", "high"];
+      keys.forEach((k) => {
+        const btn = document.getElementById(`btn-pressure-${k}`);
+        if (!btn) return;
+        const active = state.selectedPressureLevel === k;
+        btn.className = active
+          ? "p-4 rounded-2xl border-2 border-sage-700 bg-sage-50 text-left transition-all duration-200 flex flex-col justify-between gap-2 shadow-soft"
+          : "p-4 rounded-2xl border border-cream-200 bg-white hover:bg-cream-50 text-left transition-all duration-200 flex flex-col justify-between gap-2";
+      });
+
+      const info = PRESSURE_LEVELS[state.selectedPressureLevel];
+      const box = document.getElementById("pressure-details-box");
+      if (!box || !info) return;
+
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cream-200 pb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-graphite-900">${info.title}</h3>
+            <p class="text-xs text-graphite-600">Практический ориентир давления: <strong>${info.kpaRange}</strong></p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white text-sage-800 border border-sage-200 self-start sm:self-auto">
+            Сброс пара: ${info.defaultRelease}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="rounded-xl bg-white border border-cream-200 p-3.5 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-sage-800">Физический принцип</div>
+            <p class="text-graphite-700 leading-relaxed">${info.physics}</p>
+          </div>
+          <div class="rounded-xl bg-white border border-cream-200 p-3.5 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-sage-800">Что лучше готовить</div>
+            <p class="text-graphite-700 leading-relaxed">${info.bestFor}</p>
+          </div>
+          <div class="rounded-xl bg-white border border-cream-200 p-3.5 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-amberwarm-800">На что обратить внимание</div>
+            <p class="text-graphite-700 leading-relaxed">${info.caution}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Заполнение выпадающего списка продуктов в калькуляторе и шпаргалки.
+     */
+    function initCalculatorAndTable() {
+      const select = document.getElementById("calc-product");
+      const tbody = document.getElementById("products-table-body");
+
+      select.innerHTML = "";
+      tbody.innerHTML = "";
+
+      PRODUCTS.forEach((prod) => {
+        // Опция калькулятора
+        const opt = document.createElement("option");
+        opt.value = prod.id;
+        opt.textContent = prod.name;
+        if (prod.id === "poultry") opt.selected = true;
+        select.appendChild(opt);
+
+        // Расчёт ориентиров для таблицы по трём уровням давления (базовый вес 800 г)
+        const lowMin = Math.max(1, Math.round(prod.baseMin * prod.multByPressure.low));
+        const medMin = Math.max(1, Math.round(prod.baseMin * prod.multByPressure.medium));
+        const highMin = Math.max(1, Math.round(prod.baseMin * prod.multByPressure.high));
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-cream-50 cursor-pointer transition";
+        tr.onclick = () => {
+          select.value = prod.id;
+          calculateCooking();
+          select.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 font-semibold text-graphite-900">${prod.name}</td>
+          <td class="py-3 px-3.5 text-graphite-700 whitespace-nowrap">${lowMin} мин</td>
+          <td class="py-3 px-3.5 font-semibold text-graphite-900 whitespace-nowrap">${medMin} мин</td>
+          <td class="py-3 px-3.5 text-sage-800 font-semibold whitespace-nowrap">${highMin} мин</td>
+          <td class="py-3 px-3.5 text-graphite-700 whitespace-nowrap">${prod.release}</td>
+          <td class="py-3 px-3.5 text-graphite-600 min-w-[200px]">${prod.note}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      setCalcPressure(state.calcPressureLevel);
+    }
+
+    /**
+     * Установка давления в калькуляторе.
+     */
+    function setCalcPressure(level) {
+      state.calcPressureLevel = level;
+      const levels = ["low", "medium", "high"];
+      levels.forEach((lvl) => {
+        const btn = document.getElementById(`calc-p-${lvl}`);
+        if (!btn) return;
+        const active = lvl === level;
+        btn.className = active
+          ? "py-2 px-3 rounded-xl border-2 border-sage-700 bg-sage-50 text-sage-900 text-xs sm:text-sm font-bold transition"
+          : "py-2 px-3 rounded-xl border border-cream-200 bg-cream-50 text-graphite-700 hover:bg-cream-100 text-xs sm:text-sm font-semibold transition";
+      });
+      calculateCooking();
+    }
+
+    /**
+     * Пересчёт ориентировочного времени, жидкости и рекомендаций в калькуляторе.
+     */
+    function calculateCooking() {
+      const prodId = document.getElementById("calc-product")?.value || "poultry";
+      const weight = Number(document.getElementById("calc-weight")?.value || 800);
+      const cut = document.getElementById("calc-cut")?.value || "medium";
+      const prodState = document.getElementById("calc-state")?.value || "fresh";
+
+      const weightLabel = document.getElementById("calc-weight-label");
+      if (weightLabel) {
+        weightLabel.textContent = weight >= 1000 ? `${(weight / 1000).toFixed(1)} кг (${weight} г)` : `${weight} г`;
+      }
+
+      const prod = PRODUCTS.find((p) => p.id === prodId) || PRODUCTS[0];
+
+      // Коэффициент массы (база — 800 г; рост умеренный, т.к. объём влияет в основном на время набора давления)
+      const weightRatio = weight / 800;
+      const weightFactor = 1 + (weightRatio - 1) * 0.28;
+
+      // Коэффициент нарезки
+      const cutFactor = cut === "small" ? 0.85 : cut === "large" ? 1.2 : 1.0;
+
+      // Коэффициент состояния (замороженный / замоченный)
+      const stateFactor = prodState === "frozen" ? 1.3 : prodState === "soaked" ? 0.65 : 1.0;
+
+      // Множитель выбранного уровня давления
+      const pressureFactor = prod.multByPressure[state.calcPressureLevel] || 1.0;
+
+      const rawMinutes = prod.baseMin * pressureFactor * weightFactor * cutFactor * stateFactor;
+      const finalMinutes = Math.max(1, Math.round(rawMinutes));
+
+      const minutesEl = document.getElementById("calc-result-minutes");
+      const liquidEl = document.getElementById("calc-result-liquid");
+      const releaseEl = document.getElementById("calc-result-release");
+      const fillBadgeEl = document.getElementById("calc-fill-badge");
+      const tipEl = document.getElementById("calc-result-tip");
+
+      if (minutesEl) minutesEl.textContent = `${finalMinutes} мин`;
+      if (liquidEl) liquidEl.textContent = prod.liquidBase;
+      if (releaseEl) releaseEl.textContent = prod.release;
+
+      if (fillBadgeEl) {
+        fillBadgeEl.textContent = prod.fillRule === "half" ? "Не выше 1/2 чаши" : "Не выше 2/3 чаши";
+      }
+
+      if (tipEl) {
+        tipEl.textContent = `${prod.note} При ${weight} г и режиме «${PRESSURE_LEVELS[state.calcPressureLevel].title}» время отсчитывается после выхода на рабочее давление.`;
+      }
+    }
+
+    // Инициализация приложения при загрузке страницы
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        renderCategoryFilters();
+        renderProgramsList();
+        renderPressureDetails();
+        initCalculatorAndTable();
+        calculateCooking();
+      } catch (err) {
+        console.error("Ошибка инициализации справочника:", err);
+      }
+    });
+  </script>
+</body>
+</html>
