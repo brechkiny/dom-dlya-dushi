@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Выпечка и десерты в DEXP PC-100 / PS-100 — Сборник рецептур</title>
+  <!-- Шрифт Inter с поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            pastry: {
+              bg: '#FAF6F0',
+              surface: '#FFFDF9',
+              warm: '#F3ECE1',
+              border: '#E5DAC8',
+              ink: '#241E1A',
+              muted: '#665B52',
+              cocoa: '#6E422B',
+              cocoaDark: '#52301E',
+              cocoaLight: '#F6EAE2',
+              caramel: '#B86B28',
+              caramelLight: '#FDF2E6',
+              sage: '#3F634C',
+              sageLight: '#ECF4EE',
+              berry: '#8F3B4C',
+              berryLight: '#FAECEF'
+            }
+          },
+          boxShadow: {
+            warm: '0 6px 24px -4px rgba(36, 30, 26, 0.06), 0 2px 6px -1px rgba(36, 30, 26, 0.04)',
+            float: '0 18px 40px -10px rgba(36, 30, 26, 0.12), 0 4px 12px -2px rgba(36, 30, 26, 0.06)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF6F0;
+      color: #241E1A;
+      overflow-x: hidden;
+    }
+    /* Скроллбар в тёплой палитре */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3ECE1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBBBA5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B09D84;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-pastry-bg text-pastry-ink antialiased selection:bg-pastry-caramelLight selection:text-pastry-cocoaDark">
+
+  <!-- Шапка приложения -->
+  <header class="sticky top-0 z-30 bg-pastry-bg/95 backdrop-blur border-b border-pastry-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-pastry-cocoa text-white">
+              DEXP PC-100 / PS-100
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-pastry-warm text-pastry-ink border border-pastry-border">
+              Чаша 5,7 л · 1000 Вт · до 80 кПа
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-pastry-sageLight text-pastry-sage border border-pastry-sage/20">
+              13 рецептур с граммовками
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-pastry-ink">
+            Сборник выпечки и десертов: паровой режим, решётка и чаша
+          </h1>
+          <p class="text-xs sm:text-sm text-pastry-muted max-w-3xl">
+            Точные дозировки в граммах и миллилитрах, разбор ручного давления (низкое, среднее, высокое) и авторежимов/пара, защита от конденсата и пересчёт порций.
+          </p>
+        </div>
+
+        <!-- Быстрая навигация по разделам -->
+        <nav aria-label="Навигация по сборнику" class="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
+          <a
+            href="#technique-section"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastry-warm text-pastry-ink border border-pastry-border hover:bg-pastry-border/60 transition"
+          >
+            Техника и чаша
+          </a>
+          <a
+            href="#recipes-section"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastry-cocoa text-white hover:bg-pastry-cocoaDark transition shadow-sm"
+          >
+            Каталог рецептов
+          </a>
+          <button
+            type="button"
+            onclick="openQuickTimerModal()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastry-caramelLight text-pastry-caramel border border-pastry-caramel/30 hover:bg-pastry-caramel/15 transition flex items-center gap-1.5"
+          >
+            <span>Таймер</span>
+            <span id="header-timer-badge" class="font-mono text-xs font-bold">00:00</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+
+    <!-- ===================================================================== -->
+    <!-- 1. ВВОДНЫЙ БЛОК ПО ТЕХНИКЕ ВЫПЕЧКИ И ДЕСЕРТОВ                         -->
+    <!-- ===================================================================== -->
+    <section id="technique-section" class="space-y-5">
+      <div class="rounded-3xl bg-pastry-surface border border-pastry-border p-5 sm:p-7 shadow-warm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-pastry-border pb-4">
+          <div class="space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-pastry-caramel">
+              Инженерная памятка для DEXP PC-100 / PS-100
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-pastry-ink">
+              Как готовить выпечку и десерты на пару, под давлением и в чаше
+            </h2>
+          </div>
+          <p class="text-xs text-pastry-muted max-w-md">
+            Важно: заводские параметры конкретных автопрограмм могут отличаться по ревизиям/прошивкам, поэтому в каждом рецепте даны оба сценария — <strong>ручной режим</strong> и <strong>автоматический / паровой режим</strong>.
+          </p>
+        </div>
+
+        <!-- Три карточки базовых принципов -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Карточка 1: Влажная среда, конденсат и вода на дне -->
+          <div class="rounded-2xl bg-pastry-bg border border-pastry-border p-4 sm:p-5 space-y-2.5">
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-pastry-caramelLight text-pastry-caramel">
+              Пар, вода и конденсат
+            </div>
+            <h3 class="text-base font-bold text-pastry-ink">Влажная среда без размокания</h3>
+            <p class="text-xs sm:text-sm text-pastry-muted leading-relaxed">
+              При готовке на пару или под давлением в закрытой чаше образуется насыщенный пар. Он прогревает чизкейк, крем-брюле и запеканки равномерно и мягко, не пересушивая край, но конденсат с крышки может капать на поверхность.
+            </p>
+            <ul class="text-xs text-pastry-ink space-y-1.5 pt-1 list-disc pl-4">
+              <li><strong>Вода на дне:</strong> обычно 180–350 мл — ровно столько, чтобы образовался пар и прибор набрал режим, но вода не касалась формы на подставке.</li>
+              <li><strong>Защита от капель:</strong> накрывайте форму фольгой «домиком» или плотной салфеткой/бумагой под крышкой (без перекрытия клапана).</li>
+            </ul>
+          </div>
+
+          <!-- Карточка 2: Ручной режим vs Авторежим / Пар -->
+          <div class="rounded-2xl bg-pastry-bg border border-pastry-border p-4 sm:p-5 space-y-2.5">
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-pastry-sageLight text-pastry-sage">
+              Ручной vs Авторежим
+            </div>
+            <h3 class="text-base font-bold text-pastry-ink">Уровни давления и сброс пара</h3>
+            <p class="text-xs sm:text-sm text-pastry-muted leading-relaxed">
+              В ручном режиме проще точно управлять временем и давлением (низкое ~30–40 кПа, среднее ~50–60 кПа, высокое до 80 кПа). Авторежим / «На пару» удобен для быстрых паровых изделий и запеканок, но требует контроля готовности по времени и текстуре.
+            </p>
+            <ul class="text-xs text-pastry-ink space-y-1.5 pt-1 list-disc pl-4">
+              <li><strong>Естественный сброс (NPR):</strong> обязателен для чизкейков, крем-брюле и запеканок — резкий перепад давления вызывает трещины и пузыри.</li>
+              <li><strong>Быстрый сброс (QPR):</strong> применим для плотных паровых заготовок, когда нужен быстрый доступ к форме.</li>
+            </ul>
+          </div>
+
+          <!-- Карточка 3: Чаша 5,7 л и подбор форм -->
+          <div class="rounded-2xl bg-pastry-bg border border-pastry-border p-4 sm:p-5 space-y-2.5">
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-pastry-cocoaLight text-pastry-cocoa">
+              Чаша 5,7 л и формы
+            </div>
+            <h3 class="text-base font-bold text-pastry-ink">Антипригарная чаша и совместимые формы</h3>
+            <p class="text-xs sm:text-sm text-pastry-muted leading-relaxed">
+              Чаша DEXP PC-100 / PS-100 объёмом 5,7 л имеет антипригарное покрытие: не режьте выпечку ножом внутри чаши и не используйте металлические скребки.
+            </p>
+            <ul class="text-xs text-pastry-ink space-y-1.5 pt-1 list-disc pl-4">
+              <li><strong>Формы на подставке/решётке:</strong> разъёмные формы Ø 16–20 см, силиконовые формы, жаропрочное стекло, керамические баночки/рамекины с зазором от стенок чаши для циркуляции пара.</li>
+              <li><strong>В самой чаше:</strong> удобно готовить шарлотку, кексы, творожную запеканку и паровой хлеб (на пергаменте или с промасливанием).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ФИЛЬТРЫ, ПОИСК И КАТАЛОГ РЕЦЕПТУР                                  -->
+    <!-- ===================================================================== -->
+    <section id="recipes-section" class="space-y-6">
+      <!-- Панель фильтров и поиска -->
+      <div class="rounded-3xl bg-pastry-surface border border-pastry-border p-4 sm:p-6 shadow-warm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex-1">
+            <label for="recipe-search" class="block text-xs font-bold uppercase tracking-wider text-pastry-muted mb-1.5">
+              Поиск по названию, ингредиентам или технике
+            </label>
+            <div class="relative">
+              <input
+                id="recipe-search"
+                type="text"
+                oninput="renderRecipesCatalog()"
+                placeholder="Например: чизкейк, крем-брюле, хлеб, творог, манка, яблоко, шоколад, тыква..."
+                class="w-full rounded-xl bg-pastry-bg border border-pastry-border px-4 py-2.5 text-sm text-pastry-ink placeholder-pastry-muted/70 focus:outline-none focus:ring-2 focus:ring-pastry-caramel"
+              />
+              <button
+                id="reset-search-btn"
+                type="button"
+                onclick="resetFilters()"
+                class="hidden sm:inline-flex absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-semibold text-pastry-muted hover:bg-pastry-warm transition"
+              >
+                Сбросить всё
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 self-start lg:self-end">
+            <span class="text-xs sm:text-sm text-pastry-muted bg-pastry-bg border border-pastry-border rounded-xl px-3.5 py-2.5">
+              Рецептов в выборке: <strong id="recipes-count" class="text-pastry-ink">13</strong> из 13
+            </span>
+          </div>
+        </div>
+
+        <!-- Фильтры по категориям -->
+        <div class="space-y-2">
+          <span class="block text-xs font-bold uppercase tracking-wider text-pastry-muted">
+            Категория
+          </span>
+          <div id="category-filter-bar" class="flex flex-wrap gap-2">
+            <!-- Кнопки категорий рендерятся скриптом -->
+          </div>
+        </div>
+
+        <!-- Фильтры по способу готовки -->
+        <div class="space-y-2 pt-1 border-t border-pastry-border/70">
+          <span class="block text-xs font-bold uppercase tracking-wider text-pastry-muted">
+            Способ приготовления и размещение
+          </span>
+          <div id="method-filter-bar" class="flex flex-wrap gap-2">
+            <!-- Кнопки способов готовки рендерятся скриптом -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Сетка карточек рецептов -->
+      <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Карточки рендерятся скриптом -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. ИНТЕРАКТИВНАЯ РАБОЧАЯ ОБЛАСТЬ РЕЦЕПТА (ПЕРЕСЧЁТ, ЧЕК-ЛИСТ, ТАЙМЕР) -->
+    <!-- ===================================================================== -->
+    <section id="recipe-workspace-section" class="rounded-3xl bg-pastry-surface border border-pastry-border p-5 sm:p-7 shadow-float space-y-6">
+      <!-- Шапка выбранного рецепта + переключатель множителя порций -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-pastry-border pb-5">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="ws-category-badge" class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-pastry-caramelLight text-pastry-caramel">
+              Чизкейки и кремы
+            </span>
+            <span id="ws-method-badge" class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-semibold bg-pastry-sageLight text-pastry-sage">
+              На решётке / подставке
+            </span>
+          </div>
+          <h2 id="ws-title" class="text-2xl sm:text-3xl font-extrabold text-pastry-ink">
+            Классический чизкейк «Нью-Йорк»
+          </h2>
+          <p id="ws-subtitle" class="text-xs sm:text-sm text-pastry-muted">
+            Плотная шелковистая текстура без трещин за счёт влажного пара и плавного остывания.
+          </p>
+        </div>
+
+        <!-- Множитель порций -->
+        <div class="space-y-1.5 self-start lg:self-auto shrink-0">
+          <span class="block text-xs font-bold uppercase tracking-wider text-pastry-muted">
+            Масштаб рецептуры
+          </span>
+          <div class="inline-flex rounded-2xl bg-pastry-bg p-1 border border-pastry-border" role="group" aria-label="Множитель порций">
+            <button type="button" onclick="setScaleMultiplier(0.5)" id="scale-0.5" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">x0.5</button>
+            <button type="button" onclick="setScaleMultiplier(1)" id="scale-1" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">x1</button>
+            <button type="button" onclick="setScaleMultiplier(1.5)" id="scale-1.5" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">x1.5</button>
+            <button type="button" onclick="setScaleMultiplier(2)" id="scale-2" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">x2</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Параметры режимов: Ручной режим vs Авторежим / Пар + Вода на дне -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-pastry-bg border border-pastry-border p-4 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-pastry-cocoa">
+            Ручной режим
+          </div>
+          <p id="ws-manual-mode" class="text-sm font-bold text-pastry-ink"></p>
+          <p id="ws-manual-release" class="text-xs text-pastry-muted leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-2xl bg-pastry-bg border border-pastry-border p-4 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-pastry-sage">
+            Авторежим / Паровой режим
+          </div>
+          <p id="ws-auto-mode" class="text-sm font-bold text-pastry-ink"></p>
+          <p id="ws-auto-note" class="text-xs text-pastry-muted leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-2xl bg-pastry-caramelLight/60 border border-pastry-caramel/25 p-4 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-pastry-caramel">
+            Вода на дне чаши и форма
+          </div>
+          <p id="ws-water-scaled" class="text-sm font-extrabold text-pastry-ink"></p>
+          <p id="ws-pan-info" class="text-xs text-pastry-muted leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Основная сетка рецепта: Ингредиенты слева, Шаги + Чек-лист + Таймер справа -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Таблица ингредиентов с пересчётом -->
+        <div class="lg:col-span-5 rounded-2xl bg-pastry-bg border border-pastry-border p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-pastry-ink">Ингредиенты</h3>
+            <span id="ws-scale-label" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pastry-cocoaLight text-pastry-cocoa">
+              Масштаб x1
+            </span>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-pastry-border bg-pastry-surface">
+            <table class="min-w-full divide-y divide-pastry-border text-left text-xs sm:text-sm">
+              <thead class="bg-pastry-warm text-pastry-ink font-semibold">
+                <tr>
+                  <th scope="col" class="py-2.5 px-3">Продукт</th>
+                  <th scope="col" class="py-2.5 px-3 text-right whitespace-nowrap">Количество</th>
+                </tr>
+              </thead>
+              <tbody id="ws-ingredients-body" class="divide-y divide-pastry-border">
+                <!-- Заполняется скриптом -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Подсказка по текстуре и безопасности -->
+          <div class="rounded-xl bg-pastry-sageLight/70 border border-pastry-sage/20 p-3.5 text-xs text-pastry-ink leading-relaxed">
+            <span class="font-bold text-pastry-sage">Секрет текстуры и безопасности:</span>
+            <span id="ws-texture-tip"></span>
+          </div>
+        </div>
+
+        <!-- Пошаговое приготовление, чек-лист и встроенный таймер -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Встроенный таймер готовки -->
+          <div class="rounded-2xl bg-pastry-warm/70 border border-pastry-border p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-pastry-cocoa">
+                  Таймер приготовления под давлением / на пару
+                </h3>
+                <p class="text-xs text-pastry-muted">
+                  Запускайте после выхода скороварки на рабочие параметры (или используйте быстрые пресеты).
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="timer-presets">
+                <!-- Быстрые пресеты заполняются скриптом -->
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+              <div class="flex items-baseline gap-3">
+                <span id="timer-display" class="font-mono text-3xl sm:text-4xl font-extrabold text-pastry-ink">15:00</span>
+                <span id="timer-status-text" class="text-xs font-medium text-pastry-muted">Готов к запуску</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="startTimer()"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-pastry-sage text-white hover:opacity-95 transition shadow-sm"
+                >
+                  Старт
+                </button>
+                <button
+                  type="button"
+                  onclick="pauseTimer()"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastry-surface text-pastry-ink border border-pastry-border hover:bg-pastry-bg transition"
+                >
+                  Пауза
+                </button>
+                <button
+                  type="button"
+                  onclick="resetTimerToRecipe()"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastry-surface text-pastry-ink border border-pastry-border hover:bg-pastry-bg transition"
+                >
+                  Сброс
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Пошаговый рецепт с интерактивным чек-листом -->
+          <div class="rounded-2xl bg-pastry-bg border border-pastry-border p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-pastry-ink">Пошаговое приготовление и чек-лист</h3>
+              <span id="ws-checklist-progress" class="text-xs font-semibold text-pastry-muted">
+                Выполнено: 0 из 0
+              </span>
+            </div>
+            <div id="ws-steps-list" class="space-y-2.5">
+              <!-- Шаги рендерятся скриптом -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Модальное окно быстрого таймера из шапки -->
+  <div id="quick-timer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-pastry-ink/45 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-3xl bg-pastry-surface border border-pastry-border p-6 shadow-float space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-pastry-ink">Таймер на кухне</h3>
+        <button type="button" onclick="closeQuickTimerModal()" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-pastry-warm text-pastry-ink hover:bg-pastry-border transition">
+          Закрыть
+        </button>
+      </div>
+      <p class="text-xs text-pastry-muted">
+        Удобно засекать время под давлением, естественное остывание (NPR) или выдержку десерта после открытия крышки.
+      </p>
+      <div class="rounded-2xl bg-pastry-bg border border-pastry-border p-4 text-center space-y-2">
+        <div id="modal-timer-display" class="font-mono text-4xl font-extrabold text-pastry-ink">15:00</div>
+        <div id="modal-timer-status" class="text-xs text-pastry-muted">Готов к запуску</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" onclick="setCustomTimerMinutes(3)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pastry-warm hover:bg-pastry-border transition">3 мин</button>
+        <button type="button" onclick="setCustomTimerMinutes(10)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pastry-warm hover:bg-pastry-border transition">10 мин (NPR)</button>
+        <button type="button" onclick="setCustomTimerMinutes(25)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pastry-warm hover:bg-pastry-border transition">25 мин</button>
+        <button type="button" onclick="setCustomTimerMinutes(40)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pastry-warm hover:bg-pastry-border transition">40 мин</button>
+      </div>
+      <div class="flex justify-center gap-2 pt-1">
+        <button type="button" onclick="startTimer()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-pastry-sage text-white">Старт</button>
+        <button type="button" onclick="pauseTimer()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastry-warm text-pastry-ink border border-pastry-border">Пауза</button>
+        <button type="button" onclick="resetTimerToRecipe()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pastry-warm text-pastry-ink border border-pastry-border">Сброс</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Футер -->
+  <footer class="border-t border-pastry-border bg-pastry-warm/60 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-pastry-muted">
+      <span>Сборник выпечки и десертов для DEXP PC-100 / PS-100 (5,7 л · 1000 Вт · до 80 кПа).</span>
+      <span>Открывайте крышку только после полного снижения давления и опускания поплавкового клапана.</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ДАННЫЕ РЕЦЕПТУР И ЛОГИКА ИНТЕРАКТИВНОГО ПРИЛОЖЕНИЯ                   -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Категории каталога рецептов.
+     */
+    const CATEGORIES = [
+      { id: "all", label: "Все рецепты (13)" },
+      { id: "cheesecakes_creams", label: "Чизкейки и кремы" },
+      { id: "bread_bakes", label: "Хлеб и выпечка" },
+      { id: "festive_bakes", label: "Пасхальные и праздничные / сладкие запеканки" }
+    ];
+
+    /**
+     * Фильтры по способу приготовления и размещению.
+     */
+    const METHODS = [
+      { id: "all", label: "Любой способ" },
+      { id: "rack_pressure", label: "На подставке/решётке под давлением" },
+      { id: "steam_mode", label: "Паровой режим / «На пару»" },
+      { id: "in_bowl", label: "Выпечка/готовка в чаше" }
+    ];
+
+    /**
+     * База из 13 подробных рецептур.
+     * Для каждого ингредиента указано:
+     * - name: название
+     * - amount: числовое базовое значение (для x1) или null, если фиксированное/по вкусу
+     * - unit: единица измерения ("г", "мл", "шт.", "ст. л.", "ч. л.", "щепотка")
+     * - note: краткое уточнение (опционально)
+     */
+    const RECIPES = [
+      {
+        id: "ny-cheesecake",
+        title: "Классический чизкейк «Нью-Йорк»",
+        subtitle: "Нежная плотная серединка без трещин благодаря влажному пару и плавному остыванию.",
+        category: "cheesecakes_creams",
+        categoryLabel: "Чизкейки и кремы",
+        method: "rack_pressure",
+        methodLabel: "На подставке/решётке под давлением",
+        waterMl: 220,
+        panInfo: "Разъёмная форма Ø 16–18 см на подставке/решётке (свободный зазор до стенок чаши 5,7 л).",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) или Низкое (~30–40 кПа) · 25 мин под давлением",
+        manualRelease: "Естественный сброс пара (NPR) 15 минут, затем аккуратно стравить остаток пара и открыть крышку.",
+        autoMode: "Паровой / автоматический режим (если задаётся время): ориентир 25 мин на пару/давлении с последующим плавным остыванием (уточняйте длительность по прошивке модели).",
+        defaultTimerMin: 25,
+        ingredients: [
+          { name: "Песочное печенье (типа «Юбилейное»)", amount: 140, unit: "г", note: "для основы" },
+          { name: "Сливочное масло (растопленное)", amount: 65, unit: "г", note: "в основу" },
+          { name: "Творожный сыр (комнатной температуры)", amount: 500, unit: "г", note: "" },
+          { name: "Сахар мелкий", amount: 120, unit: "г", note: "" },
+          { name: "Яйца куриные С1 (комнатной температуры)", amount: 2, unit: "шт.", note: "" },
+          { name: "Сливки 20–33%", amount: 100, unit: "мл", note: "" },
+          { name: "Кукурузный крахмал", amount: 15, unit: "г", note: "1 ст. л. без горки" },
+          { name: "Ванильный сахар или экстракт", amount: 1, unit: "ч. л.", note: "" },
+          { name: "Соль мелкая", amount: 1, unit: "щепотка", note: "" }
+        ],
+        steps: [
+          "Измельчите печенье в крошку, смешайте с растопленным маслом, утрамбуйте на дно формы Ø 16–18 см (бортики формы смажьте тонким слоем масла).",
+          "Взбейте творожный сыр с сахаром, крахмалом, солью и ванилью на низкой скорости до гладкости без лишнего воздуха.",
+          "По одному введите яйца и влейте сливки, аккуратно перемешивая венчиком или лопаткой.",
+          "Вылейте массу на основу, накройте форму фольгой «домиком» (чтобы конденсат не капал на поверхность).",
+          "Влейте в чашу скороварки указанный объём воды, поставьте форму на подставку/решётку.",
+          "Запустите выбранный режим, после сигнала выдержите 15 мин естественного сброса пара (NPR), снимите фольгу и остудите чизкейк сначала 1 час при комнатной температуре, затем минимум 4 часа в холодильнике."
+        ],
+        textureTip: "Не взбивайте сырную массу слишком активно: лишний воздух при нагреве даёт пузыри и трещины, а резкий сброс пара заставляет чизкейк осесть."
+      },
+      {
+        id: "choco-cheesecake",
+        title: "Шоколадный чизкейк / чизкейк-брауни",
+        subtitle: "Насыщенный какао-вкус и бархатистая текстура с песочно-шоколадной основой.",
+        category: "cheesecakes_creams",
+        categoryLabel: "Чизкейки и кремы",
+        method: "rack_pressure",
+        methodLabel: "На подставке/решётке под давлением",
+        waterMl: 220,
+        panInfo: "Разъёмная форма Ø 16–18 см или форма из термостойкого стекла/силикона на подставке.",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 26 мин под давлением",
+        manualRelease: "Естественный сброс пара (NPR) 15 минут, затем открыть крышку.",
+        autoMode: "Паровой / автоматический режим: 25–28 мин с плавным спадом давления и выдержкой (сверяйте параметры по панели).",
+        defaultTimerMin: 26,
+        ingredients: [
+          { name: "Шоколадное печенье или крошка кекса", amount: 150, unit: "г", note: "" },
+          { name: "Сливочное масло (в основу)", amount: 70, unit: "г", note: "" },
+          { name: "Творожный сыр", amount: 450, unit: "г", note: "" },
+          { name: "Тёмный шоколад (55–70% какао)", amount: 110, unit: "г", note: "растопить и остудить" },
+          { name: "Сахар или сахарная пудра", amount: 110, unit: "г", note: "" },
+          { name: "Яйца куриные С1", amount: 2, unit: "шт.", note: "" },
+          { name: "Сметана 20% или сливки", amount: 80, unit: "мл", note: "" },
+          { name: "Какао-порошок", amount: 15, unit: "г", note: "1,5 ст. л." }
+        ],
+        steps: [
+          "Смешайте измельчённое печенье с растопленным маслом и сформируйте корж на дне формы.",
+          "Растопите шоколад на водяной бане или короткими импульсами и дайте ему остыть до тёплого состояния.",
+          "Соедините творожный сыр, сахар и какао, затем вмешайте тёплый шоколад, сметану и яйца до однородности.",
+          "Перелейте массу в форму, закройте фольгой сверху, не прижимая вплотную к крему.",
+          "Налейте воду на дно чаши 5,7 л, установите форму на подставку и готовьте по выбранному режиму.",
+          "После NPR 15 мин остудите десерт и уберите в холод на 4–6 часов для стабилизации шоколадной структуры."
+        ],
+        textureTip: "Добавляйте шоколад уже слегка остывшим, чтобы он не свернул яйца и не дал крупинок."
+      },
+      {
+        id: "creme-brulee",
+        title: "Крем-брюле в баночках / рамекинах",
+        subtitle: "Нежнейший ванильный крем со сливочной структурой под хрустящей карамельной корочкой.",
+        category: "cheesecakes_creams",
+        categoryLabel: "Чизкейки и кремы",
+        method: "steam_mode",
+        methodLabel: "Паровой режим / «На пару»",
+        waterMl: 250,
+        panInfo: "4 термостойкие баночки или рамекина по 120–150 мл на подставке/решётке.",
+        manualMode: "Ручной режим · Низкое давление (~30–40 кПа) · 9 мин под давлением",
+        manualRelease: "Естественный сброс пара (NPR) 10 минут (не сбрасывайте пар резко — крем пойдёт пузырями).",
+        autoMode: "Паровой режим / «На пару»: 9–11 мин с последующим естественным остыванием (контролируйте готовность — центр должен слегка дрожать).",
+        defaultTimerMin: 9,
+        ingredients: [
+          { name: "Сливки 33%", amount: 360, unit: "мл", note: "" },
+          { name: "Молоко 3,2%", amount: 40, unit: "мл", note: "" },
+          { name: "Желтки яичные", amount: 4, unit: "шт.", note: "около 70–75 г" },
+          { name: "Сахар в крем", amount: 75, unit: "г", note: "" },
+          { name: "Ванильный сахар или паста ванили", amount: 1, unit: "ч. л.", note: "" },
+          { name: "Тростниковый или белый сахар для корочки", amount: 24, unit: "г", note: "по ~6 г (1,5 ч. л.) на порцию" }
+        ],
+        steps: [
+          "Прогрейте сливки, молоко и ваниль почти до кипения, но не кипятите бурно.",
+          "Разотрите желтки с сахаром венчиком без сильного вспенивания.",
+          "Тонкой струйкой влейте тёплую сливочную смесь в желтки, постоянно помешивая, затем процедите через сито.",
+          "Разлейте смесь по баночкам/рамекинам, каждую накройте фольгой или жаропрочной крышкой.",
+          "Налейте воду на дно чаши, поставьте ёмкости на подставку в один слой и готовьте выбранным способом.",
+          "После NPR 10 мин охладите порции в холодильнике не менее 3 часов, перед подачей посыпьте сахаром и карамелизуйте горелкой или под грилем."
+        ],
+        textureTip: "Крем-брюле не должно кипеть — при перегреве желтки превращаются в омлет вместо гладкого крема."
+      },
+      {
+        id: "lemon-curd-panna-cotta",
+        title: "Лимонный курд / нежный заварной крем",
+        subtitle: "Яркий цитрусовый крем для тарталеток, бисквитов и тостов или шелковистый заварной крем.",
+        category: "cheesecakes_creams",
+        categoryLabel: "Чизкейки и кремы",
+        method: "in_bowl",
+        methodLabel: "Выпечка/готовка в чаше",
+        waterMl: 0,
+        panInfo: "Небольшая жаропрочная миска/чаша на паровой бане или аккуратный щадящий прогрев в чаше с частым помешиванием.",
+        manualMode: "Ручной режим · Без давления / минимальный прогрев или паровая баня · 6–8 мин с помешиванием",
+        manualRelease: "Без давления; при работе в открытой чаше следите, чтобы масса не закипела бурно.",
+        autoMode: "Паровой / щадящий режим (на водяной бане над чашей с водой): 7–9 мин при регулярном помешивании венчиком.",
+        defaultTimerMin: 7,
+        ingredients: [
+          { name: "Лимонный сок свежевыжатый", amount: 90, unit: "мл", note: "" },
+          { name: "Цедра лимона (мелко натёртая)", amount: 10, unit: "г", note: "примерно с 1,5 лимона" },
+          { name: "Сахар", amount: 110, unit: "г", note: "" },
+          { name: "Сливочное масло", amount: 75, unit: "г", note: "нарезать кубиками" },
+          { name: "Яйца куриные С1", amount: 2, unit: "шт.", note: "" },
+          { name: "Желток яичный", amount: 1, unit: "шт.", note: "для густоты" }
+        ],
+        steps: [
+          "Венчиком соедините яйца, желток, сахар, лимонный сок и цедру до однородности.",
+          "Добавьте половину сливочного масла и прогревайте на щадящем режиме / паровой бане, непрерывно помешивая до загустения (масса должна покрывать обратную сторону ложки).",
+          "Снимите с нагрева, вмешайте оставшееся холодное масло до глянцевого блеска.",
+          "Процедите курд через сито, накройте пищевой плёнкой «в контакт» и полностью остудите."
+        ],
+        textureTip: "Плёнка «в контакт» защитит поверхность крема от подсыхания и плёнки при остывании."
+      },
+      {
+        id: "steam-bread-loaf",
+        title: "Паровой хлеб / мягкий батончик на пару",
+        subtitle: "Пышный, влажный мякиш без грубой корки — идеально для сэндвичей и тостов.",
+        category: "bread_bakes",
+        categoryLabel: "Хлеб и выпечка",
+        method: "steam_mode",
+        methodLabel: "Паровой режим / «На пару»",
+        waterMl: 250,
+        panInfo: "Прямоугольная форма для хлеба или чаша/форма с пергаментом на подставке (учитывайте подъём теста).",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 18 мин под давлением",
+        manualRelease: "NPR 5 минут, затем аккуратный сброс пара и выдержка под крышкой ещё 5 минут.",
+        autoMode: "Паровой режим / «На пару»: 18–22 мин с водой на дне чаши (проверьте готовность сухой шпажкой).",
+        defaultTimerMin: 18,
+        ingredients: [
+          { name: "Пшеничная мука в/с", amount: 300, unit: "г", note: "" },
+          { name: "Тёплая вода или молоко", amount: 170, unit: "мл", note: "" },
+          { name: "Дрожжи сухие быстродействующие", amount: 5, unit: "г", note: "около 1,5 ч. л." },
+          { name: "Сахар или мёд", amount: 15, unit: "г", note: "1 ст. л." },
+          { name: "Соль", amount: 5, unit: "г", note: "1 ч. л." },
+          { name: "Растительное или растопленное сливочное масло", amount: 25, unit: "г", note: "" }
+        ],
+        steps: [
+          "Растворите дрожжи и сахар в тёплой жидкости на 7–10 минут до лёгкой пенки.",
+          "Смешайте муку и соль, влейте дрожжевую смесь и масло, замесите мягкое эластичное тесто 6–8 минут.",
+          "Оставьте тесто подниматься в тёплом месте на 45–60 минут до увеличения в 1,5–2 раза.",
+          "Сформуйте заготовку, уложите в смазанную/выстеленную пергаментом форму и дайте подойти ещё 20–25 минут.",
+          "Накройте форму фольгой «домиком», налейте воду на дно чаши 5,7 л, поставьте форму на подставку и готовьте выбранным режимом.",
+          "После завершения и NPR 5 мин остудите хлеб на решётке перед нарезкой."
+        ],
+        textureTip: "Влажный пар делает мякиш особенно мягким; если хочется слегка подрумянить корочку, подсушите хлеб 3–5 минут в духовке или на сковороде."
+      },
+      {
+        id: "cottage-cheese-casserole",
+        title: "Нежная творожная запеканка с манкой и кукурузным крахмалом",
+        subtitle: "Сочная, воздушная запеканка без сухости — держит форму и легко режется.",
+        category: "bread_bakes",
+        categoryLabel: "Хлеб и выпечка",
+        method: "rack_pressure",
+        methodLabel: "На подставке/решётке под давлением",
+        waterMl: 220,
+        panInfo: "Разъёмная или силиконовая форма Ø 16–20 см на подставке (либо в чаше на пергаменте).",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 22 мин под давлением",
+        manualRelease: "NPR 10 минут, затем открыть крышку и дать запеканке постоять 10 минут.",
+        autoMode: "Паровой / автоматический режим: 20–25 мин с последующим естественным остыванием (уточняйте параметры по прошивке).",
+        defaultTimerMin: 22,
+        ingredients: [
+          { name: "Творог мягкий или протёртый (5–9%)", amount: 500, unit: "г", note: "" },
+          { name: "Яйца куриные С1", amount: 2, unit: "шт.", note: "" },
+          { name: "Сахар", amount: 85, unit: "г", note: "" },
+          { name: "Манная крупа", amount: 30, unit: "г", note: "2 ст. л." },
+          { name: "Кукурузный крахмал", amount: 20, unit: "г", note: "1,5 ст. л." },
+          { name: "Сметана 15–20%", amount: 60, unit: "г", note: "" },
+          { name: "Ванильный сахар", amount: 8, unit: "г", note: "" },
+          { name: "Соль", amount: 1, unit: "щепотка", note: "" }
+        ],
+        steps: [
+          "Протрите творог через сито или пробейте погружным блендером до кремовой консистенции.",
+          "Смешайте творог с яйцами, сахаром, сметаной, манкой, крахмалом, ванилином и солью.",
+          "Оставьте массу на 15 минут, чтобы манка набухла.",
+          "Перелейте в смазанную маслом форму, накройте фольгой «домиком».",
+          "Влейте воду на дно чаши, установите форму на подставку и готовьте выбранным способом.",
+          "После NPR 10 мин дайте запеканке полностью остыть в форме — так она станет плотнее и не раскрошится."
+        ],
+        textureTip: "Сочетание манки и кукурузного крахмала стабилизирует влагу внутри и не даёт запеканке опасть слишком сильно."
+      },
+      {
+        id: "apple-charlotte",
+        title: "Шарлотка с яблоками в скороварке",
+        subtitle: "Ароматный яблочный пирог с мягким бисквитным мякишем и сочными дольками яблок.",
+        category: "bread_bakes",
+        categoryLabel: "Хлеб и выпечка",
+        method: "in_bowl",
+        methodLabel: "Выпечка/готовка в чаше",
+        waterMl: 0,
+        panInfo: "Чаша 5,7 л с антипригарным покрытием (дно смазать маслом и присыпать сухарями/манкой или застелить кругом пергамента).",
+        manualMode: "Ручной режим · Низкое давление (~30–40 кПа) или без давления · 25–30 мин",
+        manualRelease: "NPR 5–10 минут при готовке под давлением; аккуратно открыть.",
+        autoMode: "Режим «Выпечка» / паровой режим: 30–40 мин (проверяйте готовность деревянной шпажкой; точные минуты зависят от прошивки модели).",
+        defaultTimerMin: 30,
+        ingredients: [
+          { name: "Яблоки кисло-сладкие", amount: 350, unit: "г", note: "очищенные от сердцевины, дольками" },
+          { name: "Яйца куриные С1", amount: 3, unit: "шт.", note: "" },
+          { name: "Сахар", amount: 140, unit: "г", note: "" },
+          { name: "Пшеничная мука в/с", amount: 150, unit: "г", note: "" },
+          { name: "Разрыхлитель теста", amount: 6, unit: "г", note: "1,5 ч. л." },
+          { name: "Корица молотая", amount: 2, unit: "г", note: "0,5 ч. л. по желанию" },
+          { name: "Сливочное масло (для смазывания)", amount: 15, unit: "г", note: "" }
+        ],
+        steps: [
+          "Подготовьте чашу: смажьте дно и нижнюю часть стенок сливочным маслом, при желании выложите круг пергамента.",
+          "Взбейте яйца с сахаром до пышной светлой массы, затем аккуратно вмешайте просеянную муку с разрыхлителем и корицей.",
+          "Выложите яблоки на дно или смешайте часть с тестом, залейте тестом.",
+          "Готовьте в выбранном режиме, затем проверьте центр шпажкой: она должна выходить сухой.",
+          "Слегка остудите пирог и переверните на блюдо с помощью широкой лопатки или тарелки."
+        ],
+        textureTip: "Не открывайте крышку в первые 15–20 минут, если готовите без давления, чтобы бисквит не осел от сквозняка."
+      },
+      {
+        id: "choco-brownie-cake",
+        title: "Шоколадный кекс / влажный брауни",
+        subtitle: "Глубокий шоколадный вкус и плотный влажный центр с лёгким ароматом какао.",
+        category: "bread_bakes",
+        categoryLabel: "Хлеб и выпечка",
+        method: "rack_pressure",
+        methodLabel: "На подставке/решётке под давлением",
+        waterMl: 200,
+        panInfo: "Форма Ø 16–18 см или силиконовая форма на подставке (с фольгой сверху от конденсата).",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 20 мин под давлением",
+        manualRelease: "NPR 10 минут, затем открыть крышку.",
+        autoMode: "Паровой / режим «Выпечка»: 20–30 мин в зависимости от выбранного режима и высоты слоя теста.",
+        defaultTimerMin: 20,
+        ingredients: [
+          { name: "Тёмный шоколад", amount: 120, unit: "г", note: "" },
+          { name: "Сливочное масло", amount: 110, unit: "г", note: "" },
+          { name: "Сахар", amount: 130, unit: "г", note: "" },
+          { name: "Яйца куриные С1", amount: 2, unit: "шт.", note: "" },
+          { name: "Пшеничная мука в/с", amount: 90, unit: "г", note: "" },
+          { name: "Какао-порошок", amount: 25, unit: "г", note: "2,5 ст. л." },
+          { name: "Разрыхлитель теста", amount: 4, unit: "г", note: "1 ч. л." },
+          { name: "Соль", amount: 2, unit: "г", note: "0,5 ч. л." }
+        ],
+        steps: [
+          "Растопите шоколад вместе со сливочным маслом, перемешайте до гладкости и слегка остудите.",
+          "Вмешайте сахар и яйца венчиком до однородности.",
+          "Просейте муку, какао, разрыхлитель и соль, аккуратно соедините до гладкого теста.",
+          "Перелейте тесто в смазанную форму, накройте фольгой «домиком».",
+          "Налейте воду на дно чаши, поставьте форму на подставку и готовьте выбранным способом.",
+          "После NPR 10 мин дайте брауни остыть — при остывании текстура станет ещё более выразительной."
+        ],
+        textureTip: "Если хотите более кексовую структуру, увеличьте муку на 20 г; если более влажную брауни-середину — не передерживайте по времени."
+      },
+      {
+        id: "carrot-cake",
+        title: "Пряный морковный кекс",
+        subtitle: "Сочный морковный кекс с корицей и орехами — морковь даёт естественную влажность.",
+        category: "bread_bakes",
+        categoryLabel: "Хлеб и выпечка",
+        method: "rack_pressure",
+        methodLabel: "На подставке/решётке под давлением",
+        waterMl: 200,
+        panInfo: "Форма Ø 18 см или силиконовая форма на подставке с защитой от конденсата.",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 24 мин под давлением",
+        manualRelease: "NPR 10 минут, затем открыть крышку.",
+        autoMode: "Паровой / режим «Выпечка»: 24–35 мин с проверкой готовности шпажкой.",
+        defaultTimerMin: 24,
+        ingredients: [
+          { name: "Морковь (на мелкой тёрке)", amount: 200, unit: "г", note: "лишний сок слегка отжать" },
+          { name: "Пшеничная мука в/с", amount: 180, unit: "г", note: "" },
+          { name: "Сахар (лучше коричневый или пополам с белым)", amount: 120, unit: "г", note: "" },
+          { name: "Растительное масло без запаха", amount: 110, unit: "мл", note: "" },
+          { name: "Яйца куриные С1", amount: 2, unit: "шт.", note: "" },
+          { name: "Грецкие орехи (рубленые)", amount: 50, unit: "г", note: "по желанию" },
+          { name: "Разрыхлитель теста", amount: 8, unit: "г", note: "2 ч. л." },
+          { name: "Корица молотая", amount: 4, unit: "г", note: "1 ч. л." }
+        ],
+        steps: [
+          "Взбейте яйца с сахаром и растительным маслом до однородной эмульсии.",
+          "Добавьте натёртую морковь и орехи, перемешайте.",
+          "Всыпьте муку, разрыхлитель и корицу, аккуратно замесите тесто до объединения.",
+          "Выложите тесто в подготовленную форму, накройте фольгой «домиком».",
+          "Налейте воду на дно чаши, поставьте форму на подставку и готовьте выбранным способом.",
+          "После NPR 10 мин проверьте готовность шпажкой и полностью остудите кекс."
+        ],
+        textureTip: "Морковное тесто отлично переносит влажную среду скороварки и остаётся сочным несколько дней."
+      },
+      {
+        id: "banana-bread",
+        title: "Ароматный банановый хлеб / кекс",
+        subtitle: "Душистый кекс из спелых бананов — отлично подходит на завтрак и к чаю.",
+        category: "bread_bakes",
+        categoryLabel: "Хлеб и выпечка",
+        method: "in_bowl",
+        methodLabel: "Выпечка/готовка в чаше",
+        waterMl: 0,
+        panInfo: "Чаша 5,7 л с пергаментом/маслом или жаропрочная форма внутри чаши.",
+        manualMode: "Ручной режим · Низкое давление (~30–40 кПа) · 25 мин под давлением",
+        manualRelease: "NPR 10 минут, затем открыть крышку.",
+        autoMode: "Режим «Выпечка» / паровой режим: 25–35 мин; проверяйте готовность сухой шпажкой.",
+        defaultTimerMin: 25,
+        ingredients: [
+          { name: "Спелые бананы (очищенные, размятые вилкой)", amount: 260, unit: "г", note: "около 2–3 средних бананов" },
+          { name: "Пшеничная мука в/с", amount: 175, unit: "г", note: "" },
+          { name: "Сливочное масло (растопленное)", amount: 75, unit: "г", note: "" },
+          { name: "Сахар или тростниковый сахар", amount: 100, unit: "г", note: "" },
+          { name: "Яйцо куриное С1", amount: 1, unit: "шт.", note: "" },
+          { name: "Разрыхлитель теста", amount: 6, unit: "г", note: "1,5 ч. л." },
+          { name: "Сода пищевая", amount: 2, unit: "г", note: "0,5 ч. л." },
+          { name: "Ванильный сахар", amount: 8, unit: "г", note: "" }
+        ],
+        steps: [
+          "Разомните спелые бананы вилкой до пюре, соедините с растопленным маслом, сахаром, яйцом и ванилином.",
+          "Смешайте муку, разрыхлитель и соду, введите в банановую массу и аккуратно перемешайте.",
+          "Выложите тесто в подготовленную чашу или форму.",
+          "Приготовьте в выбранном режиме, сделайте естественный сброс пара (NPR 10 мин) и проверьте серединку шпажкой."
+        ],
+        textureTip: "Чем спелее и темнее пятнышки на бананах, тем ярче аромат и естественная сладость кекса."
+      },
+      {
+        id: "semolina-muffins",
+        title: "Манные / творожные кексики на пару",
+        subtitle: "Порционные нежные кексики без долгой выпечки — удобно готовить в силиконовых формочках.",
+        category: "bread_bakes",
+        categoryLabel: "Хлеб и выпечка",
+        method: "steam_mode",
+        methodLabel: "Паровой режим / «На пару»",
+        waterMl: 250,
+        panInfo: "6–8 силиконовых или керамических формочек для кексов на подставке/решётке.",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 12 мин под давлением",
+        manualRelease: "NPR 5 минут, затем открыть крышку.",
+        autoMode: "Паровой режим / «На пару»: 12–15 мин с водой на дне чаши (до упругой поверхности кексиков).",
+        defaultTimerMin: 12,
+        ingredients: [
+          { name: "Творог мягкий", amount: 200, unit: "г", note: "" },
+          { name: "Манная крупа", amount: 90, unit: "г", note: "" },
+          { name: "Кефир или сметана", amount: 100, unit: "мл", note: "" },
+          { name: "Яйцо куриное С1", amount: 1, unit: "шт.", note: "" },
+          { name: "Сахар", amount: 65, unit: "г", note: "" },
+          { name: "Разрыхлитель теста", amount: 5, unit: "г", note: "1 ч. л." },
+          { name: "Изюм или курага (мелко нарезанная)", amount: 40, unit: "г", note: "по желанию" }
+        ],
+        steps: [
+          "Смешайте манку с кефиром и оставьте на 15 минут для набухания.",
+          "Добавьте творог, яйцо, сахар, разрыхлитель и изюм, перемешайте до однородного теста.",
+          "Разложите тесто по формочкам на 2/3 высоты, накройте сверху фольгой.",
+          "Налейте воду на дно чаши, поставьте формочки на подставку и готовьте выбранным режимом.",
+          "После NPR 5 мин снимите фольгу и остудите кексики 5–7 минут перед извлечением."
+        ],
+        textureTip: "Оставляйте в каждой формочке место сверху: при подъёме тесто увеличится, а затем слегка осядет при остывании."
+      },
+      {
+        id: "berry-cottage-pudding",
+        title: "Нежная запеканка-пудинг с ягодами",
+        subtitle: "Праздничная лёгкая запеканка со свежей или замороженной ягодой и сливочной ноткой.",
+        category: "festive_bakes",
+        categoryLabel: "Пасхальные и праздничные / сладкие запеканки",
+        method: "rack_pressure",
+        methodLabel: "На подставке/решётке под давлением",
+        waterMl: 220,
+        panInfo: "Разъёмная или силиконовая форма Ø 16–18 см на подставке.",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 20 мин под давлением",
+        manualRelease: "NPR 10 минут, затем плавно открыть крышку.",
+        autoMode: "Паровой / автоматический режим: 20–24 мин с последующим естественным снижением давления.",
+        defaultTimerMin: 20,
+        ingredients: [
+          { name: "Творог 5–9%", amount: 450, unit: "г", note: "" },
+          { name: "Ягоды (малина, черника, клубника кусочками)", amount: 160, unit: "г", note: "если замороженные — не размораживать заранее" },
+          { name: "Яйца куриные С1", amount: 2, unit: "шт.", note: "" },
+          { name: "Сахар", amount: 90, unit: "г", note: "" },
+          { name: "Кукурузный крахмал или манка", amount: 35, unit: "г", note: "" },
+          { name: "Сметана 20%", amount: 50, unit: "г", note: "" },
+          { name: "Цедра лимона или ваниль", amount: 5, unit: "г", note: "" }
+        ],
+        steps: [
+          "Соедините творог, яйца, сахар, сметану, крахмал/манку и цедру/ваниль до гладкости.",
+          "Аккуратно вмешайте ягоды лопаткой, стараясь сильно не раздавить нежные плоды.",
+          "Выложите массу в подготовленную форму и накройте фольгой «домиком».",
+          "Влейте воду на дно чаши, установите форму на подставку и готовьте выбранным способом.",
+          "После NPR 10 мин дайте запеканке стабилизироваться перед нарезкой."
+        ],
+        textureTip: "Замороженные ягоды кладите прямо из морозилки и обваляйте в ложке крахмала — так они меньше пустят лишний сок."
+      },
+      {
+        id: "pumpkin-spice-cake",
+        title: "Праздничный тыквенный кекс-пай со специями",
+        subtitle: "Тёплый осенне-праздничный кекс с тыквенным пюре, корицей, мускатным орехом и имбирём.",
+        category: "festive_bakes",
+        categoryLabel: "Пасхальные и праздничные / сладкие запеканки",
+        method: "rack_pressure",
+        methodLabel: "На подставке/решётке под давлением",
+        waterMl: 220,
+        panInfo: "Форма Ø 18 см или силиконовая форма на подставке под фольгой.",
+        manualMode: "Ручной режим · Среднее давление (~50–60 кПа) · 25 мин под давлением",
+        manualRelease: "NPR 10 минут, затем открыть крышку.",
+        autoMode: "Паровой / режим «Выпечка»: 25–35 мин (ориентируйтесь на сухость шпажки в центре).",
+        defaultTimerMin: 25,
+        ingredients: [
+          { name: "Тыквенное пюре (густое, без лишней воды)", amount: 250, unit: "г", note: "" },
+          { name: "Пшеничная мука в/с", amount: 180, unit: "г", note: "" },
+          { name: "Сахар", amount: 120, unit: "г", note: "" },
+          { name: "Растительное или растопленное сливочное масло", amount: 90, unit: "г", note: "" },
+          { name: "Яйца куриные С1", amount: 2, unit: "шт.", note: "" },
+          { name: "Разрыхлитель теста", amount: 8, unit: "г", note: "2 ч. л." },
+          { name: "Пряности (корица + щепотка мускатного ореха и имбиря)", amount: 5, unit: "г", note: "" },
+          { name: "Соль", amount: 2, unit: "г", note: "" }
+        ],
+        steps: [
+          "Смешайте тыквенное пюре, яйца, сахар и масло до однородной массы.",
+          "Добавьте муку, разрыхлитель, пряности и соль, перемешайте до гладкости.",
+          "Перелейте тесто в смазанную форму и накройте фольгой «домиком».",
+          "Налейте воду на дно чаши, поставьте форму на подставку и готовьте выбранным режимом.",
+          "После NPR 10 мин проверьте готовность шпажкой и остудите перед подачей."
+        ],
+        textureTip: "Если тыквенное пюре слишком водянистое, откиньте его на сито на 20–30 минут, иначе серединка кекса останется сыроватой."
+      }
+    ];
+
+    // Состояние приложения
+    let state = {
+      selectedCategory: "all",
+      selectedMethod: "all",
+      selectedRecipeId: "ny-cheesecake",
+      scaleMultiplier: 1,
+      checkedSteps: {}, // ключ: `${recipeId}-${stepIndex}` -> boolean
+      timerRemainingSec: 25 * 60,
+      timerIntervalId: null,
+      timerRunning: false
+    };
+
+    /**
+     * Форматирование секунд в MM:SS.
+     */
+    function formatSeconds(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    /**
+     * Звуковой сигнал по окончании таймера (без внешних аудиофайлов).
+     */
+    function playTimerAlert() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.18);
+          osc.stop(ctx.currentTime + idx * 0.18 + 0.36);
+        });
+      } catch (e) {
+        // Игнорируем ограничения автозвука браузера, если контекст заблокирован
+      }
+    }
+
+    /**
+     * Обновление отображения таймера в рабочей области, шапке и модальном окне.
+     */
+    function updateTimerDisplays(statusMessage) {
+      const formatted = formatSeconds(state.timerRemainingSec);
+      const mainDisp = document.getElementById("timer-display");
+      const modalDisp = document.getElementById("modal-timer-display");
+      const badgeDisp = document.getElementById("header-timer-badge");
+
+      if (mainDisp) mainDisp.textContent = formatted;
+      if (modalDisp) modalDisp.textContent = formatted;
+      if (badgeDisp) badgeDisp.textContent = formatted;
+
+      if (statusMessage) {
+        const mainSt = document.getElementById("timer-status-text");
+        const modalSt = document.getElementById("modal-timer-status");
+        if (mainSt) mainSt.textContent = statusMessage;
+        if (modalSt) modalSt.textContent = statusMessage;
+      }
+    }
+
+    /**
+     * Запуск таймера.
+     */
+    function startTimer() {
+      if (state.timerRunning) return;
+      if (state.timerRemainingSec <= 0) {
+        const currentRecipe = getSelectedRecipe();
+        state.timerRemainingSec = (currentRecipe ? currentRecipe.defaultTimerMin : 15) * 60;
+      }
+      state.timerRunning = true;
+      updateTimerDisplays("Идёт отсчёт...");
+
+      state.timerIntervalId = setInterval(() => {
+        if (state.timerRemainingSec > 0) {
+          state.timerRemainingSec -= 1;
+          updateTimerDisplays();
+        } else {
+          pauseTimer();
+          updateTimerDisplays("Время вышло! Проверьте сброс пара и готовность.");
+          playTimerAlert();
+        }
+      }, 1000);
+    }
+
+    /**
+     * Пауза таймера.
+     */
+    function pauseTimer() {
+      state.timerRunning = false;
+      if (state.timerIntervalId) {
+        clearInterval(state.timerIntervalId);
+        state.timerIntervalId = null;
+      }
+      updateTimerDisplays(state.timerRemainingSec > 0 ? "На паузе" : undefined);
+    }
+
+    /**
+     * Сброс таймера на базовое время выбранного рецепта.
+     */
+    function resetTimerToRecipe() {
+      pauseTimer();
+      const recipe = getSelectedRecipe();
+      state.timerRemainingSec = (recipe ? recipe.defaultTimerMin : 15) * 60;
+      updateTimerDisplays("Готов к запуску");
+    }
+
+    /**
+     * Установка таймера на заданное число минут.
+     */
+    function setCustomTimerMinutes(mins) {
+      pauseTimer();
+      state.timerRemainingSec = Math.max(1, Number(mins) || 1) * 60;
+      updateTimerDisplays(`Установлено: ${mins} мин`);
+    }
+
+    /**
+     * Открытие и закрытие модального окна таймера.
+     */
+    function openQuickTimerModal() {
+      const modal = document.getElementById("quick-timer-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeQuickTimerModal() {
+      const modal = document.getElementById("quick-timer-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    /**
+     * Рендер кнопок фильтрации категорий и способов готовки.
+     */
+    function renderFilterBars() {
+      const catBar = document.getElementById("category-filter-bar");
+      const methodBar = document.getElementById("method-filter-bar");
+
+      catBar.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const active = state.selectedCategory === cat.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          state.selectedCategory = cat.id;
+          renderFilterBars();
+          renderRecipesCatalog();
+        };
+        btn.className = active
+          ? "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-pastry-cocoa text-white shadow-sm transition"
+          : "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-pastry-bg text-pastry-ink border border-pastry-border hover:bg-pastry-warm transition";
+        catBar.appendChild(btn);
+      });
+
+      methodBar.innerHTML = "";
+      METHODS.forEach((m) => {
+        const active = state.selectedMethod === m.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = m.label;
+        btn.onclick = () => {
+          state.selectedMethod = m.id;
+          renderFilterBars();
+          renderRecipesCatalog();
+        };
+        btn.className = active
+          ? "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-pastry-sage text-white shadow-sm transition"
+          : "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-pastry-bg text-pastry-ink border border-pastry-border hover:bg-pastry-warm transition";
+        methodBar.appendChild(btn);
+      });
+    }
+
+    /**
+     * Сброс всех фильтров и поиска.
+     */
+    function resetFilters() {
+      state.selectedCategory = "all";
+      state.selectedMethod = "all";
+      const searchInput = document.getElementById("recipe-search");
+      if (searchInput) searchInput.value = "";
+      renderFilterBars();
+      renderRecipesCatalog();
+    }
+
+    /**
+     * Получение отфильтрованного списка рецептов.
+     */
+    function getFilteredRecipes() {
+      const q = (document.getElementById("recipe-search")?.value || "").trim().toLowerCase();
+      return RECIPES.filter((r) => {
+        const matchCat = state.selectedCategory === "all" || r.category === state.selectedCategory;
+        const matchMethod = state.selectedMethod === "all" || r.method === state.selectedMethod;
+        const ingText = r.ingredients.map((i) => i.name.toLowerCase()).join(" ");
+        const matchQuery =
+          !q ||
+          r.title.toLowerCase().includes(q) ||
+          r.subtitle.toLowerCase().includes(q) ||
+          r.categoryLabel.toLowerCase().includes(q) ||
+          r.methodLabel.toLowerCase().includes(q) ||
+          ingText.includes(q);
+        return matchCat && matchMethod && matchQuery;
+      });
+    }
+
+    /**
+     * Получение активного рецепта.
+     */
+    function getSelectedRecipe() {
+      return RECIPES.find((r) => r.id === state.selectedRecipeId) || RECIPES[0];
+    }
+
+    /**
+     * Рендер карточек каталога рецептов.
+     */
+    function renderRecipesCatalog() {
+      const filtered = getFilteredRecipes();
+      const grid = document.getElementById("recipes-grid");
+      const countEl = document.getElementById("recipes-count");
+      const resetBtn = document.getElementById("reset-search-btn");
+      const qVal = (document.getElementById("recipe-search")?.value || "").trim();
+
+      if (resetBtn) {
+        const hasFilters = qVal || state.selectedCategory !== "all" || state.selectedMethod !== "all";
+        resetBtn.classList.toggle("hidden", !hasFilters);
+      }
+
+      if (countEl) {
+        countEl.textContent = String(filtered.length);
+      }
+
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-3xl bg-pastry-surface border border-pastry-border p-8 text-center space-y-2 shadow-warm">
+            <p class="text-base font-bold text-pastry-ink">Подходящих рецептов не найдено</p>
+            <p class="text-xs sm:text-sm text-pastry-muted">Попробуйте сбросить фильтры или изменить поисковый запрос.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Если текущий выбранный рецепт не в списке фильтрации, выбираем первый доступный
+      if (!filtered.some((r) => r.id === state.selectedRecipeId)) {
+        state.selectedRecipeId = filtered[0].id;
+        resetTimerToRecipe();
+      }
+
+      filtered.forEach((recipe) => {
+        const isSelected = recipe.id === state.selectedRecipeId;
+        const card = document.createElement("article");
+        card.className = `rounded-3xl p-5 transition-all duration-200 border flex flex-col justify-between gap-4 ${
+          isSelected
+            ? "bg-pastry-surface border-pastry-cocoa ring-2 ring-pastry-cocoa/20 shadow-float"
+            : "bg-pastry-surface border-pastry-border hover:border-pastry-caramel/60 shadow-warm"
+        }`;
+
+        const waterText = recipe.waterMl > 0 ? `Вода на дне: ${recipe.waterMl} мл` : "Без заливки воды на дно";
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastry-caramelLight text-pastry-caramel">
+                ${recipe.categoryLabel}
+              </span>
+              <span class="text-[11px] font-semibold text-pastry-muted">
+                ${waterText}
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-extrabold text-pastry-ink leading-snug">${recipe.title}</h3>
+              <p class="text-xs sm:text-sm text-pastry-muted mt-1 leading-relaxed">${recipe.subtitle}</p>
+            </div>
+
+            <div class="rounded-2xl bg-pastry-bg border border-pastry-border/80 p-3 space-y-1.5 text-xs">
+              <div class="text-pastry-ink"><strong class="text-pastry-cocoa">Ручной:</strong> ${recipe.manualMode}</div>
+              <div class="text-pastry-ink"><strong class="text-pastry-sage">Авто/Пар:</strong> ${recipe.autoMode}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-pastry-border/70">
+            <span class="text-[11px] font-medium text-pastry-muted">${recipe.methodLabel}</span>
+            <button
+              type="button"
+              onclick="selectRecipeAndOpenWorkspace('${recipe.id}')"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-pastry-cocoa text-white hover:bg-pastry-cocoaDark transition shadow-sm shrink-0"
+            >
+              Открыть рецепт
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      renderRecipeWorkspace();
+    }
+
+    /**
+     * Выбор рецепта, сброс таймера под его базовое время и плавный переход к рабочей области.
+     */
+    function selectRecipeAndOpenWorkspace(recipeId) {
+      state.selectedRecipeId = recipeId;
+      resetTimerToRecipe();
+      renderRecipesCatalog();
+      document.getElementById("recipe-workspace-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /**
+     * Установка множителя порций (x0.5, x1, x1.5, x2).
+     */
+    function setScaleMultiplier(mult) {
+      state.scaleMultiplier = mult;
+      updateScaleButtons();
+      renderRecipeWorkspace();
+    }
+
+    /**
+     * Подсветка активной кнопки масштаба порций.
+     */
+    function updateScaleButtons() {
+      const scales = [0.5, 1, 1.5, 2];
+      scales.forEach((sc) => {
+        const btn = document.getElementById(`scale-${sc}`);
+        if (!btn) return;
+        const active = state.scaleMultiplier === sc;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-pastry-cocoa text-white shadow-xs transition"
+          : "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-pastry-ink hover:bg-pastry-warm transition";
+      });
+    }
+
+    /**
+     * Красивое форматирование пересчитанного количества ингредиента.
+     */
+    function formatScaledAmount(amount, unit, mult) {
+      if (amount === null || amount === undefined) {
+        return unit;
+      }
+      const raw = amount * mult;
+      if (unit === "щепотка") {
+        if (mult < 1) return "меньшая щепотка";
+        if (mult > 1) return `${Math.round(raw)} щепотки`;
+        return "1 щепотка";
+      }
+      if (unit === "шт.") {
+        // Для яиц/желтков округляем аккуратно до 0.5 или целого
+        const roundedHalf = Math.round(raw * 2) / 2;
+        return `${roundedHalf} шт.`;
+      }
+      if (unit === "г" || unit === "мл") {
+        const rounded = raw >= 50 ? Math.round(raw / 5) * 5 : Math.round(raw * 10) / 10;
+        return `${rounded} ${unit}`;
+      }
+      // Ложки / чайные ложки
+      const roundedSpoon = Math.round(raw * 4) / 4;
+      return `${roundedSpoon} ${unit}`;
+    }
+
+    /**
+     * Переключение отметки шага чек-листа.
+     */
+    function toggleStepCheck(recipeId, stepIdx) {
+      const key = `${recipeId}-${stepIdx}`;
+      state.checkedSteps[key] = !state.checkedSteps[key];
+      renderRecipeWorkspace();
+    }
+
+    /**
+     * Рендер подробной рабочей области выбранного рецепта.
+     */
+    function renderRecipeWorkspace() {
+      const recipe = getSelectedRecipe();
+      if (!recipe) return;
+
+      updateScaleButtons();
+
+      document.getElementById("ws-category-badge").textContent = recipe.categoryLabel;
+      document.getElementById("ws-method-badge").textContent = recipe.methodLabel;
+      document.getElementById("ws-title").textContent = recipe.title;
+      document.getElementById("ws-subtitle").textContent = recipe.subtitle;
+
+      document.getElementById("ws-manual-mode").textContent = recipe.manualMode;
+      document.getElementById("ws-manual-release").textContent = recipe.manualRelease;
+      document.getElementById("ws-auto-mode").textContent = recipe.autoMode;
+      document.getElementById("ws-auto-note").textContent = "Точные минуты/температуры автопрограмм уточняйте по панели конкретной ревизии DEXP PC-100 / PS-100.";
+
+      const scaledWater = recipe.waterMl > 0
+        ? `${Math.max(150, Math.round((recipe.waterMl * (1 + (state.scaleMultiplier - 1) * 0.25)) / 10) * 10)} мл воды на дно`
+        : "Без заливки воды на дно";
+      document.getElementById("ws-water-scaled").textContent = scaledWater;
+      document.getElementById("ws-pan-info").textContent = recipe.panInfo;
+
+      document.getElementById("ws-scale-label").textContent = `Масштаб x${state.scaleMultiplier}`;
+      document.getElementById("ws-texture-tip").textContent = ` ${recipe.textureTip}`;
+
+      // Пресеты таймера вокруг базового времени рецепта
+      const presetsContainer = document.getElementById("timer-presets");
+      const baseMin = recipe.defaultTimerMin;
+      const presetValues = Array.from(new Set([
+        Math.max(1, Math.round(baseMin * 0.5)),
+        baseMin,
+        10,
+        15
+      ])).sort((a, b) => a - b);
+
+      presetsContainer.innerHTML = "";
+      presetValues.forEach((m) => {
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.textContent = `${m} мин`;
+        pBtn.onclick = () => setCustomTimerMinutes(m);
+        pBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-pastry-surface text-pastry-ink border border-pastry-border hover:bg-pastry-bg transition";
+        presetsContainer.appendChild(pBtn);
+      });
+
+      // Ингредиенты
+      const ingBody = document.getElementById("ws-ingredients-body");
+      ingBody.innerHTML = "";
+      recipe.ingredients.forEach((ing) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-pastry-bg/60";
+        const qtyStr = formatScaledAmount(ing.amount, ing.unit, state.scaleMultiplier);
+        const noteHtml = ing.note ? `<div class="text-[11px] text-pastry-muted">${ing.note}</div>` : "";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <div class="font-medium text-pastry-ink">${ing.name}</div>
+            ${noteHtml}
+          </td>
+          <td class="py-2.5 px-3 text-right font-bold text-pastry-cocoa whitespace-nowrap">${qtyStr}</td>
+        `;
+        ingBody.appendChild(tr);
+      });
+
+      // Шаги приготовления + чек-лист
+      const stepsContainer = document.getElementById("ws-steps-list");
+      stepsContainer.innerHTML = "";
+      let doneCount = 0;
+
+      recipe.steps.forEach((stepText, idx) => {
+        const key = `${recipe.id}-${idx}`;
+        const checked = Boolean(state.checkedSteps[key]);
+        if (checked) doneCount += 1;
+
+        const label = document.createElement("label");
+        label.className = `flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition ${
+          checked
+            ? "bg-pastry-sageLight/60 border-pastry-sage/30 text-pastry-muted"
+            : "bg-pastry-surface border-pastry-border hover:bg-pastry-warm/40 text-pastry-ink"
+        }`;
+
+        label.innerHTML = `
+          <input
+            type="checkbox"
+            ${checked ? "checked" : ""}
+            onchange="toggleStepCheck('${recipe.id}', ${idx})"
+            class="mt-1 rounded border-pastry-cocoa text-pastry-cocoa focus:ring-pastry-caramel cursor-pointer shrink-0"
+          />
+          <span class="text-xs sm:text-sm leading-relaxed ${checked ? "line-through opacity-80" : ""}">
+            <strong class="font-bold text-pastry-cocoa">Шаг ${idx + 1}.</strong> ${stepText}
+          </span>
+        `;
+        stepsContainer.appendChild(label);
+      });
+
+      const progressEl = document.getElementById("ws-checklist-progress");
+      if (progressEl) {
+        progressEl.textContent = `Выполнено: ${doneCount} из ${recipe.steps.length}`;
+      }
+    }
+
+    // Инициализация приложения
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        renderFilterBars();
+        renderRecipesCatalog();
+        resetTimerToRecipe();
+      } catch (err) {
+        console.error("Ошибка инициализации сборника рецептур:", err);
+      }
+    });
+  </script>
+</body>
+</html>
