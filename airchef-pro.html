@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АэроШеф PRO — Умный помощник и конструктор для аэрогриля</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter и Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F8F4EC',
+                            200: '#EFE7D8',
+                            300: '#E2D4BC',
+                        },
+                        terra: {
+                            50: '#FFF5F0',
+                            100: '#FFE6D9',
+                            200: '#FFCAB0',
+                            300: '#FFA47A',
+                            400: '#F9733C',
+                            500: '#E8531A',
+                            600: '#C93D0E',
+                            700: '#A32E0B',
+                        },
+                        sage: {
+                            50: '#F2F8F5',
+                            100: '#E0EFE7',
+                            500: '#2E7D5B',
+                            600: '#226347',
+                            700: '#1B4E38',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+
+        .warm-glass {
+            background: rgba(253, 251, 247, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .recipe-card {
+            background: #FFFFFF;
+            border: 1px solid #EFE7D8;
+            box-shadow: 0 4px 20px -4px rgba(120, 80, 40, 0.06);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .recipe-card:hover {
+            border-color: #FFA47A;
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px -6px rgba(232, 83, 26, 0.14);
+        }
+
+        .chip-btn {
+            transition: all 0.18s ease;
+            user-select: none;
+        }
+        .chip-btn:active {
+            transform: scale(0.97);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-terra-500 selection:text-white">
+
+    <!-- Верхняя шапка -->
+    <header class="sticky top-0 z-40 warm-glass border-b border-cream-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-terra-500 to-amber-500 flex items-center justify-center shadow-md shadow-terra-500/25 text-white">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-xl tracking-tight text-slate-900 flex items-center gap-2">
+                        АэроШеф <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-terra-100 text-terra-600 border border-terra-200">PRO</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Умный справочник и конструктор режимов для аэрогриля</p>
+                </div>
+            </div>
+
+            <!-- Переключатель вкладок -->
+            <nav class="flex bg-cream-100 p-1 rounded-2xl border border-cream-200 shadow-inner">
+                <button id="tab-recipes" onclick="switchMainTab('recipes')" class="px-4 py-2 rounded-xl text-sm font-bold transition-all bg-terra-500 text-white shadow-sm">
+                    📖 Каталог блюд (22)
+                </button>
+                <button id="tab-builder" onclick="switchMainTab('builder')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                    🧩 Собери свой рецепт
+                </button>
+            </nav>
+        </div>
+
+        <!-- Закреплённая панель глобальных переключателей: Тип аэрогриля + Состояние продукта -->
+        <div class="bg-cream-100/90 border-t border-cream-200/80 py-3">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    
+                    <!-- Переключатель 1: Тип аэрогриля -->
+                    <div class="bg-white rounded-2xl p-2.5 border border-cream-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="px-1.5">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">1. Тип аэрогриля</div>
+                            <div id="appliance-sub" class="text-xs font-semibold text-terra-600">Циркуляция в чаше</div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 bg-cream-100 p-1 rounded-xl border border-cream-200 shrink-0">
+                            <button id="btn-basket" onclick="setApplianceType('basket')" class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all bg-terra-500 text-white shadow-sm">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7L4 7z"/>
+                                    <path d="M2 7h20"/>
+                                    <path d="M8 11v4m4-4v4m4-4v4"/>
+                                </svg>
+                                <span>С корзиной</span>
+                            </button>
+                            <button id="btn-rack" onclick="setApplianceType('rack')" class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                    <line x1="3" y1="15" x2="21" y2="15"/>
+                                </svg>
+                                <span>С решёткой</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Переключатель 2: Состояние продукта -->
+                    <div class="bg-white rounded-2xl p-2.5 border border-cream-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="px-1.5">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">2. Исходный продукт</div>
+                            <div id="state-sub" class="text-xs font-semibold text-sage-600">Охлаждённый / Свежий</div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 bg-cream-100 p-1 rounded-xl border border-cream-200 shrink-0">
+                            <button id="btn-fresh" onclick="setFoodState('fresh')" class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all bg-sage-500 text-white shadow-sm">
+                                <span>🥩 Сырой</span>
+                            </button>
+                            <button id="btn-frozen" onclick="setFoodState('frozen')" class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900">
+                                <span>❄️ Замороженный</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Инженерная инфо-плашка текущего режима -->
+        <div id="global-tip-bar" class="mb-6 bg-white border border-cream-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+            <span id="global-tip-icon" class="text-xl shrink-0">🧺</span>
+            <p id="global-tip-text" class="text-xs sm:text-sm text-slate-700 leading-snug">
+                <strong>Режим «С корзиной + Сырой продукт»:</strong> Горячий воздух циркулирует по кругу в чаше. Для равномерной корочки встряхивайте корзину в середине цикла, а формы из фольги или силикона ставьте так, чтобы оставался зазор по краям.
+            </p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 1: РАСШИРЕННЫЙ КАТАЛОГ БЛЮД                       -->
+        <!-- ========================================================= -->
+        <div id="view-recipes" class="space-y-6">
+            
+            <!-- Фильтры категорий и поиск -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setCategory('all')" data-cat="all" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-900 text-white shadow-sm transition-all">
+                        Все (22)
+                    </button>
+                    <button onclick="setCategory('bakery')" data-cat="bakery" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white border border-cream-200 text-slate-700 hover:border-terra-300 transition-all">
+                        🥧 Выпечка и десерты (7)
+                    </button>
+                    <button onclick="setCategory('combo')" data-cat="combo" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white border border-cream-200 text-slate-700 hover:border-terra-300 transition-all">
+                        🥘 Мясо с гарниром (6)
+                    </button>
+                    <button onclick="setCategory('meat')" data-cat="meat" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white border border-cream-200 text-slate-700 hover:border-terra-300 transition-all">
+                        🥩 Мясо и птица (3)
+                    </button>
+                    <button onclick="setCategory('seafood')" data-cat="seafood" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white border border-cream-200 text-slate-700 hover:border-terra-300 transition-all">
+                        🐟 Рыба и морепродукты (2)
+                    </button>
+                    <button onclick="setCategory('sides')" data-cat="sides" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white border border-cream-200 text-slate-700 hover:border-terra-300 transition-all">
+                        🥦 Гарниры и овощи (4)
+                    </button>
+                </div>
+
+                <!-- Поиск -->
+                <div class="relative w-full lg:w-72 shrink-0">
+                    <input type="text" id="search-input" oninput="renderRecipes()" placeholder="Поиск: шарлотка, фольга, голени..." class="w-full bg-white border border-cream-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-terra-500 shadow-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Сетка карточек -->
+            <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Генерируется через JS -->
+            </div>
+
+            <!-- Пустое состояние -->
+            <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-cream-200">
+                <div class="text-4xl mb-3">🍽️</div>
+                <h3 class="text-lg font-bold text-slate-900">Такого блюда пока нет в каталоге</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-4">Вы можете собрать его за 10 секунд в нашем визуальном конструкторе!</p>
+                <button onclick="switchMainTab('builder')" class="px-5 py-2.5 rounded-xl bg-terra-500 hover:bg-terra-600 text-white text-sm font-bold transition-colors shadow-sm">
+                    Перейти в конструктор «Собери свой рецепт»
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 2: ИНТЕРАКТИВНЫЙ КОНСТРУКТОР «СОБЕРИ СВОЙ РЕЦЕПТ» -->
+        <!-- ========================================================= -->
+        <div id="view-builder" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Левая часть (7 колонок): Интерактивные шаги выбора -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Шаг 1: Основной белок / база -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-terra-600">Шаг 1 из 5</span>
+                            <span class="text-xs text-slate-400">Выберите основу блюда</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Основной продукт или база</h3>
+                        <div id="builder-base-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Плитки рендерятся через JS -->
+                        </div>
+                    </div>
+
+                    <!-- Шаг 2: Выбор овощей / гарнира (Мультивыбор) -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-terra-600">Шаг 2 из 5</span>
+                            <button onclick="clearBuilderVeggies()" class="text-xs font-semibold text-slate-400 hover:text-terra-600">Сбросить выбор</button>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-1">Овощи и гарнир <span class="text-xs font-normal text-slate-500">(можно выбрать несколько)</span></h3>
+                        <p id="veggie-disabled-note" class="hidden text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
+                            Для выпечки и теста овощи в качестве гарнира отключены.
+                        </p>
+                        <div id="builder-veggies-grid" class="flex flex-wrap gap-2 mt-3">
+                            <!-- Чипсы овощей рендерятся через JS -->
+                        </div>
+                    </div>
+
+                    <!-- Шаг 3: Способ приготовления (если выбраны и мясо/рыба, и овощи) -->
+                    <div id="builder-step-combine" class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-terra-600">Шаг 3 из 5</span>
+                            <span class="text-xs text-slate-400">Совместимость времени</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-3">Как готовим мясо и гарнир?</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button id="combine-together" onclick="setBuilderCombine('together')" class="chip-btn text-left p-3.5 rounded-2xl border-2 border-terra-500 bg-terra-50/70">
+                                <div class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                                    <span>🥘</span> Готовим вместе (всё сразу)
+                                </div>
+                                <div class="text-xs text-slate-600 mt-1">Закладываем одновременно в одну чашу или форму из фольги.</div>
+                            </button>
+                            <button id="combine-staged" onclick="setBuilderCombine('staged')" class="chip-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:border-terra-300">
+                                <div class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                                    <span>⏱️</span> Поэтапно / Отдельно
+                                </div>
+                                <div class="text-xs text-slate-600 mt-1">Умный таймер подскажет, на какой минуте доложить нежные овощи.</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Шаг 4: Посуда / Ёмкость -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-terra-600">Шаг 4 из 5</span>
+                            <span class="text-xs text-slate-400">Влияет на нижний обдув</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-3">Посуда и размещение</h3>
+                        <div id="builder-vessel-grid" class="grid grid-cols-2 gap-2.5">
+                            <!-- Рендерится через JS -->
+                        </div>
+                    </div>
+
+                    <!-- Шаг 5: Масло и Переворачивание -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-terra-600">Шаг 5 из 5</span>
+                            <span class="text-xs text-slate-400">Финальные настройки</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <!-- Масло -->
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-900 mb-2.5">Использование масла</h4>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="oil-yes" onclick="setBuilderOil('yes')" class="chip-btn py-2.5 px-3 rounded-xl border-2 border-terra-500 bg-terra-50 text-xs font-bold text-terra-700">
+                                        🫒 Добавить (1 ч.л.)
+                                    </button>
+                                    <button id="oil-no" onclick="setBuilderOil('no')" class="chip-btn py-2.5 px-3 rounded-xl border-2 border-cream-200 bg-cream-50 text-xs font-bold text-slate-600">
+                                        🚫 Без масла
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Переворачивание -->
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-900 mb-2.5">Переворачивание</h4>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button id="flip-auto" onclick="setBuilderFlip('auto')" class="chip-btn py-2.5 px-2 rounded-xl border-2 border-terra-500 bg-terra-50 text-[11px] font-bold text-terra-700">
+                                        ✨ Авто
+                                    </button>
+                                    <button id="flip-yes" onclick="setBuilderFlip('yes')" class="chip-btn py-2.5 px-2 rounded-xl border-2 border-cream-200 bg-cream-50 text-[11px] font-bold text-slate-600">
+                                        🔄 Да
+                                    </button>
+                                    <button id="flip-no" onclick="setBuilderFlip('no')" class="chip-btn py-2.5 px-2 rounded-xl border-2 border-cream-200 bg-cream-50 text-[11px] font-bold text-slate-600">
+                                        🛑 Нет
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Правая часть (5 колонок): Закреплённая карточка результата расчёта -->
+                <div class="lg:col-span-5 lg:sticky lg:top-36">
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-terra-200 shadow-xl shadow-terra-500/10">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span id="res-mode-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-terra-100 text-terra-700">
+                                🔥 Режим: Air Fry (Аэрогриль)
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="res-app-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-cream-100 text-slate-700 border border-cream-200">Корзина</span>
+                                <span id="res-state-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sage-100 text-sage-700">Сырой</span>
+                            </div>
+                        </div>
+
+                        <h2 id="res-title" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 leading-snug mb-1">
+                            Куриное филе + Картофель
+                        </h2>
+                        <p id="res-vessel-line" class="text-xs font-semibold text-slate-500 mb-5">
+                            Посуда: Без формы (на решётке / в корзине) • С маслом
+                        </p>
+
+                        <!-- Крупные показатели Температуры и Времени -->
+                        <div class="grid grid-cols-2 gap-3 mb-5">
+                            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4 text-center">
+                                <div class="text-xs font-semibold text-slate-500">Температура</div>
+                                <div id="res-temp" class="font-display font-extrabold text-3xl sm:text-4xl text-terra-600 mt-1">190°C</div>
+                            </div>
+                            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-4 text-center">
+                                <div class="text-xs font-semibold text-slate-500">Общее время</div>
+                                <div id="res-time" class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-1">18 мин</div>
+                            </div>
+                        </div>
+
+                        <!-- Пошаговый тайминг и советы -->
+                        <div class="bg-cream-50/80 border border-cream-200 rounded-2xl p-4 space-y-2.5 mb-5">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                <span>📋</span> Пошаговый план приготовления
+                            </div>
+                            <ul id="res-steps-list" class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <!-- Заполняется динамически -->
+                            </ul>
+                        </div>
+
+                        <!-- Специальная подсказка по фольге/силикону/маслу -->
+                        <div id="res-pro-tip" class="bg-sage-50 border border-sage-100 rounded-2xl p-3.5 text-xs text-sage-700 leading-relaxed mb-6">
+                            <!-- Заполняется динамически -->
+                        </div>
+
+                        <button onclick="launchBuilderTimer()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-terra-600 to-terra-500 hover:from-terra-500 hover:to-terra-400 text-white font-display font-bold text-sm sm:text-base shadow-lg shadow-terra-500/25 flex items-center justify-center gap-2.5 transition-all active:scale-[0.99]">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Запустить умный таймер</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Модальное окно детальной карточки рецепта -->
+    <div id="recipe-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white border border-cream-200 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+            <button onclick="closeRecipeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold flex items-center justify-center transition-colors">
+                ✕
+            </button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Плавающий виджет Умного Таймера -->
+    <div id="timer-dock" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 hidden">
+        <div class="bg-white border-2 border-terra-500 rounded-3xl p-4 shadow-2xl shadow-slate-900/20">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-terra-500 animate-pulse-soft"></span>
+                    <span id="timer-dish-name" class="text-xs font-extrabold text-slate-900 truncate max-w-[210px]">Блюдо</span>
+                </div>
+                <button onclick="closeTimer()" class="text-slate-500 hover:text-slate-900 text-xs font-bold px-2.5 py-1 rounded-lg bg-cream-100">Закрыть</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 my-2">
+                <div>
+                    <div id="timer-display" class="font-display font-extrabold text-3xl text-slate-900 tracking-wider">15:00</div>
+                    <div id="timer-meta" class="text-[11px] font-semibold text-slate-500">190°C • Корзина • Сырой</div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="timer-toggle-btn" onclick="toggleTimerPause()" class="px-4 py-2.5 rounded-xl bg-terra-500 hover:bg-terra-600 text-white font-bold text-xs shadow-sm transition-colors">
+                        Пауза
+                    </button>
+                    <button onclick="resetTimer()" class="p-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold transition-colors" title="Сбросить">
+                        ↺
+                    </button>
+                </div>
+            </div>
+
+            <!-- Прогресс-бар с точкой промежуточного действия -->
+            <div class="mt-3">
+                <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-500 font-medium">Прогресс цикла</span>
+                    <span id="timer-shake-label" class="text-terra-600 font-bold">Действие через 07:30</span>
+                </div>
+                <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden relative">
+                    <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-terra-500 to-amber-500 transition-all duration-500" style="width: 0%"></div>
+                    <div id="timer-mid-marker" class="absolute top-0 bottom-0 w-1 bg-slate-900" style="left: 50%"></div>
+                </div>
+            </div>
+
+            <!-- Баннер уведомления -->
+            <div id="timer-alert-banner" class="hidden mt-3 p-3 rounded-2xl bg-terra-50 border border-terra-300 text-terra-800 text-xs font-bold flex items-center justify-between gap-2">
+                <span id="timer-alert-text">🔔 Пора встряхнуть корзину!</span>
+                <button onclick="dismissTimerAlert()" class="px-3 py-1 rounded-lg bg-terra-500 text-white font-bold text-[11px] shrink-0">Понятно</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-cream-200 bg-white py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            АэроШеф PRO — Умный кулинарный помощник для аэрогрилей с корзиной и решёткой.
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. РАСШИРЕННАЯ БАЗА БЛЮД (22 рецепта: Выпечка, Мясо с гарниром, Мясо, Рыба, Гарниры)
+        // =========================================================================
+        const dishesDatabase = [
+            // --- ВЫПЕЧКА И ДЕСЕРТЫ (7 блюд) ---
+            {
+                id: 'charlotte',
+                title: 'Яблочная шарлотка',
+                category: 'bakery',
+                categoryName: 'Выпечка и десерты',
+                emoji: '🥧',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Силиконовая или форма из фольги',
+                vesselIcon: '🧁',
+                oil: 'Смазать форму маслом',
+                description: 'Пышный бисквитный пирог с сочными яблоками и корицей за 25 минут без разогрева большой духовки.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 160, time: 25, flip: 'Не переворачивать (накрыть фольгой на 15-й мин)', setup: 'Используйте круглую форму из фольги или силикона Ø 16–18 см (оставьте зазор 2 см до стенок корзины для циркуляции воздуха).' },
+                        frozen: { temp: 155, time: 30, flip: 'Не переворачивать (накрыть фольгой через 15 мин)', setup: 'Если используете замороженные яблоки, обваляйте их в 1 ч.л. крахмала, чтобы тесто не размокло.' }
+                    },
+                    rack: {
+                        fresh: { temp: 155, time: 24, flip: 'Не переворачивать', setup: 'Поставьте форму на решётку на нижне-средний уровень, чтобы верх пирога был дальше от ТЭНа и не подгорел.' },
+                        frozen: { temp: 150, time: 29, flip: 'Не переворачивать', setup: 'Нижний уровень решётки. Проверяйте готовность деревянной шпажкой с 25-й минуты.' }
+                    }
+                },
+                tip: 'В корзине силикон и фольга экранируют нижний жар: за 5 минут до конца можно аккуратно достать пирог из формы на пергамент, чтобы подрумянить донышко!'
+            },
+            {
+                id: 'cottage-bake',
+                title: 'Творожная запеканка с изюмом',
+                category: 'bakery',
+                categoryName: 'Выпечка и десерты',
+                emoji: '🧀',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Форма из фольги / Силикон',
+                vesselIcon: ' алюминий/силикон',
+                oil: 'Смазать форму',
+                description: 'Нежная, воздушная творожная запеканка с румяной корочкой сверху.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 160, time: 22, flip: 'Не переворачивать', setup: 'Выложите творожную массу в форму из фольги или силикона слоем не выше 3.5 см. Смажьте верх сметаной.' },
+                        frozen: { temp: 150, time: 28, flip: 'Не переворачивать (накрыть фольгой)', setup: 'Замороженный полуфабрикат запеканки готовьте в форме из фольги, прикрыв верх листом фольги на первые 15 минут.' }
+                    },
+                    rack: {
+                        fresh: { temp: 155, time: 20, flip: 'Не переворачивать', setup: 'Средне-нижний уровень решётки. Благодаря сквозному обдуву дно формы прогревается равномерно.' },
+                        frozen: { temp: 150, time: 26, flip: 'Не переворачивать', setup: 'Средний уровень решётки. Дайте постоять в выключенном аэрогриле 5 минут после сигнала.' }
+                    }
+                },
+                tip: 'Не вынимайте запеканку сразу из формы — горячей она очень нежная. Дайте ей остыть 10 минут, чтобы стабилизировалась структура.'
+            },
+            {
+                id: 'choco-muffins',
+                title: 'Шоколадные маффины (кексы)',
+                category: 'bakery',
+                categoryName: 'Выпечка и десерты',
+                emoji: '🧁',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Силиконовые формочки',
+                vesselIcon: '🧁',
+                oil: 'Без масла (в тесте)',
+                description: 'Влажные шоколадные кексы с трещинкой сверху — идеально для порционных силиконовых или фольгированных формочек.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 165, time: 14, flip: 'Не переворачивать', setup: 'Заполняйте силиконовые или алюминиевые формочки на 2/3 высоты. Расставьте с зазором 1.5 см друг от друга.' },
+                        frozen: { temp: 155, time: 18, flip: 'Не переворачивать', setup: 'Замороженное тесто в формочках ставьте сразу без разморозки при сниженной температуре.' }
+                    },
+                    rack: {
+                        fresh: { temp: 160, time: 13, flip: 'Не переворачивать', setup: 'Расставьте формочки на решётке среднего уровня.' },
+                        frozen: { temp: 150, time: 17, flip: 'Не переворачивать', setup: 'Средний уровень решётки. Готовность проверяйте зубочисткой.' }
+                    }
+                },
+                tip: 'Порционные формочки из фольги или силикона позволяют горячему воздуху обтекать каждый кекс со всех сторон — они поднимаются лучше, чем в духовке!'
+            },
+            {
+                id: 'puff-pastry',
+                title: 'Слоёные слойки с яблоком или сыром',
+                category: 'bakery',
+                categoryName: 'Выпечка и десерты',
+                emoji: '🥐',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Пергамент с перфорацией',
+                vesselIcon: '📜',
+                oil: 'Без масла (смазать яйцом)',
+                description: 'Хрустящее воздушное слоёное тесто с золотистой корочкой.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 180, time: 12, flip: 'Перевернуть за 3 мин до конца', setup: 'Уложите на пергамент с перфорацией (обязательно прижмите края тестом, чтобы бумагу не затянуло на ТЭН!).' },
+                        frozen: { temp: 175, time: 15, flip: 'Перевернуть на 10-й минуте', setup: 'Выкладывайте замороженные слойки сразу на перфорированный пергамент, смазав верх желтком.' }
+                    },
+                    rack: {
+                        fresh: { temp: 175, time: 11, flip: 'Не переворачивать', setup: 'Разложите прямо на сетчатой решётке (или пергаменте). Нижний жар сам пропечёт слои.' },
+                        frozen: { temp: 170, time: 14, flip: 'Не переворачивать', setup: 'Средний уровень решётки. Замороженное слоёное тесто отлично поднимается при сквозном обдуве.' }
+                    }
+                },
+                tip: 'В корзине низ слоек часто остаётся бледным из-за закрытого дна — обязательно переверните их на последние 2–3 минуты!'
+            },
+            {
+                id: 'mini-cheesecake',
+                title: 'Мини-чизкейк Нью-Йорк',
+                category: 'bakery',
+                categoryName: 'Выпечка и десерты',
+                emoji: '🍰',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Форма из фольги / Силикон',
+                vesselIcon: '🥧',
+                oil: 'Без масла',
+                description: 'Кремовый сливочный десерт на песочной основе в порционной форме из фольги.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 150, time: 20, flip: 'Не переворачивать', setup: 'Утрамбуйте песочную крошку с маслом на дно формы из фольги, сверху залейте сырную массу.' },
+                        frozen: { temp: 145, time: 25, flip: 'Не переворачивать', setup: 'Замороженный чизкейк-полуфабрикат запекайте при 145°C, чтобы серединка осталась кремовой.' }
+                    },
+                    rack: {
+                        fresh: { temp: 145, time: 19, flip: 'Не переворачивать', setup: 'Нижний уровень решётки. Серединка готового чизкейка должна слегка подрагивать как желе.' },
+                        frozen: { temp: 140, time: 24, flip: 'Не переворачивать', setup: 'Нижний уровень решётки.' }
+                    }
+                },
+                tip: 'После выпекания остудите чизкейк при комнатной температуре и уберите в холодильник минимум на 3 часа.'
+            },
+            {
+                id: 'cinnabons',
+                title: 'Булочки с корицей (Синнабоны)',
+                category: 'bakery',
+                categoryName: 'Выпечка и десерты',
+                emoji: '🌀',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Форма из фольги / Силикон',
+                vesselIcon: '🧁',
+                oil: 'Смазать форму',
+                description: 'Мягкие сдобные улитки с корицей и тростниковым сахаром.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 165, time: 15, flip: 'Не переворачивать (накрыть фольгой на 9-й мин)', setup: 'Поставьте улитки плотно друг к другу в круглую форму из фольги, чтобы они росли вверх и оставались мягкими.' },
+                        frozen: { temp: 160, time: 19, flip: 'Накрыть фольгой на первые 10 мин', setup: 'Замороженные заготовки выложите в форму из фольги, накройте сверху листом фольги на 10 мин, затем откройте.' }
+                    },
+                    rack: {
+                        fresh: { temp: 160, time: 14, flip: 'Не переворачивать', setup: 'Средний уровень решётки в форме из фольги.' },
+                        frozen: { temp: 155, time: 18, flip: 'Не переворачивать', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Смажьте горячие булочки крем-чизом (творожный сыр + сахарная пудра) сразу после извлечения из аэрогриля!'
+            },
+            {
+                id: 'basque-cheesecake',
+                title: 'Баскский «жжёный» чизкейк',
+                category: 'bakery',
+                categoryName: 'Выпечка и десерты',
+                emoji: '🍮',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Пергамент в форме из фольги',
+                vesselIcon: '📜',
+                oil: 'Без масла',
+                description: 'Знаменитый испанский чизкейк без теста с карамельной тёмной корочкой и нежным центром.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 200, time: 18, flip: 'Не переворачивать', setup: 'Выстелите форму из фольги смятым пергаментом с высокими бортами. Высокая температура даст ту самую карамельную корочку.' },
+                        frozen: { temp: 185, time: 24, flip: 'Не переворачивать', setup: 'Выпекайте в форме с пергаментом до тёмно-янтарного верха.' }
+                    },
+                    rack: {
+                        fresh: { temp: 195, time: 17, flip: 'Не переворачивать', setup: 'Средний уровень решётки.' },
+                        frozen: { temp: 180, time: 23, flip: 'Не переворачивать', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Не пугайтесь почти чёрной корочки сверху — в этом вся суть баскского чизкейка, внутри он остаётся кремовым.'
+            },
+
+            // --- МЯСО С ГАРНИРОМ / ВСЁ В ОДНОМ (6 блюд) ---
+            {
+                id: 'drumsticks-potato',
+                title: 'Куриные голени с картофелем дольками',
+                category: 'combo',
+                categoryName: 'Мясо с гарниром',
+                emoji: '🍗',
+                modeName: 'Жарка / Roast',
+                vessel: 'Прямо в корзине / на решётке',
+                vesselIcon: '🧺',
+                oil: '1 ст.л. масла + специи',
+                description: 'Полноценный сытный ужин «всё в одном»: румяные голени и пряный картофель по-деревенски.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 190, time: 22, flip: 'Встряхнуть / перевернуть на 12-й минуте', setup: 'Нарежьте картофель дольками толщиной 1.5 см (чтобы пропёкся одновременно с голенями), смешайте с маслом и паприкой.' },
+                        frozen: { temp: 180, time: 28, flip: 'Встряхнуть на 10-й и 20-й минуте', setup: 'Замороженные голени положите первыми, через 8 минут добавьте замороженные картофельные дольки.' }
+                    },
+                    rack: {
+                        fresh: { temp: 185, time: 20, flip: 'Перевернуть на 11-й минуте', setup: 'Разложите на сетчатой решётке среднего уровня, вниз поставьте поддон для куриного сока.' },
+                        frozen: { temp: 180, time: 26, flip: 'Перевернуть на 14-й минуте', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Куриный жир при жарке пропитает картофель — это сделает гарнир невероятно ароматным!'
+            },
+            {
+                id: 'pork-medallions-veg',
+                title: 'Свиные медальоны с овощами гриль',
+                category: 'combo',
+                categoryName: 'Мясо с гарниром',
+                emoji: '🥩',
+                modeName: 'Аэрогриль / Air Fry',
+                vessel: 'На решётке / в корзине',
+                vesselIcon: '🔥',
+                oil: 'Сбрызнуть маслом',
+                description: 'Сочная свиная вырезка с кабачком, сладким перцем и шампиньонами.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 195, time: 15, flip: 'Перевернуть мясо на 8-й мин (овощи добавить на 5-й мин)', setup: 'Медальоны толщиной 2.5 см положите сразу, а крупно нарезанные овощи доложите через 5 минут.' },
+                        frozen: { temp: 185, time: 21, flip: 'Перевернуть мясо на 11-й мин (овощи на 10-й мин)', setup: 'Сначала прогрейте замороженные медальоны 10 минут, затем всыпьте овощи.' }
+                    },
+                    rack: {
+                        fresh: { temp: 190, time: 14, flip: 'Перевернуть мясо на 7-й минуте', setup: 'Мясо положите в центр решётки, овощи разложите по краям через 4 минуты после старта.' },
+                        frozen: { temp: 180, time: 20, flip: 'Перевернуть на 10-й минуте', setup: 'Средний уровень решётки с поддоном снизу.' }
+                    }
+                },
+                tip: 'Не солите свинину до обжарки — посолите её при переворачивании в середине цикла, чтобы сохранить весь сок внутри.'
+            },
+            {
+                id: 'salmon-broccoli-foil',
+                title: 'Лосось с брокколи в лодочке из фольги',
+                category: 'combo',
+                categoryName: 'Мясо с гарниром',
+                emoji: '🐟',
+                modeName: 'Жарка / Roast',
+                vessel: 'Лодочка из фольги',
+                vesselIcon: '🛶',
+                oil: '1 ч.л. оливкового масла',
+                description: 'Диетический ужин без мытья посуды: рыба томится в собственном соку с лимоном и брокколи.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 185, time: 13, flip: 'Не переворачивать', setup: 'Сформируйте открытую лодочку из плотной фольги. Уложите стейк лосося и соцветия брокколи, сбрызните маслом и лимоном.' },
+                        frozen: { temp: 175, time: 18, flip: 'Не переворачивать', setup: 'Уложите замороженный стейк и замороженную брокколи в лодочку из фольги, прикройте сверху фольгой на первые 10 мин.' }
+                    },
+                    rack: {
+                        fresh: { temp: 180, time: 12, flip: 'Не переворачивать', setup: 'Поставьте лодочку из фольги на решётку среднего уровня.' },
+                        frozen: { temp: 175, time: 17, flip: 'Не переворачивать', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Открытые бортики лодочки из фольги позволяют верхнему жару подрумянить рыбу, а весь ароматный сок остаётся внутри!'
+            },
+            {
+                id: 'meatballs-sauce-foil',
+                title: 'Тефтели в томатном соусе с овощами',
+                category: 'combo',
+                categoryName: 'Мясо с гарниром',
+                emoji: '🍲',
+                modeName: 'Выпечка / Bake',
+                vessel: 'Тарелка / форма из фольги',
+                vesselIcon: ' алюминий',
+                oil: 'Без масла',
+                description: 'Сочные мясные фрикадельки с фасолью и черри в пряном соусе в одноразовой фольгированной форме.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 180, time: 18, flip: 'Не переворачивать (помешать соус на 10-й мин)', setup: 'Уложите тефтели в глубокую тарелку из фольги, залейте томатным соусом со сливками и добавьте стручковую фасоль.' },
+                        frozen: { temp: 175, time: 24, flip: 'Накрыть фольгой на 12 мин, затем снять', setup: 'Замороженные фрикадельки залейте тёплым соусом в форме из фольги и прикройте сверху листом фольги на первую половину цикла.' }
+                    },
+                    rack: {
+                        fresh: { temp: 175, time: 17, flip: 'Не переворачивать', setup: 'Средний уровень решётки в форме из фольги.' },
+                        frozen: { temp: 170, time: 23, flip: 'Снять верхнюю фольгу за 8 мин до конца', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'За 3 минуты до конца посыпьте тефтели тёртым сыром моцарелла — получится тягучая сырная шапочка.'
+            },
+            {
+                id: 'stuffed-peppers',
+                title: 'Фаршированные перцы с мясом и рисом',
+                category: 'combo',
+                categoryName: 'Мясо с гарниром',
+                emoji: '🫑',
+                modeName: 'Жарка / Roast',
+                vessel: 'Форма из фольги / Корзина',
+                vesselIcon: '🫑',
+                oil: 'Сбрызнуть перцы маслом',
+                description: 'Половинки сладкого перца, запечённые с сочным фаршем, овощами и сыром.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 175, time: 22, flip: 'Не переворачивать (добавить сыр за 3 мин до конца)', setup: 'Разрежьте перцы вдоль лодочками, начините фаршем с отварным рисом. Поставьте в форму из фольги, добавив на дно 3 ст.л. воды или бульона.' },
+                        frozen: { temp: 165, time: 30, flip: 'Накрыть фольгой на 18 мин, затем открыть', setup: 'Замороженные фаршированные перцы обязательно готовьте под крышкой из фольги первые 18 минут, чтобы начинка пропеклась.' }
+                    },
+                    rack: {
+                        fresh: { temp: 170, time: 20, flip: 'Не переворачивать', setup: 'Средне-нижний уровень решётки.' },
+                        frozen: { temp: 165, time: 28, flip: 'Снять фольгу за 10 мин до конца', setup: 'Средне-нижний уровень решётки.' }
+                    }
+                },
+                tip: 'Нарезка перцев половинками (лодочками) сокращает время запекания в 2 раза по сравнению с целыми перцами!'
+            },
+            {
+                id: 'chicken-cheese-tomato',
+                title: 'Куриное филе под сырной шапкой с томатами',
+                category: 'combo',
+                categoryName: 'Мясо с гарниром',
+                emoji: '🧀',
+                modeName: 'Жарка / Roast',
+                vessel: 'Форма / тарелка из фольги',
+                vesselIcon: ' алюминий',
+                oil: '1 ч.л. сметаны/майонеза',
+                description: 'Мясо по-французски в аэрогриле: нежнейшая грудка с кружочками томатов, шампиньонами и сыром.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 180, time: 17, flip: 'Не переворачивать (сыр добавить за 4 мин до конца)', setup: 'Уложите отбитое филе в форму из фольги, сверху — грибы и томаты. Сыр выложите за 4 минуты до финала, чтобы он не засох.' },
+                        frozen: { temp: 170, time: 23, flip: 'Не переворачивать (сыр за 4 мин до конца)', setup: 'Первые 12 минут прогрейте замороженное филе в форме из фольги, затем выложите томаты и в конце — сыр.' }
+                    },
+                    rack: {
+                        fresh: { temp: 175, time: 16, flip: 'Не переворачивать', setup: 'Средний уровень решётки в форме из фольги.' },
+                        frozen: { temp: 170, time: 22, flip: 'Не переворачивать', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Форма из фольги удерживает весь куриный сок — грудка никогда не получится сухой.'
+            },
+
+            // --- МЯСО И ПТИЦА (3 блюда) ---
+            {
+                id: 'wings',
+                title: 'Куриные крылышки BBQ',
+                category: 'meat',
+                categoryName: 'Мясо и птица',
+                emoji: '🍗',
+                modeName: 'Аэрогриль / Air Fry',
+                vessel: 'Прямо в корзине / на решётке',
+                vesselIcon: '🔥',
+                oil: 'Без масла (свой жир)',
+                description: 'Хрустящая золотистая корочка снаружи и сочное мясо внутри без лишнего масла.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 195, time: 18, flip: 'Встряхнуть корзину на 9-й минуте', setup: 'Выложите в 1 слой на дно корзины, оставляя зазоры для воздуха.' },
+                        frozen: { temp: 185, time: 24, flip: 'Встряхнуть на 8-й и 16-й минуте', setup: 'Стряхните лишний лёд. Первые 8 минут готовьте при 170°C, затем поднимите до 185°C.' }
+                    },
+                    rack: {
+                        fresh: { temp: 185, time: 17, flip: 'Перевернуть щипцами на 10-й минуте', setup: 'Средний уровень решётки. Поставьте поддон на нижний уровень для сбора жира.' },
+                        frozen: { temp: 180, time: 22, flip: 'Перевернуть 1 раз на 12-й минуте', setup: 'Разложите на сетке свободно.' }
+                    }
+                },
+                tip: 'Смажьте соусом BBQ за 3 минуты до конца приготовления, чтобы сахар в соусе не подгорел.'
+            },
+            {
+                id: 'burgers',
+                title: 'Бургер-котлеты из говядины',
+                category: 'meat',
+                categoryName: 'Мясо и птица',
+                emoji: '🍔',
+                modeName: 'Гриль / Grill',
+                vessel: 'На решётке / в корзине',
+                vesselIcon: '🍔',
+                oil: 'Без масла',
+                description: 'Сочные говяжьи котлеты с корочкой как с открытого гриля.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 195, time: 10, flip: 'Перевернуть на 6-й минуте', setup: 'Сделайте углубление пальцем в центре котлеты, чтобы она не вздулась.' },
+                        frozen: { temp: 185, time: 15, flip: 'Перевернуть на 8-й минуте', setup: 'Выкладывайте прямо из морозилки. Посолите после переворота.' }
+                    },
+                    rack: {
+                        fresh: { temp: 190, time: 9, flip: 'Перевернуть на 5-й минуте', setup: 'Средний уровень решётки. Под низ поставьте поддон для жира.' },
+                        frozen: { temp: 180, time: 14, flip: 'Перевернуть на 7-й минуте', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Если кладёте сыр в конце, выключите нагрев, иначе поток воздуха сдует ломтик сыра с котлеты!'
+            },
+            {
+                id: 'pork-ribs',
+                title: 'Свиные рёбрышки в глазури',
+                category: 'meat',
+                categoryName: 'Мясо и птица',
+                emoji: '🍖',
+                modeName: 'Жарка / Roast',
+                vessel: 'Фольга → без фольги',
+                vesselIcon: '🍖',
+                oil: 'Без масла',
+                description: 'Мягчайшие рёбрышки, где мясо само отходит от кости.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 175, time: 28, flip: 'Снять фольгу на 20-й мин, смазать глазурью', setup: 'Первые 20 минут запекайте ленту рёбер плотно завёрнутой в фольгу, затем раскройте и подрумяньте 8 минут.' },
+                        frozen: { temp: 170, time: 36, flip: 'Снять фольгу на 26-й мин', setup: 'Заверните замороженные рёбра в двойную фольгу на 26 минут, затем снимите фольгу и запеките до корочки.' }
+                    },
+                    rack: {
+                        fresh: { temp: 170, time: 26, flip: 'Снять фольгу на 18-й мин', setup: 'Средний уровень решётки с поддоном снизу.' },
+                        frozen: { temp: 165, time: 34, flip: 'Снять фольгу на 24-й мин', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Двухэтапный метод (в фольге → без фольги) гарантирует сочность внутри и хрустящую глазурь снаружи.'
+            },
+
+            // --- РЫБА И МОРЕПРОДУКТЫ (2 блюда) ---
+            {
+                id: 'shrimp',
+                title: 'Королевские креветки в панировке',
+                category: 'seafood',
+                categoryName: 'Рыба и морепродукты',
+                emoji: '🍤',
+                modeName: 'Аэрогриль / Air Fry',
+                vessel: 'Прямо в корзине / на решётке',
+                vesselIcon: '🍤',
+                oil: 'Сбрызнуть маслом',
+                description: 'Хрустящие креветки темпура или в сухарях за считанные минуты.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 190, time: 7, flip: 'Встряхнуть на 4-й минуте', setup: 'Выложите в 1 слой, слегка сбрызнув маслом.' },
+                        frozen: { temp: 185, time: 9, flip: 'Встряхнуть на 5-й минуте', setup: 'Не размораживайте, иначе панировка размокнет.' }
+                    },
+                    rack: {
+                        fresh: { temp: 180, time: 6, flip: 'Переворачивать не нужно', setup: 'Разложите на решётке среднего уровня в один слой.' },
+                        frozen: { temp: 180, time: 8, flip: 'Переворачивать не нужно', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Не передерживайте креветки дольше указанного времени, иначе они станут жёсткими.'
+            },
+            {
+                id: 'white-fish-foil',
+                title: 'Филе трески / минтая с лимоном и зеленью',
+                category: 'seafood',
+                categoryName: 'Рыба и морепродукты',
+                emoji: '🐟',
+                modeName: 'Жарка / Roast',
+                vessel: 'Конверт / лодочка из фольги',
+                vesselIcon: ' алюминий',
+                oil: 'Кусочек сливочного масла',
+                description: 'Нежнейшая белая рыба, которая не разваливается и не прилипает к сетке.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 180, time: 11, flip: 'Не переворачивать', setup: 'Белая рыба очень нежная — готовьте её в открытой лодочке из фольги или силиконовой форме.' },
+                        frozen: { temp: 175, time: 16, flip: 'Не переворачивать', setup: 'Уложите замороженное филе в форму из фольги, сверху положите 5 г сливочного масла и дольку лимона.' }
+                    },
+                    rack: {
+                        fresh: { temp: 175, time: 10, flip: 'Не переворачивать', setup: 'На решётке в лодочке из фольги на среднем уровне.' },
+                        frozen: { temp: 170, time: 15, flip: 'Не переворачивать', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Использование фольги для белой рыбы спасает от прилипания филе к решётке при переворачивании.'
+            },
+
+            // --- ГАРНИРЫ И ОВОЩИ (4 блюда) ---
+            {
+                id: 'fries',
+                title: 'Картофель фри хрустящий',
+                category: 'sides',
+                categoryName: 'Гарниры и овощи',
+                emoji: '🍟',
+                modeName: 'Аэрогриль / Air Fry',
+                vessel: 'Прямо в корзине / сетка',
+                vesselIcon: '🍟',
+                oil: '1 ч.л. (для свежего)',
+                description: 'Золотистый картофель фри с хрустящей корочкой без фритюра.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 190, time: 16, flip: 'Встряхнуть на 6-й и 11-й минуте', setup: 'Обсушите нарезанный картофель полотенцем и смешайте с 1 ч.л. масла.' },
+                        frozen: { temp: 200, time: 14, flip: 'Встряхнуть корзину на 7-й минуте', setup: 'Засыпайте прямо из морозилки без масла.' }
+                    },
+                    rack: {
+                        fresh: { temp: 185, time: 15, flip: 'Перемешать на 8-й минуте', setup: 'Используйте сетчатую корзину-противень на среднем уровне.' },
+                        frozen: { temp: 190, time: 13, flip: 'Переворошить на 7-й минуте', setup: 'Распределите тонким слоем по сетке.' }
+                    }
+                },
+                tip: 'Солите картофель фри строго ПОСЛЕ приготовления — соль вытягивает влагу и делает его мягким.'
+            },
+            {
+                id: 'cauliflower-crispy',
+                title: 'Запечённая цветная капуста в паприке',
+                category: 'sides',
+                categoryName: 'Гарниры и овощи',
+                emoji: '🥦',
+                modeName: 'Аэрогриль / Air Fry',
+                vessel: 'Прямо в корзине / на решётке',
+                vesselIcon: '🥦',
+                oil: '1 ст.л. оливкового масла',
+                description: 'Хрустящие соцветия с ореховым ароматом и румяными краями.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 190, time: 13, flip: 'Встряхнуть на 7-й минуте', setup: 'Разберите на средние соцветия, перемешайте с маслом, чесночным порошком и копчёной паприкой.' },
+                        frozen: { temp: 185, time: 16, flip: 'Встряхнуть на 6-й и 11-й минуте', setup: 'Сбрызните маслом на 6-й минуте, когда испарится ледяная глазурь.' }
+                    },
+                    rack: {
+                        fresh: { temp: 185, time: 12, flip: 'Перемешать на 6-й минуте', setup: 'Разложите на сетке среднего уровня.' },
+                        frozen: { temp: 180, time: 15, flip: 'Перемешать на 8-й минуте', setup: 'Используйте сетчатый противень.' }
+                    }
+                },
+                tip: 'За 2 минуты до конца можно посыпать тёртым пармезаном!'
+            },
+            {
+                id: 'mushrooms-grill',
+                title: 'Шампиньоны гриль целиком',
+                category: 'sides',
+                categoryName: 'Гарниры и овощи',
+                emoji: '🍄',
+                modeName: 'Гриль / Grill',
+                vessel: 'Прямо в корзине / на решётке',
+                vesselIcon: '🍄',
+                oil: '1 ч.л. масла + соевый соус',
+                description: 'Сочные грибы с ароматным бульоном внутри шляпок.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 185, time: 10, flip: 'Встряхнуть на 5-й минуте (если мелкие)', setup: 'Крупные шляпки уложите ножкой вверх, сбрызните маслом и соевым соусом.' },
+                        frozen: { temp: 180, time: 13, flip: 'Встряхнуть на 7-й минуте', setup: 'Замороженные резаные шампиньоны готовьте в лодочке из фольги, чтобы сохранить грибной сок.' }
+                    },
+                    rack: {
+                        fresh: { temp: 180, time: 9, flip: 'Не переворачивать', setup: 'Средний уровень решётки.' },
+                        frozen: { temp: 175, time: 12, flip: 'Перемешать на 6-й минуте', setup: 'В форме из фольги на решётке.' }
+                    }
+                },
+                tip: 'Если положить в каждую шляпку кусочек сыра с чесноком, получится ресторанная закуска.'
+            },
+            {
+                id: 'corn-cob',
+                title: 'Кукуруза в початках со сливочным маслом',
+                category: 'sides',
+                categoryName: 'Гарниры и овощи',
+                emoji: '🌽',
+                modeName: 'Жарка / Roast',
+                vessel: 'На решётке / в корзине',
+                vesselIcon: '🌽',
+                oil: 'Сливочное масло после готовки',
+                description: 'Сладкая сочная кукуруза с лёгкими подпалинами гриля.',
+                modes: {
+                    basket: {
+                        fresh: { temp: 195, time: 14, flip: 'Перевернуть на 7-й минуте', setup: 'Разрежьте початки пополам, чтобы свободно легли на дно корзины.' },
+                        frozen: { temp: 185, time: 18, flip: 'Перевернуть на 9-й минуте', setup: 'Замороженные початки смажьте растительным маслом перед закладкой.' }
+                    },
+                    rack: {
+                        fresh: { temp: 190, time: 13, flip: 'Перевернуть на 7-й минуте', setup: 'Средний уровень решётки.' },
+                        frozen: { temp: 180, time: 17, flip: 'Перевернуть на 9-й минуте', setup: 'Средний уровень решётки.' }
+                    }
+                },
+                tip: 'Натрите горячие початки кусочком сливочного масла и крупной солью сразу после сигнала!'
+            }
+        ];
+
+        // =========================================================================
+        // 2. ДАННЫЕ ДЛЯ ВИЗУАЛЬНОГО КОНСТРУКТОРА «СОБЕРИ СВОЙ РЕЦЕПТ»
+        // =========================================================================
+        const builderBases = [
+            { id: 'chicken_fillet', name: 'Курица: филе / грудка', icon: '🍗', type: 'meat', mode: 'Жарка / Roast', baseTemp: 185, baseTime: 14, delicate: false },
+            { id: 'chicken_legs', name: 'Курица: голени / бёдра', icon: '🍖', type: 'meat', mode: 'Жарка / Roast', baseTemp: 190, baseTime: 20, delicate: false },
+            { id: 'chicken_wings', name: 'Курица: крылышки', icon: '🔥', type: 'meat', mode: 'Аэрогриль / Air Fry', baseTemp: 195, baseTime: 18, delicate: false },
+            { id: 'beef_steak', name: 'Говядина: стейк / медальоны', icon: '🥩', type: 'meat', mode: 'Гриль / Grill', baseTemp: 200, baseTime: 11, delicate: true },
+            { id: 'beef_mince', name: 'Говядина: котлеты / тефтели', icon: '🍔', type: 'meat', mode: 'Жарка / Roast', baseTemp: 185, baseTime: 14, delicate: false },
+            { id: 'pork_neck', name: 'Свинина: стейк / шея', icon: '🥓', type: 'meat', mode: 'Жарка / Roast', baseTemp: 190, baseTime: 16, delicate: false },
+            { id: 'pork_ribs', name: 'Свинина: рёбрышки', icon: '🍖', type: 'meat', mode: 'Жарка / Roast', baseTemp: 180, baseTime: 25, delicate: false },
+            { id: 'turkey', name: 'Индейка: филе / стейк', icon: '🦃', type: 'meat', mode: 'Жарка / Roast', baseTemp: 185, baseTime: 15, delicate: false },
+            { id: 'fish_red', name: 'Рыба: лосось / форель', icon: '🐟', type: 'fish', mode: 'Жарка / Roast', baseTemp: 185, baseTime: 11, delicate: true },
+            { id: 'fish_white', name: 'Рыба: треска / минтай', icon: '🐠', type: 'fish', mode: 'Жарка / Roast', baseTemp: 180, baseTime: 11, delicate: true },
+            { id: 'shrimp', name: 'Морепродукты: креветки', icon: '🍤', type: 'fish', mode: 'Аэрогриль / Air Fry', baseTemp: 190, baseTime: 7, delicate: true },
+            { id: 'bakery_biscuit', name: 'Выпечка: бисквит / шарлотка', icon: '🥧', type: 'bakery', mode: 'Выпечка / Bake', baseTemp: 160, baseTime: 24, delicate: true },
+            { id: 'bakery_curd', name: 'Выпечка: творожная / сырники', icon: '🧀', type: 'bakery', mode: 'Выпечка / Bake', baseTemp: 165, baseTime: 18, delicate: true },
+            { id: 'bakery_puff', name: 'Выпечка: слоёное тесто', icon: '🥐', type: 'bakery', mode: 'Выпечка / Bake', baseTemp: 180, baseTime: 13, delicate: true },
+            { id: 'veg_only', name: 'Без мяса (только овощи)', icon: '🥗', type: 'veg', mode: 'Аэрогриль / Air Fry', baseTemp: 190, baseTime: 14, delicate: false }
+        ];
+
+        const builderVeggies = [
+            { id: 'potato', name: 'Картофель', icon: '🥔', cookTime: 18, speed: 'slow' },
+            { id: 'carrot', name: 'Морковь', icon: '🥕', cookTime: 16, speed: 'slow' },
+            { id: 'pumpkin', name: 'Тыква', icon: '🎃', cookTime: 15, speed: 'slow' },
+            { id: 'broccoli', name: 'Брокколи', icon: '🥦', cookTime: 10, speed: 'fast' },
+            { id: 'cauliflower', name: 'Цветная капуста', icon: '🤍', cookTime: 12, speed: 'medium' },
+            { id: 'zucchini', name: 'Кабачок / Цукини', icon: '🥒', cookTime: 10, speed: 'fast' },
+            { id: 'bell_pepper', name: 'Болгарский перец', icon: '🫑', cookTime: 10, speed: 'fast' },
+            { id: 'mushrooms', name: 'Шампиньоны', icon: '🍄', cookTime: 10, speed: 'fast' },
+            { id: 'eggplant', name: 'Баклажан', icon: '🍆', cookTime: 13, speed: 'medium' },
+            { id: 'green_beans', name: 'Стручковая фасоль', icon: '🫛', cookTime: 9, speed: 'fast' },
+            { id: 'cherry', name: 'Помидоры черри', icon: '🍅', cookTime: 7, speed: 'very_fast' }
+        ];
+
+        const builderVessels = [
+            { id: 'none', name: 'Без формы', desc: 'Прямо в корзине / на решётке', icon: '🧺' },
+            { id: 'foil', name: 'Форма из фольги', desc: 'Тарелка или лодочка из фольги', icon: ' алюминий' },
+            { id: 'silicone', name: 'Силиконовая форма', desc: 'Многоразовая чаша / формочки', icon: '🧁' },
+            { id: 'parchment', name: 'Пергамент с дырочками', desc: 'Для лёгкой очистки чаши', icon: '📜' }
+        ];
+
+        // =========================================================================
+        // 3. ГЛОБАЛЬНОЕ СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        // =========================================================================
+        let state = {
+            appliance: 'basket', // 'basket' | 'rack'
+            foodState: 'fresh',  // 'fresh' | 'frozen'
+            category: 'all',
+            activeTab: 'recipes',
+            builder: {
+                baseId: 'chicken_fillet',
+                veggies: ['potato', 'broccoli'],
+                combine: 'staged', // 'together' | 'staged'
+                vessel: 'none',    // 'none' | 'foil' | 'silicone' | 'parchment'
+                oil: 'yes',        // 'yes' | 'no'
+                flip: 'auto'       // 'auto' | 'yes' | 'no'
+            }
+        };
+
+        let timerState = {
+            interval: null,
+            totalSeconds: 0,
+            remainingSeconds: 0,
+            isPaused: false,
+            midPointTriggered: false,
+            midPointSeconds: 0,
+            dishTitle: '',
+            metaText: '',
+            actionText: ''
+        };
+
+        // =========================================================================
+        // 4. ГЛОБАЛЬНЫЕ ПЕРЕКЛЮЧАТЕЛИ (КОРЗИНА/РЕШЁТКА И СЫРОЙ/ЗАМОРОЖЕННЫЙ)
+        // =========================================================================
+        function setApplianceType(type) {
+            state.appliance = type;
+            const btnBasket = document.getElementById('btn-basket');
+            const btnRack = document.getElementById('btn-rack');
+            const sub = document.getElementById('appliance-sub');
+
+            if (type === 'basket') {
+                btnBasket.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all bg-terra-500 text-white shadow-sm';
+                btnRack.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900';
+                sub.textContent = 'Циркуляция в чаше';
+            } else {
+                btnRack.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all bg-terra-500 text-white shadow-sm';
+                btnBasket.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900';
+                sub.textContent = 'Сквозной обдув на сетке';
+            }
+
+            updateGlobalTip();
+            renderRecipes();
+            updateBuilderResult();
+        }
+
+        function setFoodState(fState) {
+            state.foodState = fState;
+            const btnFresh = document.getElementById('btn-fresh');
+            const btnFrozen = document.getElementById('btn-frozen');
+            const sub = document.getElementById('state-sub');
+
+            if (fState === 'fresh') {
+                btnFresh.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all bg-sage-500 text-white shadow-sm';
+                btnFrozen.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900';
+                sub.className = 'text-xs font-semibold text-sage-600';
+                sub.textContent = 'Охлаждённый / Свежий';
+            } else {
+                btnFrozen.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow-sm';
+                btnFresh.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition-all text-slate-600 hover:text-slate-900';
+                sub.className = 'text-xs font-semibold text-sky-600';
+                sub.textContent = 'Из морозилки (-18°C)';
+            }
+
+            updateGlobalTip();
+            renderRecipes();
+            updateBuilderResult();
+        }
+
+        function updateGlobalTip() {
+            const icon = document.getElementById('global-tip-icon');
+            const text = document.getElementById('global-tip-text');
+
+            if (state.appliance === 'basket' && state.foodState === 'fresh') {
+                icon.textContent = '🧺';
+                text.innerHTML = '<strong>Корзина + Сырой продукт:</strong> Воздух циркулирует по кругу в чаше. Встряхивайте корзину в середине цикла, а формы из фольги и силикона ставьте с зазором по краям для прогрева дна.';
+            } else if (state.appliance === 'basket' && state.foodState === 'frozen') {
+                icon.textContent = '❄️';
+                text.innerHTML = '<strong>Корзина + Замороженный (-18°C):</strong> Не размораживайте заранее! Температура снижена на 10°C, а время увеличено, чтобы продукт пропёкся внутри и не сгорел снаружи.';
+            } else if (state.appliance === 'rack' && state.foodState === 'fresh') {
+                icon.textContent = '♨️';
+                text.innerHTML = '<strong>Решётка (Печь) + Сырой продукт:</strong> Сквозной обдув сверху и снизу пропекает выпечку в фольге/силиконе равномернее, а температура снижена на 5–10°C из-за близости верхнего ТЭНа.';
+            } else {
+                icon.textContent = '🧊';
+                text.innerHTML = '<strong>Решётка (Печь) + Замороженный (-18°C):</strong> Размещайте на среднем уровне решётки (для выпечки в формах — на нижне-среднем), снизу установите поддон для сбора влаги и жира.';
+            }
+        }
+
+        function switchMainTab(tab) {
+            state.activeTab = tab;
+            const tabRecipes = document.getElementById('tab-recipes');
+            const tabBuilder = document.getElementById('tab-builder');
+            const viewRecipes = document.getElementById('view-recipes');
+            const viewBuilder = document.getElementById('view-builder');
+
+            if (tab === 'recipes') {
+                tabRecipes.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all bg-terra-500 text-white shadow-sm';
+                tabBuilder.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+                viewRecipes.classList.remove('hidden');
+                viewBuilder.classList.add('hidden');
+            } else {
+                tabBuilder.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all bg-terra-500 text-white shadow-sm';
+                tabRecipes.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+                viewBuilder.classList.remove('hidden');
+                viewRecipes.classList.add('hidden');
+                updateBuilderResult();
+            }
+        }
+
+        function setCategory(cat) {
+            state.category = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-900 text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white border border-cream-200 text-slate-700 hover:border-terra-300 transition-all';
+                }
+            });
+            renderRecipes();
+        }
+
+        // =========================================================================
+        // 5. РЕНДЕР КАТАЛОГА БЛЮД (22 карточки)
+        // =========================================================================
+        function renderRecipes() {
+            const grid = document.getElementById('recipes-grid');
+            const emptyState = document.getElementById('empty-state');
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+
+            const filtered = dishesDatabase.filter(dish => {
+                const matchesCat = state.category === 'all' || dish.category === state.category;
+                const matchesQuery =
+                    dish.title.toLowerCase().includes(query) ||
+                    dish.description.toLowerCase().includes(query) ||
+                    dish.vessel.toLowerCase().includes(query) ||
+                    dish.categoryName.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(dish => {
+                const m = dish.modes[state.appliance][state.foodState];
+                const isFoilOrSilicone = dish.vessel.toLowerCase().includes('фольг') || dish.vessel.toLowerCase().includes('силикон');
+
+                return `
+                    <div class="recipe-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <!-- Шапка карточки -->
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-cream-100 border border-cream-200 flex items-center justify-center text-2xl shrink-0">
+                                        ${dish.emoji}
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-terra-600">${dish.categoryName}</span>
+                                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug">${dish.title}</h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Рекомендуемый режим -->
+                            <div class="mb-3 flex flex-wrap gap-1.5">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-terra-50 text-terra-700 border border-terra-200">
+                                    ⚙️ ${dish.modeName}
+                                </span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg ${isFoilOrSilicone ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-cream-100 text-slate-700 border border-cream-200'}">
+                                    🍽️ ${dish.vessel}
+                                </span>
+                            </div>
+
+                            <!-- Динамические показатели Температуры и Времени -->
+                            <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+                                <div class="bg-cream-50 border border-cream-200 rounded-2xl p-2.5 text-center">
+                                    <div class="text-[11px] font-semibold text-slate-500">Температура</div>
+                                    <div class="font-display font-extrabold text-2xl text-terra-600">${m.temp}°C</div>
+                                </div>
+                                <div class="bg-cream-50 border border-cream-200 rounded-2xl p-2.5 text-center">
+                                    <div class="text-[11px] font-semibold text-slate-500">Время</div>
+                                    <div class="font-display font-extrabold text-2xl text-slate-900">${m.time} мин</div>
+                                </div>
+                            </div>
+
+                            <!-- Мини-сводка по маслу и переворачиванию -->
+                            <div class="space-y-1.5 text-xs bg-cream-50/70 p-3 rounded-2xl border border-cream-200/80 mb-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500">Масло:</span>
+                                    <span class="font-bold text-slate-800">${dish.oil}</span>
+                                </div>
+                                <div class="pt-1 border-t border-cream-200/70 text-slate-700 font-medium">
+                                    🔄 ${m.flip}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="grid grid-cols-5 gap-2">
+                            <button onclick="openRecipeModal('${dish.id}')" class="col-span-3 py-2.5 px-3 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-800 text-xs font-bold transition-colors">
+                                Подробнее
+                            </button>
+                            <button onclick="startTimerForDish('${dish.id}')" class="col-span-2 py-2.5 px-3 rounded-xl bg-terra-500 hover:bg-terra-600 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1 transition-colors">
+                                <span>⏱</span> Таймер
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Модальное окно детального рецепта
+        function openRecipeModal(dishId) {
+            const dish = dishesDatabase.find(d => d.id === dishId);
+            if (!dish) return;
+            const m = dish.modes[state.appliance][state.foodState];
+            const appLabel = state.appliance === 'basket' ? 'Корзина (Выдвижная чаша)' : 'Решётка (Аэрогриль-печь)';
+            const stLabel = state.foodState === 'fresh' ? 'Сырой / Охлаждённый' : 'Замороженный (-18°C)';
+
+            document.getElementById('modal-content').innerHTML = `
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="w-16 h-16 rounded-2xl bg-cream-100 border border-cream-200 flex items-center justify-center text-4xl shrink-0">
+                        ${dish.emoji}
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-1">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-terra-100 text-terra-700">${appLabel}</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${state.foodState === 'fresh' ? 'bg-sage-100 text-sage-700' : 'bg-sky-100 text-sky-700'}">${stLabel}</span>
+                        </div>
+                        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">${dish.title}</h2>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-5">${dish.description}</p>
+
+                <div class="grid grid-cols-3 gap-3 mb-5">
+                    <div class="bg-cream-50 p-3.5 rounded-2xl border border-cream-200 text-center">
+                        <div class="text-[11px] font-semibold text-slate-500">Режим</div>
+                        <div class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">${dish.modeName}</div>
+                    </div>
+                    <div class="bg-cream-50 p-3.5 rounded-2xl border border-cream-200 text-center">
+                        <div class="text-[11px] font-semibold text-slate-500">Температура</div>
+                        <div class="font-display font-extrabold text-2xl sm:text-3xl text-terra-600 mt-0.5">${m.temp}°C</div>
+                    </div>
+                    <div class="bg-cream-50 p-3.5 rounded-2xl border border-cream-200 text-center">
+                        <div class="text-[11px] font-semibold text-slate-500">Время</div>
+                        <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-0.5">${m.time} мин</div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 mb-6">
+                    <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Посуда и закладка</div>
+                        <p class="text-sm text-slate-800"><strong>${dish.vessel}.</strong> ${m.setup}</p>
+                    </div>
+                    <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Масло и переворачивание</div>
+                        <p class="text-sm text-slate-800">• Масло: <strong>${dish.oil}</strong><br>• Действие: <strong>${m.flip}</strong></p>
+                    </div>
+                    <div class="bg-sage-50 p-4 rounded-2xl border border-sage-100">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-sage-700 mb-1">💡 Секрет идеального результата</div>
+                        <p class="text-sm text-sage-800">${dish.tip}</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="startTimerForDish('${dish.id}'); closeRecipeModal();" class="flex-1 py-3.5 px-6 rounded-2xl bg-terra-500 hover:bg-terra-600 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-colors">
+                        <span>⏱</span> Запустить таймер на ${m.time} мин
+                    </button>
+                    <button onclick="closeRecipeModal()" class="py-3.5 px-6 rounded-2xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold text-sm transition-colors">
+                        Закрыть
+                    </button>
+                </div>
+            `;
+
+            const modal = document.getElementById('recipe-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRecipeModal() {
+            const modal = document.getElementById('recipe-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 6. ЛОГИКА ВИЗУАЛЬНОГО КОНСТРУКТОРА «СОБЕРИ СВОЙ РЕЦЕПТ»
+        // =========================================================================
+        function initBuilderUI() {
+            renderBuilderBases();
+            renderBuilderVeggies();
+            renderBuilderVessels();
+            updateBuilderResult();
+        }
+
+        function renderBuilderBases() {
+            const container = document.getElementById('builder-base-grid');
+            container.innerHTML = builderBases.map(b => {
+                const active = state.builder.baseId === b.id;
+                return `
+                    <button onclick="selectBuilderBase('${b.id}')" class="chip-btn text-left p-3 rounded-2xl border-2 flex items-center gap-2.5 ${active ? 'border-terra-500 bg-terra-50 shadow-sm' : 'border-cream-200 bg-cream-50/50 hover:border-terra-300'}">
+                        <span class="text-xl shrink-0">${b.icon}</span>
+                        <span class="text-xs font-bold leading-tight ${active ? 'text-terra-800' : 'text-slate-700'}">${b.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderBuilderVeggies() {
+            const base = builderBases.find(b => b.id === state.builder.baseId);
+            const isBakery = base && base.type === 'bakery';
+            const note = document.getElementById('veggie-disabled-note');
+            if (isBakery) {
+                note.classList.remove('hidden');
+            } else {
+                note.classList.add('hidden');
+            }
+
+            const container = document.getElementById('builder-veggies-grid');
+            container.innerHTML = builderVeggies.map(v => {
+                const selected = !isBakery && state.builder.veggies.includes(v.id);
+                return `
+                    <button onclick="toggleBuilderVeggie('${v.id}')" ${isBakery ? 'disabled' : ''} class="chip-btn px-3.5 py-2 rounded-xl border-2 text-xs font-bold flex items-center gap-1.5 ${isBakery ? 'opacity-40 cursor-not-allowed border-cream-200 bg-cream-50 text-slate-400' : selected ? 'border-sage-500 bg-sage-50 text-sage-700 shadow-sm' : 'border-cream-200 bg-white text-slate-700 hover:border-sage-300'}">
+                        <span>${v.icon}</span>
+                        <span>${v.name}</span>
+                        ${selected ? '<span class="text-sage-600 ml-0.5">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderBuilderVessels() {
+            const container = document.getElementById('builder-vessel-grid');
+            container.innerHTML = builderVessels.map(vs => {
+                const active = state.builder.vessel === vs.id;
+                return `
+                    <button onclick="selectBuilderVessel('${vs.id}')" class="chip-btn text-left p-3.5 rounded-2xl border-2 ${active ? 'border-terra-500 bg-terra-50 shadow-sm' : 'border-cream-200 bg-cream-50/50 hover:border-terra-300'}">
+                        <div class="font-bold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5">
+                            <span>${vs.icon === ' алюминий' ? '🥡' : vs.icon}</span>
+                            <span>${vs.name}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${vs.desc}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectBuilderBase(id) {
+            state.builder.baseId = id;
+            const base = builderBases.find(b => b.id === id);
+            // Автоподбор удобной посуды для выпечки
+            if (base && base.type === 'bakery' && state.builder.vessel === 'none') {
+                state.builder.vessel = base.id === 'bakery_puff' ? 'parchment' : 'silicone';
+            }
+            if (base && base.type === 'veg' && state.builder.veggies.length === 0) {
+                state.builder.veggies = ['potato', 'broccoli'];
+            }
+            renderBuilderBases();
+            renderBuilderVeggies();
+            renderBuilderVessels();
+            updateBuilderResult();
+        }
+
+        function toggleBuilderVeggie(id) {
+            const idx = state.builder.veggies.indexOf(id);
+            if (idx > -1) {
+                state.builder.veggies.splice(idx, 1);
+            } else {
+                state.builder.veggies.push(id);
+            }
+            renderBuilderVeggies();
+            updateBuilderResult();
+        }
+
+        function clearBuilderVeggies() {
+            state.builder.veggies = [];
+            renderBuilderVeggies();
+            updateBuilderResult();
+        }
+
+        function setBuilderCombine(mode) {
+            state.builder.combine = mode;
+            const btnTog = document.getElementById('combine-together');
+            const btnStg = document.getElementById('combine-staged');
+            if (mode === 'together') {
+                btnTog.className = 'chip-btn text-left p-3.5 rounded-2xl border-2 border-terra-500 bg-terra-50/70';
+                btnStg.className = 'chip-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:border-terra-300';
+            } else {
+                btnStg.className = 'chip-btn text-left p-3.5 rounded-2xl border-2 border-terra-500 bg-terra-50/70';
+                btnTog.className = 'chip-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:border-terra-300';
+            }
+            updateBuilderResult();
+        }
+
+        function selectBuilderVessel(id) {
+            state.builder.vessel = id;
+            renderBuilderVessels();
+            updateBuilderResult();
+        }
+
+        function setBuilderOil(val) {
+            state.builder.oil = val;
+            document.getElementById('oil-yes').className = val === 'yes'
+                ? 'chip-btn py-2.5 px-3 rounded-xl border-2 border-terra-500 bg-terra-50 text-xs font-bold text-terra-700'
+                : 'chip-btn py-2.5 px-3 rounded-xl border-2 border-cream-200 bg-cream-50 text-xs font-bold text-slate-600';
+            document.getElementById('oil-no').className = val === 'no'
+                ? 'chip-btn py-2.5 px-3 rounded-xl border-2 border-terra-500 bg-terra-50 text-xs font-bold text-terra-700'
+                : 'chip-btn py-2.5 px-3 rounded-xl border-2 border-cream-200 bg-cream-50 text-xs font-bold text-slate-600';
+            updateBuilderResult();
+        }
+
+        function setBuilderFlip(val) {
+            state.builder.flip = val;
+            ['auto', 'yes', 'no'].forEach(k => {
+                document.getElementById(`flip-${k}`).className = state.builder.flip === k
+                    ? 'chip-btn py-2.5 px-2 rounded-xl border-2 border-terra-500 bg-terra-50 text-[11px] font-bold text-terra-700'
+                    : 'chip-btn py-2.5 px-2 rounded-xl border-2 border-cream-200 bg-cream-50 text-[11px] font-bold text-slate-600';
+            });
+            updateBuilderResult();
+        }
+
+        // Умный движок расчёта конструктора
+        let currentBuilderCalc = {
+            title: '',
+            temp: 190,
+            time: 15,
+            midAction: 'Встряхните или переверните продукты',
+            midMinute: 7
+        };
+
+        function updateBuilderResult() {
+            const base = builderBases.find(b => b.id === state.builder.baseId);
+            const selectedVeggies = base.type === 'bakery'
+                ? []
+                : builderVeggies.filter(v => state.builder.veggies.includes(v.id));
+
+            // Показываем/скрываем Шаг 3 (совместное приготовление)
+            const stepCombine = document.getElementById('builder-step-combine');
+            if ((base.type === 'meat' || base.type === 'fish') && selectedVeggies.length > 0) {
+                stepCombine.classList.remove('hidden');
+            } else {
+                stepCombine.classList.add('hidden');
+            }
+
+            // Расчёт базовой температуры и времени
+            let temp = base.baseTemp;
+            let time = base.baseTime;
+
+            if (base.type === 'veg') {
+                if (selectedVeggies.length > 0) {
+                    time = Math.max(...selectedVeggies.map(v => v.cookTime));
+                } else {
+                    time = 12;
+                }
+            } else if (selectedVeggies.length > 0 && state.builder.combine === 'together') {
+                const maxVegTime = Math.max(...selectedVeggies.map(v => v.cookTime));
+                time = Math.max(time, maxVegTime);
+            }
+
+            // Учёт заморозки (-18°C)
+            if (state.foodState === 'frozen') {
+                temp -= 10;
+                time = Math.round(time * 1.32);
+            }
+
+            // Учёт типа аэрогриля (Решётка эффективнее циркулирует снизу, ТЭН ближе)
+            if (state.appliance === 'rack') {
+                temp -= 5;
+                time = Math.max(4, time - 1);
+            }
+
+            // Учёт посуды (Фольга и силикон экранируют нижний обдув в корзине)
+            if ((state.builder.vessel === 'foil' || state.builder.vessel === 'silicone') && state.appliance === 'basket') {
+                time += 2;
+            }
+
+            // Формируем заголовок
+            let titleParts = [];
+            if (base.type !== 'veg') {
+                titleParts.push(base.name.split(':')[1] ? base.name.split(':')[1].trim() : base.name);
+            }
+            if (selectedVeggies.length > 0) {
+                titleParts.push(selectedVeggies.map(v => v.name).join(', '));
+            }
+            const fullTitle = titleParts.length > 0 ? titleParts.join(' + ') : 'Овощное ассорти';
+
+            // Определяем режим прибора
+            let modeBadge = `🔥 Режим: ${base.mode}`;
+            if (state.builder.vessel === 'foil' && (base.type === 'meat' || base.type === 'fish') && selectedVeggies.length > 0) {
+                modeBadge = '🥘 Режим: Жарка / Roast (в форме)';
+            }
+
+            // Формируем пошаговый план
+            const steps = [];
+            const vesselObj = builderVessels.find(v => v.id === state.builder.vessel);
+
+            // Шаг закладки
+            if (state.builder.vessel === 'foil') {
+                steps.push(`1. Уложите продукты в <strong>форму или лодочку из фольги</strong>. Оставьте зазор по краям для прохода горячего воздуха.`);
+            } else if (state.builder.vessel === 'silicone') {
+                steps.push(`1. Выложите массу или продукты в <strong>силиконовую форму</strong>. ${base.type === 'bakery' ? 'Смажьте стенки каплей масла.' : ''}`);
+            } else if (state.builder.vessel === 'parchment') {
+                steps.push(`1. Застелите дно <strong>перфорированным пергаментом</strong> и равномерно прижмите его продуктами.`);
+            } else {
+                steps.push(`1. Выложите продукты в один слой ${state.appliance === 'basket' ? 'на решётчатое дно корзины' : 'на сетку среднего уровня (вниз поставьте поддон)'}.`);
+            }
+
+            // Логика поэтапного добавления овощей
+            let midMinute = Math.max(1, Math.floor(time / 2));
+            let midAction = state.appliance === 'basket' ? 'Встряхните корзину' : 'Переверните кусочки';
+
+            if ((base.type === 'meat' || base.type === 'fish') && selectedVeggies.length > 0) {
+                const fastVeggies = selectedVeggies.filter(v => v.speed === 'fast' || v.speed === 'very_fast');
+                const slowVeggies = selectedVeggies.filter(v => v.speed === 'slow' || v.speed === 'medium');
+
+                if (state.builder.combine === 'staged' && fastVeggies.length > 0) {
+                    const addAtMin = Math.max(2, time - (state.foodState === 'frozen' ? 12 : 9));
+                    midMinute = addAtMin;
+                    midAction = `Добавьте ${fastVeggies.map(v => v.name.toLowerCase()).join(', ')}`;
+                    steps.push(`2. <strong>Тайминг:</strong> Сначала запустите основное блюдо${slowVeggies.length ? ' и ' + slowVeggies.map(v => v.name.toLowerCase()).join(', ') : ''}. На <strong>${addAtMin}-й минуте</strong> доложите нежные овощи (${fastVeggies.map(v => v.name.toLowerCase()).join(', ')}), чтобы они не сгорели.`);
+                } else if (state.builder.combine === 'together' && fastVeggies.length > 0 && time >= 15) {
+                    steps.push(`2. Поскольку готовим всё сразу <strong>${time} мин</strong>, нарежьте нежные овощи (${fastVeggies.map(v => v.name.toLowerCase()).join(', ')}) крупнее или прикройте форму фольгой на первые ${Math.floor(time/2)} мин.`);
+                }
+            }
+
+            // Логика переворачивания
+            const effectiveFlip = state.builder.flip === 'auto'
+                ? (base.type === 'bakery' || state.builder.vessel === 'foil' || state.builder.vessel === 'silicone' ? 'no' : 'yes')
+                : state.builder.flip;
+
+            if (effectiveFlip === 'yes') {
+                steps.push(`3. <strong>Переворачивание:</strong> На <strong>${midMinute}-й минуте</strong> ${state.appliance === 'basket' ? 'энергично встряхните корзину' : 'переверните продукты щипцами'} для равномерной корочки.`);
+            } else {
+                steps.push(`3. <strong>Без переворачивания:</strong> Продукт готовится в щадящем режиме без перемешивания. ${base.type === 'bakery' ? 'Проверьте готовность шпажкой в конце.' : ''}`);
+            }
+
+            // Совет по маслу и посуде
+            let proTip = '';
+            if (state.builder.vessel === 'foil' || state.builder.vessel === 'silicone') {
+                proTip = state.appliance === 'basket'
+                    ? '💡 <strong>Нюанс корзины с формой:</strong> Фольга и силикон перекрывают обдув снизу. Добавлено +2 мин ко времени; за 3 минуты до конца можно снять верхнюю фольгу или выложить продукт без формы для хруста.'
+                    : '💡 <strong>Решётка + Форма:</strong> Сквозной обдув печи прогревает дно формы из фольги или силикона равномерно со всех сторон.';
+            } else if (state.builder.oil === 'no') {
+                proTip = '💡 <strong>Режим без масла:</strong> Блюдо получится максимально диетическим. Если готовите постную грудку или овощи без масла, не передерживайте их, чтобы сохранить сочность.';
+            } else {
+                proTip = '💡 <strong>Совет по маслу:</strong> Сбрызните продукты 1 ч.л. масла или перемешайте в миске перед закладкой — горячий воздух создаст эффект фритюра.';
+            }
+
+            // Обновляем DOM
+            document.getElementById('res-mode-badge').textContent = modeBadge;
+            document.getElementById('res-app-tag').textContent = state.appliance === 'basket' ? 'Корзина' : 'Решётка';
+            document.getElementById('res-state-tag').textContent = state.foodState === 'fresh' ? 'Сырой' : 'Замороженный';
+            document.getElementById('res-state-tag').className = state.foodState === 'fresh'
+                ? 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-sage-100 text-sage-700'
+                : 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-700';
+
+            document.getElementById('res-title').textContent = fullTitle;
+            document.getElementById('res-vessel-line').textContent = `Посуда: ${vesselObj.name} • ${state.builder.oil === 'yes' ? 'С маслом' : 'Без масла'}`;
+            document.getElementById('res-temp').textContent = `${temp}°C`;
+            document.getElementById('res-time').textContent = `${time} мин`;
+            document.getElementById('res-steps-list').innerHTML = steps.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('res-pro-tip').innerHTML = proTip;
+
+            currentBuilderCalc = {
+                title: fullTitle,
+                temp: temp,
+                time: time,
+                midAction: midAction,
+                midMinute: midMinute
+            };
+        }
+
+        function launchBuilderTimer() {
+            const appLabel = state.appliance === 'basket' ? 'Корзина' : 'Решётка';
+            const stLabel = state.foodState === 'fresh' ? 'Сырой' : 'Замороженный';
+            startTimer(
+                currentBuilderCalc.title,
+                currentBuilderCalc.time,
+                `${currentBuilderCalc.temp}°C • ${appLabel} • ${stLabel}`,
+                currentBuilderCalc.midAction,
+                currentBuilderCalc.midMinute * 60
+            );
+        }
+
+        // =========================================================================
+        // 7. УМНЫЙ ТАЙМЕР И ЗВУКОВОЙ СИГНАЛ (Web Audio API)
+        // =========================================================================
+        function playBeep(isFinish = false) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+
+                const playTone = (freq, startTime, duration) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.18, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + duration);
+                };
+
+                const now = ctx.currentTime;
+                if (isFinish) {
+                    playTone(523.25, now, 0.2);       // C5
+                    playTone(659.25, now + 0.18, 0.2); // E5
+                    playTone(783.99, now + 0.36, 0.45); // G5
+                } else {
+                    playTone(440, now, 0.18);
+                    playTone(440, now + 0.22, 0.22);
+                }
+            } catch (e) {
+                console.warn('Web Audio API недоступен:', e);
+            }
+        }
+
+        function startTimerForDish(dishId) {
+            const dish = dishesDatabase.find(d => d.id === dishId);
+            if (!dish) return;
+            const m = dish.modes[state.appliance][state.foodState];
+            const appLabel = state.appliance === 'basket' ? 'Корзина' : 'Решётка';
+            const stLabel = state.foodState === 'fresh' ? 'Сырой' : 'Замороженный';
+            startTimer(dish.title, m.time, `${m.temp}°C • ${appLabel} • ${stLabel}`, m.flip);
+        }
+
+        function startTimer(title, minutes, metaText, actionText, customTriggerElapsedSec = null) {
+            clearInterval(timerState.interval);
+
+            timerState.dishTitle = title;
+            timerState.totalSeconds = minutes * 60;
+            timerState.remainingSeconds = minutes * 60;
+            timerState.isPaused = false;
+            timerState.midPointTriggered = false;
+            timerState.midPointSeconds = customTriggerElapsedSec || Math.floor((minutes * 60) / 2);
+            timerState.metaText = metaText;
+            timerState.actionText = actionText;
+
+            document.getElementById('timer-dish-name').textContent = title;
+            document.getElementById('timer-meta').textContent = metaText;
+            document.getElementById('timer-toggle-btn').textContent = 'Пауза';
+            document.getElementById('timer-alert-banner').classList.add('hidden');
+            document.getElementById('timer-dock').classList.remove('hidden');
+
+            const markerPercent = Math.min(90, Math.max(10, (timerState.midPointSeconds / timerState.totalSeconds) * 100));
+            document.getElementById('timer-mid-marker').style.left = `${markerPercent}%`;
+
+            updateTimerDisplay();
+
+            timerState.interval = setInterval(() => {
+                if (timerState.isPaused) return;
+
+                if (timerState.remainingSeconds > 0) {
+                    timerState.remainingSeconds--;
+                    updateTimerDisplay();
+
+                    const elapsed = timerState.totalSeconds - timerState.remainingSeconds;
+                    if (!timerState.midPointTriggered && elapsed === timerState.midPointSeconds && timerState.totalSeconds >= 120) {
+                        timerState.midPointTriggered = true;
+                        showTimerAlert(`🔔 ${timerState.actionText}`);
+                        playBeep(false);
+                    }
+                } else {
+                    clearInterval(timerState.interval);
+                    showTimerAlert('🎉 Готово! Блюдо приготовлено.');
+                    playBeep(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerState.remainingSeconds / 60);
+            const secs = timerState.remainingSeconds % 60;
+            document.getElementById('timer-display').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            const elapsed = timerState.totalSeconds - timerState.remainingSeconds;
+            const percent = timerState.totalSeconds > 0 ? (elapsed / timerState.totalSeconds) * 100 : 0;
+            document.getElementById('timer-progress-bar').style.width = `${percent}%`;
+
+            const untilAction = timerState.midPointSeconds - elapsed;
+            const shakeLabel = document.getElementById('timer-shake-label');
+            if (untilAction > 0) {
+                const aMin = Math.floor(untilAction / 60);
+                const aSec = untilAction % 60;
+                shakeLabel.textContent = `Сигнал через ${String(aMin).padStart(2, '0')}:${String(aSec).padStart(2, '0')}`;
+            } else {
+                shakeLabel.textContent = 'Промежуточный этап пройден ✓';
+            }
+        }
+
+        function toggleTimerPause() {
+            timerState.isPaused = !timerState.isPaused;
+            document.getElementById('timer-toggle-btn').textContent = timerState.isPaused ? 'Продолжить' : 'Пауза';
+        }
+
+        function resetTimer() {
+            timerState.remainingSeconds = timerState.totalSeconds;
+            timerState.isPaused = true;
+            timerState.midPointTriggered = false;
+            document.getElementById('timer-toggle-btn').textContent = 'Старт';
+            document.getElementById('timer-alert-banner').classList.add('hidden');
+            updateTimerDisplay();
+        }
+
+        function closeTimer() {
+            clearInterval(timerState.interval);
+            document.getElementById('timer-dock').classList.add('hidden');
+        }
+
+        function showTimerAlert(text) {
+            document.getElementById('timer-alert-text').textContent = text;
+            document.getElementById('timer-alert-banner').classList.remove('hidden');
+        }
+
+        function dismissTimerAlert() {
+            document.getElementById('timer-alert-banner').classList.add('hidden');
+        }
+
+        // Инициализация приложения
+        window.addEventListener('DOMContentLoaded', () => {
+            updateGlobalTip();
+            renderRecipes();
+            initBuilderUI();
+        });
+    </script>
+</body>
+</html>
