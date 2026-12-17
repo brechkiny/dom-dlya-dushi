@@ -271,6 +271,40 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* Разрешаем свободное выделение текста пожелания, заголовка и ленточки */
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+    }
+
+    /* Эстетичный интерактивный блок отдельной строчки для копирования */
+    .copy-line-block {
+      position: relative;
+      border-radius: 14px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .copy-line-block:hover {
+      background-color: rgba(251, 236, 230, 0.45);
+    }
+
+    .copy-line-block.copied-flash {
+      background-color: rgba(220, 228, 214, 0.65) !important;
+      box-shadow: 0 0 0 1px rgba(107, 125, 98, 0.35);
+    }
+
+    .copy-line-btn {
+      opacity: 0.45;
+      transition: opacity 0.2s ease, transform 0.15s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .copy-line-block:hover .copy-line-btn,
+    .copy-line-btn:focus-visible,
+    .copy-line-btn:active {
+      opacity: 1;
+    }
   </style>
 </head>
 <body class="flex flex-col items-center justify-between px-4 py-3.5 sm:py-6">
@@ -358,65 +392,112 @@
               <button
                 id="deleteCustomBtn"
                 type="button"
-                title="Удалить своё пожелание"
-                aria-label="Удалить своё пожелание"
-                class="hidden p-2 rounded-full text-espresso-700/60 hover:text-red-600 hover:bg-red-50 transition active:scale-90"
+                title="Удалить эту карточку"
+                aria-label="Удалить моё пожелание"
+                class="hidden p-2 rounded-full bg-ivory-100 hover:bg-blush-100 border border-ivory-200 text-espresso-700/75 hover:text-blush-400 transition active:scale-95"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                 </svg>
               </button>
 
-              <!-- Кнопка Скопировать / Поделиться -->
+              <!-- Скопировать всю карточку одним нажатием -->
               <button
-                id="shareCopyBtn"
+                id="copyAllBtn"
                 type="button"
-                title="Скопировать пожелание для отправки"
-                aria-label="Скопировать пожелание"
-                class="p-2.5 rounded-full bg-ivory-100 hover:bg-peach-100 border border-ivory-200 text-espresso-700 transition active:scale-90"
+                title="Скопировать всё пожелание"
+                aria-label="Скопировать всё пожелание"
+                class="flex items-center gap-1 px-2.5 py-2 rounded-full bg-ivory-100 hover:bg-peach-100 border border-ivory-200 text-espresso-700 text-[11px] font-medium transition active:scale-95"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
                 </svg>
+                <span class="hidden sm:inline">Всё</span>
               </button>
 
-              <!-- Кнопка В любимые -->
+              <!-- Сохранить в любимые -->
               <button
                 id="favoriteToggleBtn"
                 type="button"
                 title="Сохранить в любимые"
-                aria-label="Сохранить пожелание в любимые"
-                class="p-2.5 rounded-full bg-ivory-100 hover:bg-blush-100 border border-ivory-200 transition active:scale-90"
+                aria-label="Сохранить в любимые"
+                class="p-2 rounded-full bg-ivory-100 hover:bg-blush-100 border border-ivory-200 transition active:scale-95"
               >
-                <svg id="favoriteHeartIcon" class="w-4 h-4 text-espresso-700/65 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg id="favoriteHeartIcon" class="w-4 h-4 text-espresso-700/65 transition-colors" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                 </svg>
               </button>
             </div>
           </div>
 
-          <!-- Ботанический / уютный векторный символ -->
-          <div id="illustrationBox" class="my-3 flex items-center justify-center">
-            <!-- SVG вставляется скриптом -->
+          <!-- Центральная ботаническая / уютная иллюстрация -->
+          <div id="illustrationBox" class="flex items-center justify-center my-3 sm:my-4">
+            <!-- Подставляется через JS -->
           </div>
 
-          <!-- Основное пожелание на день -->
-          <div class="text-center space-y-2.5 my-auto px-1">
-            <h2 id="sheetTitle" class="font-serif text-2xl sm:text-[28px] font-semibold text-espresso-900 leading-snug">
-              Пусть сегодняшний день сложится мягко и красиво
-            </h2>
-            <p id="sheetWish" class="text-[15px] sm:text-base text-espresso-700 leading-relaxed font-normal max-w-sm mx-auto">
-              Пусть нужные слова находятся легко, дела двигаются без надрыва, а внутри остаётся тихое приятное чувство: всё идёт как надо.
-            </p>
-          </div>
-
-          <!-- Бумажная ленточка из печенья с пожеланиями внизу -->
-          <div class="mt-5 pt-3">
-            <div class="fortune-ribbon rounded-xl px-4 py-3 text-center">
-              <div class="text-[10px] uppercase tracking-[0.16em] font-semibold text-blush-400 mb-0.5" id="ribbonLabel">
-                Твой фокус дня
+          <!-- Основное пожелание на день (каждую строчку можно скопировать отдельно) -->
+          <div class="text-center space-y-2 my-auto px-0.5">
+            <!-- Строчка 1: Заголовок -->
+            <div class="copy-line-block group px-3 py-1.5" data-copy-block="title">
+              <div class="flex items-start justify-center gap-1.5">
+                <h2 id="sheetTitle" class="selectable-text font-serif text-2xl sm:text-[28px] font-semibold text-espresso-900 leading-snug">
+                  Пусть сегодняшний день сложится мягко и красиво
+                </h2>
+                <button
+                  type="button"
+                  data-copy-line="title"
+                  title="Скопировать заголовок"
+                  aria-label="Скопировать заголовок"
+                  class="copy-line-btn flex-shrink-0 mt-1 p-1.5 rounded-full hover:bg-peach-100 text-espresso-700"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5" />
+                  </svg>
+                </button>
               </div>
-              <p id="sheetRibbonText" class="font-serif italic text-[17px] sm:text-lg font-semibold text-espresso-900 leading-snug">
+            </div>
+
+            <!-- Строчка 2: Основной текст пожелания -->
+            <div class="copy-line-block group px-3 py-1.5" data-copy-block="wish">
+              <div class="flex items-start justify-center gap-1.5">
+                <p id="sheetWish" class="selectable-text text-[15px] sm:text-base text-espresso-700 leading-relaxed font-normal max-w-sm mx-auto">
+                  Пусть нужные слова находятся легко, дела двигаются без надрыва, а внутри остаётся тихое приятное чувство: всё идёт как надо.
+                </p>
+                <button
+                  type="button"
+                  data-copy-line="wish"
+                  title="Скопировать текст пожелания"
+                  aria-label="Скопировать текст пожелания"
+                  class="copy-line-btn flex-shrink-0 mt-0.5 p-1.5 rounded-full hover:bg-peach-100 text-espresso-700"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Бумажная ленточка из печенья с пожеланиями внизу (отдельное копирование) -->
+          <div class="mt-4 pt-2">
+            <div class="fortune-ribbon copy-line-block rounded-xl px-4 py-3 text-center" data-copy-block="focus">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="text-[10px] uppercase tracking-[0.16em] font-semibold text-blush-400" id="ribbonLabel">
+                  Твой фокус дня
+                </span>
+                <button
+                  type="button"
+                  data-copy-line="focus"
+                  title="Скопировать эту строчку"
+                  aria-label="Скопировать строчку фокуса"
+                  class="copy-line-btn p-1 rounded-full hover:bg-peach-100 text-blush-400"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5" />
+                  </svg>
+                </button>
+              </div>
+              <p id="sheetRibbonText" class="selectable-text font-serif italic text-[17px] sm:text-lg font-semibold text-espresso-900 leading-snug">
                 Сделай одно важное дело с удовольствием — и похвали себя за него.
               </p>
             </div>
@@ -614,80 +695,86 @@
 
   <script>
     /**
-     * Тонкие ботанические и уютные векторные иллюстрации
+     * Копирование текста отдельной строчки или всей карточки в буфер обмена
+     * @param {'title'|'wish'|'focus'|'all'} mode
      */
-    const ILLUSTRATIONS = {
-      sun: {
-        label: 'Солнце',
-        svg: `
-          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="48" cy="48" r="34" fill="#FBECE6" />
-            <circle cx="48" cy="48" r="17" fill="#F5D7B8" stroke="#B59264" stroke-width="1.5"/>
-            <path d="M48 16V23M48 73V80M16 48H23M73 48H80M25.4 25.4L30.3 30.3M65.7 65.7L70.6 70.6M70.6 25.4L65.7 30.3M30.3 65.7L25.4 70.6" stroke="#B59264" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>`
-      },
-      cookie: {
-        label: 'Печенье',
-        svg: `
-          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="48" cy="48" r="34" fill="#F9ECEA" />
-            <path d="M26 52C26 37 37 28 48 28C59 28 70 37 70 52C70 58 65 62 59 60C54 58.5 51 54 48 54C45 54 42 58.5 37 60C31 62 26 58 26 52Z" fill="#F4D7B6" stroke="#9B7553" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M48 28C47 38 47.5 46 48 54" stroke="#9B7553" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M35 63L24 68L27 73L39 67" fill="#FFFDF9" stroke="#C9958D" stroke-width="1.3" stroke-linejoin="round"/>
-            <path d="M61 63L72 68L69 73L57 67" fill="#FFFDF9" stroke="#C9958D" stroke-width="1.3" stroke-linejoin="round"/>
-          </svg>`
-      },
-      cup: {
-        label: 'Чашка',
-        svg: `
-          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="48" cy="49" r="34" fill="#F3E9DC" />
-            <path d="M31 44H61V55C61 63.2843 54.2843 70 46 70C37.7157 70 31 63.2843 31 55V44Z" fill="#FEFCF9" stroke="#8E725E" stroke-width="1.6"/>
-            <path d="M61 48H65.5C68.5376 48 71 50.4624 71 53.5C71 56.5376 68.5376 59 65.5 59H61" stroke="#8E725E" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M26 71.5H66" stroke="#B59264" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M41 36C41 33 43 31.5 43 28.5M49 36C49 33 51 31.5 51 28.5" stroke="#C9958D" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M46 53.5C46 53.5 42 50.8 42 48.6C42 47.4 43 46.5 44.1 46.5C44.9 46.5 45.6 47 46 47.7C46.4 47 47.1 46.5 47.9 46.5C49 46.5 50 47.4 50 48.6C50 50.8 46 53.5 46 53.5Z" fill="#E0B4AD"/>
-          </svg>`
-      },
-      branch: {
-        label: 'Веточка',
-        svg: `
-          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="48" cy="48" r="34" fill="#EFF3EC" />
-            <path d="M30 70C38 56 50 42 66 26" stroke="#6B7D62" stroke-width="1.7" stroke-linecap="round"/>
-            <path d="M42 54C35 53 31 48 32 42C38 42 42 47 42 54Z" fill="#D5DFCE" stroke="#6B7D62" stroke-width="1.4"/>
-            <path d="M51 43C44 42 41 37 42 31C48 31 51 36 51 43Z" fill="#D5DFCE" stroke="#6B7D62" stroke-width="1.4"/>
-            <path d="M46 50C53 50 58 54 58 60C52 60 47 56 46 50Z" fill="#E3E8DF" stroke="#6B7D62" stroke-width="1.4"/>
-            <path d="M56 38C63 38 67 42 67 48C61 48 57 44 56 38Z" fill="#E3E8DF" stroke="#6B7D62" stroke-width="1.4"/>
-            <circle cx="67" cy="25" r="3" fill="#E0B4AD"/>
-          </svg>`
-      },
-      flower: {
-        label: 'Цветок',
-        svg: `
-          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="48" cy="48" r="34" fill="#F9ECEA" />
-            <path d="M48 52V74" stroke="#6B7D62" stroke-width="1.7" stroke-linecap="round"/>
-            <path d="M48 64C42 63 38 59 39 54C44 54 48 58 48 64Z" fill="#D5DFCE" stroke="#6B7D62" stroke-width="1.3"/>
-            <circle cx="48" cy="34" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
-            <circle cx="39" cy="41" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
-            <circle cx="57" cy="41" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
-            <circle cx="42" cy="49" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
-            <circle cx="54" cy="49" r="7" fill="#F5D7D2" stroke="#B57E75" stroke-width="1.4"/>
-            <circle cx="48" cy="42" r="5.5" fill="#F4D5A6" stroke="#B59264" stroke-width="1.3"/>
-          </svg>`
-      },
-      sparkle: {
-        label: 'Искры',
-        svg: `
-          <svg class="w-20 h-20" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="48" cy="48" r="34" fill="#FBECE6" />
-            <path d="M48 24C49.5 36 56 42.5 68 44C56 45.5 49.5 52 48 64C46.5 52 40 45.5 28 44C40 42.5 46.5 36 48 24Z" fill="#FFFDF9" stroke="#B59264" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M64 58C64.7 63 67.5 65.8 72.5 66.5C67.5 67.2 64.7 70 64 75C63.3 70 60.5 67.2 55.5 66.5C60.5 65.8 63.3 63 64 58Z" fill="#F5D7D2" stroke="#C9958D" stroke-width="1.3" stroke-linejoin="round"/>
-            <circle cx="31" cy="30" r="2.5" fill="#C9958D"/>
-          </svg>`
+    function copyCurrentWish(mode = 'all') {
+      const wishes = getAllWishes();
+      const card = wishes[currentIndex];
+      if (!card) return;
+
+      let shareText = '';
+      let toastText = 'Скопировано!';
+
+      if (mode === 'title') {
+        shareText = card.title || '';
+        toastText = 'Заголовок скопирован';
+      } else if (mode === 'wish') {
+        shareText = card.wish || '';
+        toastText = 'Текст пожелания скопирован';
+      } else if (mode === 'focus') {
+        shareText = card.ribbon || '';
+        toastText = 'Строчка фокуса скопирована';
+      } else {
+        shareText = `${card.title}\n\n${card.wish}\n\n✦ ${card.ribbonLabel || 'Фокус дня'}: ${card.ribbon}`;
+        toastText = 'Всё пожелание скопировано';
       }
-    };
+
+      if (!shareText) return;
+
+      // Мягкая подсветка скопированного блока
+      if (mode !== 'all') {
+        const blockEl = document.querySelector(`[data-copy-block="${mode}"]`);
+        if (blockEl) {
+          blockEl.classList.add('copied-flash');
+          setTimeout(() => blockEl.classList.remove('copied-flash'), 650);
+        }
+      }
+
+      // Надёжное копирование чистого текста через textarea + execCommand('copy')
+      const tempArea = document.createElement('textarea');
+      tempArea.value = shareText;
+      tempArea.setAttribute('readonly', '');
+      tempArea.style.position = 'fixed';
+      tempArea.style.top = '0';
+      tempArea.style.left = '-9999px';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.focus();
+      tempArea.select();
+      tempArea.setSelectionRange(0, tempArea.value.length);
+
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast(toastText);
+        } else {
+          showToast('Выделите текст и нажмите «Копировать»');
+        }
+      } catch (err) {
+        console.error('Ошибка копирования:', err);
+        showToast('Выделите текст и нажмите «Копировать»');
+      } finally {
+        document.body.removeChild(tempArea);
+      }
+    }
+
+    /**
+     * Удаление пользовательской карточки
+     */
+    function deleteCurrentCustomWish() {
+      const wishes = getAllWishes();
+      const card = wishes[currentIndex];
+      if (!card || !card.isCustom) return;
+
+      customWishes = customWishes.filter((w) => w.id !== card.id);
+      favoriteIds = favoriteIds.filter((id) => id !== card.id);
+      saveCollections();
+
+      if (currentIndex >= getAllWishes().length) currentIndex = 0;
+      renderCurrentCard();
+      showToast('Карточка удалена из колоды');
+    }
 
     /**
      * 24 живых, небанальных, тёплых пожелания на день
@@ -945,6 +1032,64 @@
     const favCountBadge = document.getElementById('favCountBadge');
     const todayDateLabel = document.getElementById('todayDateLabel');
     const toastMessage = document.getElementById('toastMessage');
+
+    /**
+     * Векторные иллюстрации для карточек-пожеланий и выбора иконки
+     */
+    const ILLUSTRATIONS = {
+      sun: {
+        label: 'Солнце',
+        svg: `<svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="24" fill="#FBECE6"/>
+          <circle cx="40" cy="40" r="14" fill="#F5D6CA" stroke="#C9958D" stroke-width="1.6"/>
+          <path d="M40 12v7M40 61v7M12 40h7M61 40h7M20.2 20.2l4.9 4.9M54.9 54.9l4.9 4.9M59.8 20.2l-4.9 4.9M25.1 54.9l-4.9 4.9" stroke="#C9958D" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      },
+      cup: {
+        label: 'Чашка',
+        svg: `<svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="26" fill="#F3E9DC"/>
+          <path d="M23 36h28v13a10 10 0 01-10 10h-8a10 10 0 01-10-10V36z" fill="#FEFCF9" stroke="#8B6E4E" stroke-width="1.8"/>
+          <path d="M51 39h4a5 5 0 010 10h-4" stroke="#8B6E4E" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M20 59h34" stroke="#B59264" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M31 28c0-3 2-3 2-6M38 27c0-3 2-3 2-6M45 28c0-3 2-3 2-6" stroke="#C9958D" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>`
+      },
+      branch: {
+        label: 'Ветка',
+        svg: `<svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="26" fill="#EFF3EC"/>
+          <path d="M26 58c6-16 14-27 28-38" stroke="#6B7D62" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M34 44c-6-1-9-6-9-11 5 0 10 3 11 9M40 36c6 0 11-4 12-10-6 0-11 3-12 10M45 30c-4-4-5-9-3-13 4 2 7 6 7 11M37 49c6 1 11-2 13-7-5-1-10 1-13 7" fill="#DCE4D6" stroke="#6B7D62" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>`
+      },
+      flower: {
+        label: 'Цветок',
+        svg: `<svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="26" fill="#F9ECEA"/>
+          <path d="M40 42c-8-10-20-6-16 4 4 8 14 4 16-4zM40 42c8-10 20-6 16 4-4 8-14 4-16-4zM40 42c-10-8-6-20 4-16 8 4 4 14-4 16zM40 42c10-8 6-20-4-16-8 4-4 14 4 16z" fill="#F0D5D1" stroke="#C9958D" stroke-width="1.5"/>
+          <circle cx="40" cy="42" r="5" fill="#E5D3BE" stroke="#B59264" stroke-width="1.5"/>
+        </svg>`
+      },
+      cookie: {
+        label: 'Печенье',
+        svg: `<svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="26" fill="#FBECE6"/>
+          <path d="M22 44c2-13 13-20 26-18 8 1 14 7 15 15-8 2-15 6-21 12-7-2-14-4-20-9z" fill="#F3E9DC" stroke="#B59264" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M42 53l12-10" stroke="#C9958D" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="33" cy="36" r="1.6" fill="#B59264"/>
+          <circle cx="41" cy="33" r="1.6" fill="#B59264"/>
+        </svg>`
+      },
+      sparkle: {
+        label: 'Искра',
+        svg: `<svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="26" fill="#FAF5EE"/>
+          <path d="M40 16l4.5 16.5L61 37l-16.5 4.5L40 58l-4.5-16.5L19 37l16.5-4.5L40 16z" fill="#F5D6CA" stroke="#C9958D" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M56 18l1.6 5.4L63 25l-5.4 1.6L56 32l-1.6-5.4L49 25l5.4-1.6L56 18z" fill="#DFC59E"/>
+        </svg>`
+      }
+    };
 
     /**
      * Возвращает строковый ключ сегодняшней даты (YYYY-MM-DD)
@@ -1205,40 +1350,6 @@
     }
 
     /**
-     * Копирование текста текущего пожелания в буфер обмена
-     */
-    function copyCurrentWish() {
-      const wishes = getAllWishes();
-      const card = wishes[currentIndex];
-      if (!card) return;
-
-      const shareText = `✨ Пожелание на день (${card.category}):\n«${card.title}»\n\n${card.wish}\n\n✦ ${card.ribbonLabel || 'Фокус дня'}: ${card.ribbon}`;
-
-      // Используем надёжный способ копирования через textarea + execCommand('copy')
-      const tempArea = document.createElement('textarea');
-      tempArea.value = shareText;
-      tempArea.setAttribute('readonly', '');
-      tempArea.style.position = 'fixed';
-      tempArea.style.left = '-9999px';
-      document.body.appendChild(tempArea);
-      tempArea.select();
-
-      try {
-        const ok = document.execCommand('copy');
-        if (ok) {
-          showToast('Пожелание скопировано — можно отправить близким');
-        } else {
-          showToast('Не удалось скопировать текст');
-        }
-      } catch (err) {
-        console.error('Ошибка копирования:', err);
-        showToast('Не удалось скопировать текст');
-      } finally {
-        document.body.removeChild(tempArea);
-      }
-    }
-
-    /**
      * Добавление или удаление из избранного
      */
     function toggleFavorite() {
@@ -1371,6 +1482,7 @@
 
     /**
      * Поддержка свайпов влево / вправо пальцем на мобильном экране
+     * (игнорируем свайп, если пользователь выделяет текст)
      */
     function setupTouchSwipe() {
       let startX = 0;
@@ -1384,6 +1496,10 @@
       }, { passive: true });
 
       cardEl.addEventListener('touchend', (e) => {
+        // Не перелистываем карточку, если пользователь выделяет текст
+        const selection = window.getSelection();
+        if (selection && selection.toString().trim().length > 0) return;
+
         if (e.changedTouches.length === 1) {
           const dx = e.changedTouches[0].clientX - startX;
           const dy = e.changedTouches[0].clientY - startY;
@@ -1413,24 +1529,19 @@
       document.getElementById('prevBtn').addEventListener('click', goPrev);
       document.getElementById('nextBtn').addEventListener('click', goNext);
       document.getElementById('randomWishBtn').addEventListener('click', drawRandomWish);
-      document.getElementById('shareCopyBtn').addEventListener('click', copyCurrentWish);
       favoriteToggleBtn.addEventListener('click', toggleFavorite);
+      deleteCustomBtn.addEventListener('click', deleteCurrentCustomWish);
 
-      // Удаление пользовательского пожелания
-      deleteCustomBtn.addEventListener('click', () => {
-        const wishes = getAllWishes();
-        const current = wishes[currentIndex];
-        if (!current || !current.isCustom) return;
+      // Кнопка «Копировать всё» в шапке карточки
+      document.getElementById('copyAllBtn').addEventListener('click', () => copyCurrentWish('all'));
 
-        customWishes = customWishes.filter((w) => w.id !== current.id);
-        favoriteIds = favoriteIds.filter((id) => id !== current.id);
-        if (dailyWishId === current.id) {
-          const remaining = getAllWishes();
-          if (remaining.length > 0) saveDailyPick(remaining[0].id);
-        }
-        saveCollections();
-        showToast('Своё пожелание удалено');
-        renderCurrentCard();
+      // Отдельное копирование каждой строчки (иконка рядом с заголовком, текстом и ленточкой)
+      document.querySelectorAll('[data-copy-line]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const mode = btn.getAttribute('data-copy-line') || 'wish';
+          copyCurrentWish(mode);
+        });
       });
 
       // Модальное окно Избранного
