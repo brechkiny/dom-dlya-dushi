@@ -1,0 +1,2510 @@
+<!doctype html>
+<html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Конструктор милых персонажей: Картинки и Стикеры</title>
+  <meta name="description" content="Автономный интерактивный конструктор промптов для создания милых 3D-персонажей и стикеров без API-ключа.">
+  <meta property="og:title" content="Конструктор милых персонажей: Картинки и Стикеры">
+  <meta property="og:description" content="Автономный интерактивный конструктор промптов для создания милых 3D-персонажей и стикеров без API-ключа.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --bg-canvas: #F4EDE2;
+      --bg-surface: #FFFDF9;
+      --bg-subtle: #FAF5EC;
+      --bg-muted: #EFE6D8;
+      --bg-hover: #E8DCCB;
+      --border-hairline: #E4D8C7;
+      --border-strong: #CEBEAA;
+      --text-primary: #33261E;
+      --text-secondary: #6D5C50;
+      --text-muted: #8C7A6C;
+      --accent: #B85A34;
+      --accent-hover: #9F4926;
+      --accent-soft: #FBECE5;
+      --accent-text: #FFFFFF;
+      --success: #2C6E49;
+      --success-soft: #E6F3EC;
+      --shadow-card: 0 4px 20px -4px rgba(68, 47, 30, 0.08), 0 1px 4px rgba(68, 47, 30, 0.04);
+      --shadow-sm: 0 1px 3px rgba(68, 47, 30, 0.08);
+      --radius-card: 20px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+
+    /* Top Bar */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      padding: 16px 22px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Segmented Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      padding: 4px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .btn-action:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-muted);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* 3-Column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(275px, 1fr) minmax(370px, 1.38fr) minmax(300px, 1.08fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .text-link-btn {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 7px;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .text-link-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    /* Form Controls */
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .clear-input-btn {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: var(--text-muted);
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .clear-input-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    /* Animal Preset Grid */
+    .animal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .animal-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 8px 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      text-align: left;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .animal-card:hover {
+      background: var(--bg-muted);
+      border-color: var(--border-strong);
+    }
+
+    .animal-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .animal-icon-wrap {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .animal-card.active .animal-icon-wrap {
+      border-color: rgba(184, 90, 52, 0.35);
+    }
+
+    .animal-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Season Selector */
+    .season-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .season-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 58px;
+      padding: 8px 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .season-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    .season-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Visual Preview Stage */
+    .preview-stage {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .preview-canvas {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 248px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 42%, #FFFDF9 0%, #F4ECE0 75%, #EDE2D2 100%);
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .preview-canvas.mode-image {
+      background: radial-gradient(circle at 50% 45%, #FFFDF9 0%, #FBF7F0 68%, #F4ECE0 100%);
+    }
+
+    .preview-svg {
+      width: 224px;
+      height: 224px;
+      display: block;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .preview-summary {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .summary-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .summary-meta strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .worn-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .worn-item-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 4px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .worn-item-btn:hover {
+      background: var(--bg-muted);
+      border-color: var(--border-strong);
+    }
+
+    .worn-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 4px 0 0;
+    }
+
+    /* Prompt Output Blocks */
+    .prompt-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prompt-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+
+    .prompt-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .prompt-lang-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-muted);
+      border-color: var(--border-strong);
+    }
+
+    .copy-btn.copied {
+      background: var(--success-soft);
+      border-color: rgba(44, 110, 73, 0.35);
+      color: var(--success);
+    }
+
+    .prompt-text {
+      width: 100%;
+      min-height: 92px;
+      border: none;
+      background: transparent;
+      resize: vertical;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      padding: 0;
+    }
+
+    .prompt-text:focus {
+      outline: none;
+    }
+
+    /* Right Column: Wardrobe & Seasonal Details */
+    .category-block {
+      margin-bottom: 16px;
+    }
+
+    .category-block:last-of-type {
+      margin-bottom: 14px;
+    }
+
+    .category-title {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .detail-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .detail-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: left;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .detail-btn:hover {
+      background: var(--bg-muted);
+      border-color: var(--border-strong);
+    }
+
+    .detail-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .detail-check {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .detail-btn.active .detail-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .custom-detail-box {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .custom-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .custom-input-row .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .custom-items-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .custom-item-wrap {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .custom-item-wrap.inactive {
+      border-color: var(--border-hairline);
+      background: var(--bg-subtle);
+    }
+
+    .custom-toggle-btn {
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .custom-delete-btn {
+      padding: 0 8px;
+      border-left: 1px solid rgba(184, 90, 52, 0.25);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .custom-delete-btn:hover {
+      background: rgba(184, 90, 52, 0.12);
+      color: var(--text-primary);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-primary);
+      color: #FFFDF9;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(51, 38, 30, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .workspace-grid {
+        grid-template-columns: 1fr 1.25fr;
+      }
+      .col-wardrobe {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .app-shell {
+        padding: 14px 14px 28px;
+      }
+      .top-header {
+        padding: 14px 16px;
+      }
+      .top-controls {
+        width: 100%;
+      }
+      .mode-switch {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .mode-btn {
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+        padding: 8px 10px;
+        min-height: 44px;
+      }
+      .btn-action {
+        flex: 1 1 auto;
+        min-height: 44px;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .season-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .animal-card, .detail-btn, .copy-btn {
+        min-height: 44px;
+      }
+    }
+  </style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.0.4/dist/html2canvas-pro.min.js" integrity="sha384-o5pmYZiuPzDOMe4kzsNTJgIO+GR+a8k+9HFsHv+7q8aIhwuzT0fp0/T/L32ogwFE" crossorigin="anonymous"></script><style>.aistudio-hover-highlight { box-shadow: inset 0 0 0 0.5px white, inset 0 0 0 1.5px rgba(128,128,128,0.6) !important; }.aistudio-active-highlight { outline: 2px solid #87a9ff !important; outline-offset: -2px !important; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.3), inset 0 0 0 0.5px rgba(0,0,0,0.3) !important; }.aistudio-generating-blur { filter: blur(5px) grayscale(100%) brightness(28%) !important; transition: filter 0.3s ease; }#aistudio-focus-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: #87a9ff; border-radius: 12px; z-index: 10000; padding: 8px; color: #32302c; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }#aistudio-hover-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: rgba(128,128,128,0.6); border-radius: 12px; z-index: 10000; padding: 8px; color: white; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }.aistudio-img-icon { display: none; vertical-align: middle; pointer-events: auto; cursor: pointer; }.aistudio-img-icon.visible { display: inline-flex; }#aistudio-focus-mode-tag .aistudio-img-icon { position: relative; width: 26px; height: 26px; background: #32302c; border-radius: 6px; margin: -4px -4px -4px 0; }#aistudio-focus-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-hover-mode-tag .aistudio-img-icon { position: relative; width: 18px; height: 18px; margin-left: 4px; }#aistudio-hover-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-focus-mode-tag .aistudio-img-icon:hover, #aistudio-hover-mode-tag .aistudio-img-icon:hover { background: #424242 !important; }#aistudio-focus-mode-tag .aistudio-img-icon:active, #aistudio-hover-mode-tag .aistudio-img-icon:active { background: #393f51 !important; }</style></head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <h1 class="brand-title">Конструктор милых персонажей: Картинки и Стикеры</h1>
+      <div class="top-controls">
+        <div class="mode-switch" role="group" aria-label="Формат изображения">
+          <button type="button" class="mode-btn active" id="modeStickerBtn" aria-pressed="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"></path>
+              <path d="M15 3v6h6"></path>
+            </svg>
+            <span>Стикер (с белой обводкой)</span>
+          </button>
+          <button type="button" class="mode-btn" id="modeImageBtn" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="9" cy="9" r="2"></circle>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+            </svg>
+            <span>Картинка на светлом фоне</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-action btn-secondary" id="randomLookBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"></path>
+            <path d="m18 2 4 4-4 4"></path>
+            <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"></path>
+            <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"></path>
+            <path d="m18 14 4 4-4 4"></path>
+          </svg>
+          <span>Случайный образ</span>
+        </button>
+
+        <button type="button" class="btn-action btn-primary" id="downloadTxtBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Скачать набор промптов (.txt)</span>
+        </button>
+
+        <button type="button" class="btn-action btn-secondary" id="downloadHtmlBtn" title="Скачать автономный файл index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="M12 18v-6"></path>
+            <path d="m9 15 3 3 3-3"></path>
+          </svg>
+          <span>Скачать index.html</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Column Main Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Column: 1. Animal -->
+      <section class="panel-card col-animal" aria-labelledby="heading-animal">
+        <div class="panel-header">
+          <h2 class="panel-title" id="heading-animal">1. Животное</h2>
+        </div>
+
+        <label class="field-label" for="animalInput">Любой зверёк вручную</label>
+        <div class="input-group">
+          <input type="text" id="animalInput" class="text-input" placeholder="Например: котёнок, капибара, корги..." autocomplete="off">
+          <button type="button" class="clear-input-btn" id="clearAnimalBtn" title="Очистить поле" aria-label="Очистить поле животного" hidden="">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="field-label" style="margin-top: 4px;">Готовые персонажи</div>
+        <div class="animal-grid" id="animalPresetGrid"></div>
+      </section>
+
+      <!-- Center Column: 2. Season, Visual Preview & Prompts -->
+      <section class="panel-card col-preview" aria-labelledby="heading-season">
+        <div class="panel-header">
+          <h2 class="panel-title" id="heading-season">2. Сезон и превью</h2>
+        </div>
+
+        <div class="season-row" id="seasonButtons" role="group" aria-label="Выбор сезона"></div>
+
+        <!-- Visual Preview Card -->
+        <div class="preview-stage">
+          <div class="preview-canvas mode-sticker" id="previewCanvas">
+            <svg id="previewSvg" class="preview-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Визуальное превью образа персонажа"></svg>
+          </div>
+
+          <div class="preview-summary">
+            <div class="summary-meta" id="summaryMeta"></div>
+            <div id="wornListContainer"></div>
+          </div>
+        </div>
+
+        <!-- Prompt Outputs -->
+        <div class="prompt-section">
+          <div class="prompt-block">
+            <div class="prompt-block-header">
+              <span class="prompt-lang-label">Промпт на английском (EN)</span>
+              <button type="button" class="copy-btn" id="copyEnBtn" data-lang="en">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Скопировать</span>
+              </button>
+            </div>
+            <textarea id="promptEnOutput" class="prompt-text" readonly="" rows="5" aria-label="Готовый промпт на английском"></textarea>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-block-header">
+              <span class="prompt-lang-label">Промпт на русском (RU)</span>
+              <button type="button" class="copy-btn" id="copyRuBtn" data-lang="ru">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Скопировать</span>
+              </button>
+            </div>
+            <textarea id="promptRuOutput" class="prompt-text" readonly="" rows="5" aria-label="Готовый промпт на русском"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: 3. Clothing & Seasonal Details -->
+      <section class="panel-card col-wardrobe" aria-labelledby="heading-wardrobe">
+        <div class="panel-header">
+          <h2 class="panel-title" id="heading-wardrobe">3. Одежда и сезонные детали</h2>
+          <button type="button" class="text-link-btn" id="clearItemsBtn">Снять всё</button>
+        </div>
+
+        <div id="wardrobeCategories"></div>
+
+        <div class="custom-detail-box">
+          <label class="field-label" for="customDetailInput">Добавить свою деталь</label>
+          <div class="custom-input-row">
+            <input type="text" id="customDetailInput" class="text-input" placeholder="Например: круглые очки, рюкзачок..." autocomplete="off">
+            <button type="button" class="btn-action btn-secondary" id="addCustomDetailBtn">Добавить</button>
+          </div>
+          <div class="custom-items-list" id="customItemsList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Скопировано!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Capture pristine standalone HTML snapshot before dynamic DOM rendering
+      const viteScriptRe = new RegExp('<script[^>]*@vite\\/client[^>]*><' + '/script>\\s*', 'gi');
+      const INITIAL_HTML_SNAPSHOT = '<!doctype html>\n' + document.documentElement.outerHTML.replace(viteScriptRe, '');
+      const STORAGE_KEY = 'cute_character_constructor_v1';
+
+      // ------------------------------------------------------------------
+      // 1. Data Definitions: Animals, Seasons, Wardrobe & Translations
+      // ------------------------------------------------------------------
+      const ANIMALS = [
+        { id: 'kitten', ru: 'котёнок', en: 'baby kitten', color: '#E8A87C', inner: '#F8D7C4', accent: '#D88358' },
+        { id: 'bear', ru: 'медвежонок', en: 'baby bear cub', color: '#C68B59', inner: '#E9C5A3', accent: '#8E5A34' },
+        { id: 'fox', ru: 'лисёнок', en: 'baby red fox kit', color: '#D96B27', inner: '#FFF3E4', accent: '#A84814' },
+        { id: 'bunny', ru: 'зайчонок', en: 'baby bunny', color: '#E8DFD5', inner: '#F7C9CD', accent: '#C8B9A9' },
+        { id: 'hedgehog', ru: 'ёжик', en: 'baby hedgehog', color: '#9C7A60', inner: '#EEDCC9', accent: '#6B4E38' },
+        { id: 'capybara', ru: 'капибара', en: 'baby capybara', color: '#B07D56', inner: '#D9B18F', accent: '#754C30' },
+        { id: 'reindeer', ru: 'оленёнок', en: 'baby reindeer fawn', color: '#B8845B', inner: '#F2DEC7', accent: '#7D5132' },
+        { id: 'puppy', ru: 'щенок', en: 'baby puppy', color: '#D8A26B', inner: '#F7E3CA', accent: '#9A6438' },
+        { id: 'owl', ru: 'совёнок', en: 'baby owlet', color: '#A58E7A', inner: '#F4EAE0', accent: '#6E5847' },
+        { id: 'penguin', ru: 'пингвинёнок', en: 'baby penguin chick', color: '#6E7A89', inner: '#FAF7F2', accent: '#E8953A' },
+        { id: 'squirrel', ru: 'бельчонок', en: 'baby squirrel', color: '#C96D3B', inner: '#F7E2CE', accent: '#8F421B' },
+        { id: 'panda', ru: 'пандочка', en: 'baby panda cub', color: '#F7F3EC', inner: '#3A3532', accent: '#3A3532' }
+      ];
+
+      // Extended RU -> EN animal translation dictionary for manual text input
+      const ANIMAL_DICT = {
+        'котёнок': 'baby kitten', 'котенок': 'baby kitten', 'кот': 'cute fluffy cat', 'котик': 'cute fluffy kitten', 'кошка': 'cute fluffy cat',
+        'медвежонок': 'baby bear cub', 'мишка': 'baby bear cub', 'медведь': 'cute fluffy bear', 'белый медвежонок': 'baby polar bear cub',
+        'лисёнок': 'baby red fox kit', 'лисенок': 'baby red fox kit', 'лиса': 'cute fluffy fox', 'лисичка': 'baby fox kit', 'фенек': 'baby fennec fox', 'песец': 'baby arctic fox',
+        'зайчонок': 'baby bunny', 'заяц': 'cute fluffy rabbit', 'зайка': 'baby bunny', 'кролик': 'baby bunny rabbit', 'крольчонок': 'baby bunny',
+        'ёжик': 'baby hedgehog', 'ежик': 'baby hedgehog', 'ёж': 'cute baby hedgehog', 'еж': 'cute baby hedgehog',
+        'капибара': 'baby capybara', 'капибарка': 'baby capybara',
+        'оленёнок': 'baby reindeer fawn', 'олененок': 'baby reindeer fawn', 'олень': 'cute baby reindeer', 'бемби': 'baby deer fawn',
+        'щенок': 'baby puppy', 'собачка': 'cute baby puppy', 'корги': 'baby corgi puppy', 'мопс': 'baby pug puppy', 'шпиц': 'baby pomeranian puppy', 'пудель': 'baby poodle puppy',
+        'совёнок': 'baby owlet', 'совенок': 'baby owlet', 'сова': 'cute baby owl',
+        'пингвинёнок': 'baby penguin chick', 'пингвиненок': 'baby penguin chick', 'пингвин': 'baby penguin chick',
+        'бельчонок': 'baby squirrel', 'белка': 'cute fluffy baby squirrel', 'белочка': 'baby squirrel',
+        'пандочка': 'baby panda cub', 'панда': 'baby panda cub', 'красная панда': 'baby red panda',
+        'енот': 'baby raccoon', 'енотик': 'baby raccoon',
+        'хомяк': 'baby hamster', 'хомячок': 'baby fluffy hamster',
+        'альпака': 'baby alpaca', 'лама': 'baby llama',
+        'овечка': 'baby lamb', 'барашек': 'baby fluffy lamb',
+        'утёнок': 'baby duckling', 'утенок': 'baby duckling', 'уточка': 'baby duckling',
+        'цыплёнок': 'baby chick', 'цыпленок': 'baby chick',
+        'коала': 'baby koala', 'лемур': 'baby lemur', 'ленивец': 'baby sloth',
+        'выдра': 'baby otter', 'бобёр': 'baby beaver', 'бобер': 'baby beaver',
+        'тигрёнок': 'baby tiger cub', 'тигренок': 'baby tiger cub',
+        'львёнок': 'baby lion cub', 'львенок': 'baby lion cub',
+        'слонёнок': 'baby elephant', 'слоненок': 'baby elephant',
+        'жирафёнок': 'baby giraffe', 'жирафенок': 'baby giraffe', 'жирафик': 'baby giraffe',
+        'мышонок': 'baby mouse', 'мышка': 'cute baby mouse', 'шиншилла': 'baby chinchilla',
+        'морская свинка': 'baby guinea pig', 'хорёк': 'baby ferret', 'хорек': 'baby ferret',
+        'нерпа': 'baby seal pup', 'тюлень': 'baby seal pup', 'тюленёнок': 'baby seal pup',
+        'лягушонок': 'cute baby frog', 'жабка': 'cute baby toad', 'черепашка': 'baby turtle',
+        'дракончик': 'cute baby fluffy dragon', 'единорожек': 'cute baby unicorn', 'единорог': 'cute baby unicorn',
+        'бурундук': 'baby chipmunk', 'бурундучок': 'baby chipmunk', 'барсучок': 'baby badger'
+      };
+
+      const CUSTOM_DETAIL_DICT = {
+        'очки': 'cute round glasses',
+        'круглые очки': 'cute round gold-rimmed glasses',
+        'рюкзак': 'tiny cozy knitted backpack',
+        'рюкзачок': 'tiny cozy backpack',
+        'бантик': 'sweet satin ribbon bow',
+        'колокольчик': 'tiny golden jingle bell',
+        'корона': 'tiny golden crown',
+        'фонарик': 'warm glowing miniature lantern',
+        'книга': 'tiny open storybook',
+        'книжка': 'tiny open storybook',
+        'гитара': 'tiny wooden acoustic guitar',
+        'шарик': 'pastel floating balloon',
+        'воздушный шарик': 'pastel floating balloon',
+        'плед': 'soft plaid cozy blanket',
+        'кружка': 'warm ceramic mug',
+        'чашка': 'warm ceramic teacup',
+        'корзинка': 'tiny woven wicker basket',
+        'цветочек': 'delicate fresh flower',
+        'звёздочка': 'glowing little golden star',
+        'звездочка': 'glowing little golden star',
+        'сердечко': 'cute plush heart',
+        'подарок': 'wrapped gift box with ribbon',
+        'наушники': 'fluffy cozy earmuffs',
+        'шарф': 'chunky knitted scarf',
+        'шапка': 'chunky knitted beanie',
+        'свитер': 'cozy cable-knit sweater',
+        'зонтик': 'cute miniature umbrella',
+        'венок': 'delicate floral wreath',
+        'конфета': 'striped sweet candy',
+        'леденец': 'swirl lollipop',
+        'печенье': 'warm baked cookie',
+        'яблоко': 'glossy ripe apple',
+        'камера': 'cute vintage mini camera',
+        'фотоаппарат': 'cute vintage mini camera'
+      };
+
+      const SEASONS = [
+        {
+          id: 'winter',
+          name: 'Зима',
+          enAtmosphere: 'cozy winter atmosphere, soft snowflakes gently dusted on fur and around, frosted pine details, crisp wintry freshness balanced with warm golden studio light',
+          ruAtmosphere: 'уютная зимняя атмосфера, нежные снежинки на шерсти и вокруг, лёгкий морозный иней, гармоничное сочетание зимней свежести и тёплого золотистого света',
+          bgTint: '#EEF3F7',
+          categories: [
+            {
+              title: 'Головные уборы',
+              items: [
+                { id: 'w_beanie', ru: 'вязаная шапочка с пушистым помпоном', en: 'a chunky cable-knit beanie with a fluffy pom-pom', visual: 'beanie' },
+                { id: 'w_ushanka', ru: 'тёплая меховая шапка-ушанка', en: 'a cozy plush fur ushanka earflap hat', visual: 'ushanka' },
+                { id: 'w_earmuffs', ru: 'мягкие меховые наушники', en: 'fluffy winter earmuffs', visual: 'earmuffs' }
+              ]
+            },
+            {
+              title: 'Одежда',
+              items: [
+                { id: 'w_sweater', ru: 'свитер крупной вязки с косами', en: 'a creamy chunky cable-knit sweater', visual: 'sweater' },
+                { id: 'w_nordic', ru: 'вязаный свитер со снежинками', en: 'a cozy Nordic snowflake patterned knit sweater', visual: 'nordic' },
+                { id: 'w_vest', ru: 'дутая жилетка с меховым воротником', en: 'a warm quilted vest with soft fur collar', visual: 'vest' }
+              ]
+            },
+            {
+              title: 'Обувь',
+              items: [
+                { id: 'w_skates', ru: 'коньки с мягкой меховой опушкой', en: 'vintage ice skates with fluffy fur trim', visual: 'skates' },
+                { id: 'w_valenki', ru: 'уютные войлочные валенки', en: 'cute cozy felt winter boots', visual: 'boots' },
+                { id: 'w_uggs', ru: 'вязаные сапожки с помпонами', en: 'soft knit winter boots with tiny pom-poms', visual: 'boots' }
+              ]
+            },
+            {
+              title: 'Сезонные детали и аксессуары',
+              items: [
+                { id: 'w_scarf', ru: 'полосатый вязаный шарф с бахромой', en: 'a striped cozy knitted scarf with fringe', visual: 'scarf' },
+                { id: 'w_mittens', ru: 'вязаные варежки на верёвочке', en: 'cute knitted mittens on a string', visual: 'mittens' },
+                { id: 'w_cocoa', ru: 'кружка горячего какао с зефирками', en: 'holding a warm mug of hot cocoa with marshmallows', visual: 'cocoa' },
+                { id: 'w_snow', ru: 'падающие снежинки и сугробик у лапок', en: 'delicate snowflakes and soft powdery snow around the paws', visual: 'snowflakes' }
+              ]
+            }
+          ],
+          defaultItems: ['w_beanie', 'w_sweater', 'w_scarf', 'w_snow']
+        },
+        {
+          id: 'newyear',
+          name: 'Новый год',
+          enAtmosphere: 'magical New Year and Christmas holiday atmosphere, warm golden bokeh sparkles, cozy festive glow',
+          ruAtmosphere: 'волшебная новогодняя атмосфера, тёплое золотистое боке и праздничные огоньки, уютное настроение зимнего праздника',
+          bgTint: '#F8EFE6',
+          categories: [
+            {
+              title: 'Головные уборы',
+              items: [
+                { id: 'ny_santa', ru: 'красный колпак Санты с пушистым помпоном и еловой веточкой', en: 'a red velvet Santa hat with fluffy white fur trim, pine sprig and miniature pinecone', visual: 'santa' },
+                { id: 'ny_treehat', ru: 'праздничный колпак-мини-ёлочка со звёздочкой', en: 'a festive miniature Christmas tree cap topped with a golden star', visual: 'treehat' },
+                { id: 'ny_beanie', ru: 'праздничная вязаная шапочка с ягодами падуба', en: 'a holiday striped knit beanie adorned with pine needles and red berries', visual: 'beanie' }
+              ]
+            },
+            {
+              title: 'Одежда',
+              items: [
+                { id: 'ny_sweater', ru: 'кремовый свитер крупной вязки с помпонами', en: 'a cream chunky cable-knit turtleneck sweater with fluffy pom-poms', visual: 'sweater' },
+                { id: 'ny_cape', ru: 'алая бархатная накидка с белой меховой опушкой', en: 'a red velvet holiday capelet trimmed with soft white fur', visual: 'cape' },
+                { id: 'ny_nordic', ru: 'новогодний свитер со скандинавским орнаментом', en: 'a festive Nordic fair-isle knit sweater in cream, red and pine green', visual: 'nordic' }
+              ]
+            },
+            {
+              title: 'Обувь',
+              items: [
+                { id: 'ny_skates', ru: 'красные праздничные коньки со звёздочками', en: 'festive red ice skates decorated with tiny golden stars', visual: 'skates' },
+                { id: 'ny_boots', ru: 'тёплые сапожки с золотыми бубенчиками', en: 'cozy winter boots with little golden jingle bells', visual: 'boots' }
+              ]
+            },
+            {
+              title: 'Сезонные детали и аксессуары',
+              items: [
+                { id: 'ny_star', ru: 'светящаяся золотая звёздочка в лапках', en: 'holding a glowing golden star ornament in tiny paws', visual: 'star' },
+                { id: 'ny_mandarins', ru: 'дольки мандаринов и палочки корицы рядом', en: 'fresh peeled mandarin slices and cinnamon sticks nearby', visual: 'mandarins' },
+                { id: 'ny_ginger', ru: 'имбирные пряники-звёздочки с глазурью', en: 'iced gingerbread star cookies arranged around', visual: 'gingerbread' },
+                { id: 'ny_pine', ru: 'еловые веточки, шишки и красные ягоды', en: 'green pine branches, tiny pinecones and holly berries', visual: 'pine' },
+                { id: 'ny_sparkles', ru: 'тёплые золотистые огоньки и искры вокруг', en: 'warm golden sparkles and soft holiday bokeh glow', visual: 'sparkles' }
+              ]
+            }
+          ],
+          defaultItems: ['ny_santa', 'ny_sweater', 'ny_skates', 'ny_star', 'ny_mandarins', 'ny_sparkles']
+        },
+        {
+          id: 'spring',
+          name: 'Весна',
+          enAtmosphere: 'fresh blooming spring atmosphere, delicate pastel petals, soft morning sunlight, gentle botanical charm',
+          ruAtmosphere: 'свежая весенняя атмосфера, нежные первые цветы и лепестки, мягкий утренний солнечный свет, трогательное очарование весны',
+          bgTint: '#F2F5EC',
+          categories: [
+            {
+              title: 'Головные уборы',
+              items: [
+                { id: 'sp_wreath', ru: 'венок из нежных весенних цветов', en: 'a delicate wreath of pastel spring blossoms around the ears', visual: 'wreath' },
+                { id: 'sp_beret', ru: 'лёгкий пастельный вязаный беретик', en: 'a soft pastel knitted beret', visual: 'beret' },
+                { id: 'sp_bow', ru: 'атласный бантик на ушке', en: 'a sweet pastel satin ribbon bow', visual: 'bow' }
+              ]
+            },
+            {
+              title: 'Одежда',
+              items: [
+                { id: 'sp_cardigan', ru: 'нежный вязаный кардиган на пуговках', en: 'a pastel chunky knit cardigan with wooden buttons', visual: 'cardigan' },
+                { id: 'sp_overalls', ru: 'светлый комбинезон с цветочной вышивкой', en: 'cozy linen overalls with delicate floral embroidery', visual: 'overalls' },
+                { id: 'sp_raincoat', ru: 'уютный жёлтый или мятный плащик', en: 'a cute lightweight pastel spring raincoat', visual: 'cape' }
+              ]
+            },
+            {
+              title: 'Обувь',
+              items: [
+                { id: 'sp_rainboots', ru: 'яркие резиновые сапожки', en: 'glossy cute pastel rain boots', visual: 'boots' },
+                { id: 'sp_sneakers', ru: 'текстильные кеды со шнурками', en: 'tiny canvas spring sneakers', visual: 'sandals' }
+              ]
+            },
+            {
+              title: 'Сезонные детали и аксессуары',
+              items: [
+                { id: 'sp_bouquet', ru: 'букетик тюльпанов или ландышей в лапках', en: 'holding a small bouquet of fresh tulips and lilies of the valley', visual: 'bouquet' },
+                { id: 'sp_umbrella', ru: 'прозрачный зонтик от весеннего дождика', en: 'holding a cute clear bubble umbrella', visual: 'umbrella' },
+                { id: 'sp_sakura', ru: 'цветущая веточка вишни и лепестки вокруг', en: 'cherry blossom twigs and floating pink petals around', visual: 'blossoms' },
+                { id: 'sp_butterfly', ru: 'порхающая бабочка и свежая травка', en: 'a gentle butterfly nearby and soft sprouting spring grass', visual: 'butterfly' }
+              ]
+            }
+          ],
+          defaultItems: ['sp_wreath', 'sp_cardigan', 'sp_bouquet', 'sp_butterfly']
+        },
+        {
+          id: 'summer',
+          name: 'Лето',
+          enAtmosphere: 'sunny sweet summer atmosphere, juicy ripe berries and tiny white blossoms on soft green grass, warm golden afternoon glow',
+          ruAtmosphere: 'солнечная летняя атмосфера, спелые ягодки и мелкие белые цветочки на мягкой зелёной травке, тёплое летнее сияние',
+          bgTint: '#F8F4E6',
+          categories: [
+            {
+              title: 'Головные уборы',
+              items: [
+                { id: 'su_panama', ru: 'вязаная панамка с бантиком и помпонами', en: 'a cream cable-knit bucket hat with a tiny ribbon bow and two pom-poms', visual: 'panama' },
+                { id: 'su_straw', ru: 'соломенная шляпка от солнца с лентой', en: 'a woven straw sun hat with a soft ribbon', visual: 'strawhat' },
+                { id: 'su_flowerband', ru: 'цветочная повязка на голову', en: 'a sweet daisy floral headband', visual: 'wreath' }
+              ]
+            },
+            {
+              title: 'Одежда',
+              items: [
+                { id: 'su_romper', ru: 'комбинезончик в нежный цветочек', en: 'adorable floral-patterned cotton romper overalls', visual: 'overalls' },
+                { id: 'su_sailor', ru: 'лёгкая полосатая морская футболочка', en: 'a cute striped summer sailor tee', visual: 'sweater' },
+                { id: 'su_sundress', ru: 'воздушный льняной сарафанчик', en: 'a breezy pastel linen sundress with tiny buttons', visual: 'overalls' }
+              ]
+            },
+            {
+              title: 'Обувь',
+              items: [
+                { id: 'su_sandals', ru: 'плетёные верёвочные сандалики', en: 'cute woven rope summer sandals', visual: 'sandals' },
+                { id: 'su_barefoot', ru: 'босиком на мягкой травке', en: 'barefoot adorable fluffy paws resting on soft green grass', visual: 'grass' }
+              ]
+            },
+            {
+              title: 'Сезонные детали и аксессуары',
+              items: [
+                { id: 'su_icecream', ru: 'рожок клубничного мороженого в лапках', en: 'holding a waffle cone with swirled strawberry-vanilla ice cream', visual: 'icecream' },
+                { id: 'su_strawberry', ru: 'кустики спелой клубники с цветочками вокруг', en: 'surrounded by lush strawberry plants with ripe red berries and white blossoms', visual: 'strawberries' },
+                { id: 'su_watermelon', ru: 'сочный кусочек арбуза', en: 'holding a juicy slice of watermelon', visual: 'watermelon' },
+                { id: 'su_basket', ru: 'плетёная корзинка с лесными ягодами', en: 'a tiny woven wicker basket filled with summer berries', visual: 'basket' }
+              ]
+            }
+          ],
+          defaultItems: ['su_panama', 'su_romper', 'su_sandals', 'su_icecream', 'su_strawberry']
+        },
+        {
+          id: 'autumn',
+          name: 'Осень',
+          enAtmosphere: 'cozy golden autumn atmosphere, warm amber and honey tones, fallen maple leaves, soft golden hour lighting',
+          ruAtmosphere: 'уютная золотая осенняя атмосфера, тёплые янтарные и медовые тона, опавшие кленовые листочки, мягкий свет золотого часа',
+          bgTint: '#F6EDE1',
+          categories: [
+            {
+              title: 'Головные уборы',
+              items: [
+                { id: 'au_beret', ru: 'уютный горчичный берет с кленовым листиком', en: 'a cozy mustard-knit beret decorated with a tiny autumn leaf', visual: 'beret' },
+                { id: 'au_acorn', ru: 'вязаная шапочка в виде жёлудя', en: 'an adorable knitted acorn cap', visual: 'beanie' },
+                { id: 'au_hood', ru: 'мягкий вязаный капюшон-снуд', en: 'a chunky knitted hood snood', visual: 'ushanka' }
+              ]
+            },
+            {
+              title: 'Одежда',
+              items: [
+                { id: 'au_cardigan', ru: 'объёмный кардиган крупной вязки цвета охры', en: 'a warm chunky knit ochre cardigan', visual: 'cardigan' },
+                { id: 'au_corduroy', ru: 'вельветовый комбинезон карамельного цвета', en: 'caramel corduroy overalls', visual: 'overalls' },
+                { id: 'au_poncho', ru: 'клетчатый уютный плед-пончо', en: 'a cozy autumn plaid wool poncho', visual: 'cape' }
+              ]
+            },
+            {
+              title: 'Обувь',
+              items: [
+                { id: 'au_boots', ru: 'замшевые ботиночки на шнуровке', en: 'tiny suede lace-up autumn ankle boots', visual: 'boots' },
+                { id: 'au_rainboots', ru: 'рыжие осенние сапожки', en: 'warm terracotta rain boots', visual: 'boots' }
+              ]
+            },
+            {
+              title: 'Сезонные детали и аксессуары',
+              items: [
+                { id: 'au_leaves', ru: 'кленовые листья, жёлуди и шишки вокруг', en: 'colorful fallen maple leaves, acorns and tiny pinecones around', visual: 'leaves' },
+                { id: 'au_pumpkin', ru: 'маленькие оранжевые тыковки и грибочки', en: 'miniature pumpkins and cute forest mushrooms nearby', visual: 'pumpkin' },
+                { id: 'au_tea', ru: 'кружка тёплого чая с корицей или тыквенным латте', en: 'holding a warm ceramic mug of spiced autumn tea', visual: 'cocoa' },
+                { id: 'au_scarf', ru: 'клетчатый тёплый шарфик', en: 'a cozy warm plaid autumn scarf', visual: 'scarf' },
+                { id: 'au_umbrella', ru: 'зонтик в тёплую осеннюю клетку', en: 'holding a classic plaid autumn umbrella', visual: 'umbrella' }
+              ]
+            }
+          ],
+          defaultItems: ['au_beret', 'au_cardigan', 'au_boots', 'au_leaves', 'au_pumpkin']
+        }
+      ];
+
+      // ------------------------------------------------------------------
+      // 2. Application State
+      // ------------------------------------------------------------------
+      const state = {
+        mode: 'sticker', // 'sticker' | 'image'
+        selectedPresetId: 'bear',
+        customAnimalText: '',
+        seasonId: 'summer',
+        selectedItemsBySeason: {
+          winter: [...SEASONS[0].defaultItems],
+          newyear: [...SEASONS[1].defaultItems],
+          spring: [...SEASONS[2].defaultItems],
+          summer: [...SEASONS[3].defaultItems],
+          autumn: [...SEASONS[4].defaultItems]
+        },
+        customItems: [] // { id, ru, active }
+      };
+
+      // ------------------------------------------------------------------
+      // 3. DOM References
+      // ------------------------------------------------------------------
+      const els = {
+        modeStickerBtn: document.getElementById('modeStickerBtn'),
+        modeImageBtn: document.getElementById('modeImageBtn'),
+        randomLookBtn: document.getElementById('randomLookBtn'),
+        downloadTxtBtn: document.getElementById('downloadTxtBtn'),
+        downloadHtmlBtn: document.getElementById('downloadHtmlBtn'),
+        animalInput: document.getElementById('animalInput'),
+        clearAnimalBtn: document.getElementById('clearAnimalBtn'),
+        animalPresetGrid: document.getElementById('animalPresetGrid'),
+        seasonButtons: document.getElementById('seasonButtons'),
+        previewCanvas: document.getElementById('previewCanvas'),
+        previewSvg: document.getElementById('previewSvg'),
+        summaryMeta: document.getElementById('summaryMeta'),
+        wornListContainer: document.getElementById('wornListContainer'),
+        promptEnOutput: document.getElementById('promptEnOutput'),
+        promptRuOutput: document.getElementById('promptRuOutput'),
+        copyEnBtn: document.getElementById('copyEnBtn'),
+        copyRuBtn: document.getElementById('copyRuBtn'),
+        wardrobeCategories: document.getElementById('wardrobeCategories'),
+        clearItemsBtn: document.getElementById('clearItemsBtn'),
+        customDetailInput: document.getElementById('customDetailInput'),
+        addCustomDetailBtn: document.getElementById('addCustomDetailBtn'),
+        customItemsList: document.getElementById('customItemsList'),
+        toast: document.getElementById('toast')
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          if (parsed.mode === 'sticker' || parsed.mode === 'image') {
+            state.mode = parsed.mode;
+          }
+          if (typeof parsed.selectedPresetId === 'string' && ANIMALS.some(a => a.id === parsed.selectedPresetId)) {
+            state.selectedPresetId = parsed.selectedPresetId;
+          }
+          if (typeof parsed.customAnimalText === 'string') {
+            state.customAnimalText = parsed.customAnimalText;
+            els.animalInput.value = parsed.customAnimalText;
+          }
+          if (typeof parsed.seasonId === 'string' && SEASONS.some(s => s.id === parsed.seasonId)) {
+            state.seasonId = parsed.seasonId;
+          }
+          if (parsed.selectedItemsBySeason && typeof parsed.selectedItemsBySeason === 'object') {
+            SEASONS.forEach(s => {
+              const arr = parsed.selectedItemsBySeason[s.id];
+              if (Array.isArray(arr)) {
+                state.selectedItemsBySeason[s.id] = arr.filter(id => typeof id === 'string');
+              }
+            });
+          }
+          if (Array.isArray(parsed.customItems)) {
+            state.customItems = parsed.customItems
+              .filter(c => c && typeof c.id === 'string' && typeof c.ru === 'string')
+              .map(c => ({ id: c.id, ru: c.ru, active: Boolean(c.active) }));
+          }
+        } catch (err) {
+          // Safe ignore if localStorage is unavailable
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            mode: state.mode,
+            selectedPresetId: state.selectedPresetId,
+            customAnimalText: state.customAnimalText,
+            seasonId: state.seasonId,
+            selectedItemsBySeason: state.selectedItemsBySeason,
+            customItems: state.customItems
+          }));
+        } catch (err) {
+          // Safe ignore if localStorage is unavailable
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 4. Helper Functions (Translation, Formatting, Clipboard)
+      // ------------------------------------------------------------------
+      function getSeasonObj(seasonId) {
+        return SEASONS.find(s => s.id === seasonId) || SEASONS[0];
+      }
+
+      function getCurrentAnimal() {
+        const typed = state.customAnimalText.trim();
+        if (typed) {
+          const lower = typed.toLowerCase();
+          // Check if matches any preset name
+          const matchedPreset = ANIMALS.find(a => a.ru === lower);
+          if (matchedPreset) {
+            return {
+              id: matchedPreset.id,
+              ru: typed,
+              en: matchedPreset.en,
+              colors: matchedPreset
+            };
+          }
+          // Check dictionary
+          let enName = ANIMAL_DICT[lower];
+          if (!enName) {
+            // Try partial stem match or check if already Latin/English
+            if (/^[a-zA-Z\s-]+$/.test(typed)) {
+              enName = 'baby ' + typed.toLowerCase();
+            } else {
+              const dictKey = Object.keys(ANIMAL_DICT).find(k => lower.includes(k));
+              enName = dictKey ? ANIMAL_DICT[dictKey] : `baby ${transliterateRu(lower)}`;
+            }
+          }
+          return {
+            id: 'custom',
+            ru: typed,
+            en: enName,
+            colors: { color: '#C99B72', inner: '#F5E4D0', accent: '#8E6240' }
+          };
+        }
+        const preset = ANIMALS.find(a => a.id === state.selectedPresetId) || ANIMALS[0];
+        return {
+          id: preset.id,
+          ru: preset.ru,
+          en: preset.en,
+          colors: preset
+        };
+      }
+
+      function transliterateRu(str) {
+        const map = {
+          'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y',
+          'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f',
+          'х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'
+        };
+        return str.split('').map(ch => map[ch] !== undefined ? map[ch] : ch).join('');
+      }
+
+      function translateCustomDetailToEn(ruText) {
+        const clean = ruText.trim();
+        const lower = clean.toLowerCase();
+        if (/^[a-zA-Z0-9\s,.-]+$/.test(clean)) return clean;
+        if (CUSTOM_DETAIL_DICT[lower]) return CUSTOM_DETAIL_DICT[lower];
+        for (const key of Object.keys(CUSTOM_DETAIL_DICT)) {
+          if (lower.includes(key)) {
+            return CUSTOM_DETAIL_DICT[key] + ' (' + transliterateRu(lower) + ')';
+          }
+        }
+        return transliterateRu(lower);
+      }
+
+      function getAllSeasonItemsMap(seasonObj) {
+        const map = {};
+        seasonObj.categories.forEach(cat => {
+          cat.items.forEach(item => {
+            map[item.id] = { ...item, categoryTitle: cat.title };
+          });
+        });
+        return map;
+      }
+
+      function getActiveItems(seasonId) {
+        const seasonObj = getSeasonObj(seasonId);
+        const itemMap = getAllSeasonItemsMap(seasonObj);
+        const selectedIds = state.selectedItemsBySeason[seasonId] || [];
+        const items = selectedIds.map(id => itemMap[id]).filter(Boolean);
+        const customs = state.customItems
+          .filter(c => c.active)
+          .map(c => ({
+            id: c.id,
+            ru: c.ru,
+            en: translateCustomDetailToEn(c.ru),
+            isCustom: true,
+            categoryTitle: 'Свои детали'
+          }));
+        return [...items, ...customs];
+      }
+
+      function buildPrompts(seasonIdOverride, modeOverride) {
+        const seasonId = seasonIdOverride || state.seasonId;
+        const mode = modeOverride || state.mode;
+        const animal = getCurrentAnimal();
+        const seasonObj = getSeasonObj(seasonId);
+        const activeItems = getActiveItems(seasonId);
+
+        // Split wearing vs accessories for natural wording
+        const wearables = [];
+        const props = [];
+        activeItems.forEach(item => {
+          if (item.categoryTitle === 'Головные уборы' || item.categoryTitle === 'Одежда' || item.categoryTitle === 'Обувь') {
+            wearables.push(item);
+          } else {
+            props.push(item);
+          }
+        });
+
+        // Build English Prompt
+        const enParts = [
+          `Adorable cute ${animal.en} character in charming 3D storybook illustration style, ultra-soft fluffy fur with finely detailed individual hair strands, big expressive glossy sparkling eyes with warm catchlights, sweet soft rosy cheeks, joyful gentle smile, cozy chunky cable-knit textures, warm soft studio lighting, highest detail and cuteness.`
+        ];
+
+        if (wearables.length > 0) {
+          enParts.push(`Wearing ${wearables.map(i => i.en).join(', ')}.`);
+        }
+        if (props.length > 0) {
+          enParts.push(`Details and scene props: ${props.map(i => i.en).join(', ')}.`);
+        }
+
+        enParts.push(`Mood: ${seasonObj.enAtmosphere}.`);
+
+        if (mode === 'sticker') {
+          enParts.push(`Die-cut sticker design with a thick crisp white contour outline border and subtle soft drop shadow, centered isolated composition on a clean solid warm cream-beige background, printable sticker ready.`);
+        } else {
+          enParts.push(`Full standalone 3D character illustration without any white sticker outline or border, seamless clean warm light cream studio background, soft natural shadow under feet, balanced centered composition.`);
+        }
+
+        // Build Russian Prompt
+        const ruParts = [
+          `Очаровательный малыш (${animal.ru}) в стиле милой 3D-иллюстрации, мягкая пушистая шерсть с тщательно проработанными тонкими ворсинками, большие выразительные блестящие глаза с живыми бликами, нежные румяные щёчки, добрая улыбка, уютная крупная вязка, тёплый студийный свет, высочайшая детализация и милота.`
+        ];
+
+        if (wearables.length > 0) {
+          ruParts.push(`На персонаже: ${wearables.map(i => i.ru).join(', ')}.`);
+        }
+        if (props.length > 0) {
+          ruParts.push(`Сезонные детали и аксессуары: ${props.map(i => i.ru).join(', ')}.`);
+        }
+
+        ruParts.push(`Атмосфера: ${seasonObj.ruAtmosphere}.`);
+
+        if (mode === 'sticker') {
+          ruParts.push(`Формат вырубного стикера с чёткой плотной белой обводкой по контуру и мягкой лёгкой тенью, композиция по центру на однотонном тёплом кремово-бежевом фоне, аккуратные края.`);
+        } else {
+          ruParts.push(`Самостоятельная 3D-иллюстрация без белой обводки и без рамки стикера, чистый светлый кремово-бежевый студийный фон, мягкая естественная тень у лапок, композиция по центру.`);
+        }
+
+        return {
+          en: enParts.join(' '),
+          ru: ruParts.join(' ')
+        };
+      }
+
+      function copyToClipboard(text, btnEl) {
+        const done = () => {
+          const span = btnEl.querySelector('span');
+          const orig = span.textContent;
+          btnEl.classList.add('copied');
+          span.textContent = 'Скопировано!';
+          showToast('Скопировано!');
+          setTimeout(() => {
+            btnEl.classList.remove('copied');
+            span.textContent = orig;
+          }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          cb();
+        } catch (err) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('visible');
+        }, 1800);
+      }
+
+      // ------------------------------------------------------------------
+      // 5. Custom SVG Icons & Dynamic Character Preview Renderer
+      // ------------------------------------------------------------------
+      function getAnimalIconSvg(animalId, color, inner, accent) {
+        const commonEyes = `
+          <circle cx="12.5" cy="17.5" r="1.4" fill="#2A1D15"/>
+          <circle cx="19.5" cy="17.5" r="1.4" fill="#2A1D15"/>
+          <circle cx="12.9" cy="17.0" r="0.45" fill="#FFF"/>
+          <circle cx="19.9" cy="17.0" r="0.45" fill="#FFF"/>
+          <ellipse cx="10.2" cy="19.5" rx="1.6" ry="0.9" fill="#E88B8B" opacity="0.55"/>
+          <ellipse cx="21.8" cy="19.5" rx="1.6" ry="0.9" fill="#E88B8B" opacity="0.55"/>
+        `;
+        switch (animalId) {
+          case 'kitten':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <polygon points="7,14 9,5 15,10" fill="${color}"/>
+              <polygon points="25,14 23,5 17,10" fill="${color}"/>
+              <polygon points="8.5,13 9.7,7.5 13.5,10.5" fill="${inner}"/>
+              <polygon points="23.5,13 22.3,7.5 18.5,10.5" fill="${inner}"/>
+              <ellipse cx="16" cy="18" rx="9.5" ry="8.5" fill="${color}"/>
+              <ellipse cx="16" cy="20.5" rx="4" ry="2.5" fill="${inner}"/>
+              ${commonEyes}
+              <polygon points="15,19 17,19 16,20.3" fill="#C96B6B"/>
+              <path d="M5 18h4M5 20h4M23 18h4M23 20h4" stroke="${accent}" stroke-width="1" stroke-linecap="round"/>
+            </svg>`;
+          case 'bear':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <circle cx="8.5" cy="9.5" r="4" fill="${color}"/>
+              <circle cx="23.5" cy="9.5" r="4" fill="${color}"/>
+              <circle cx="8.5" cy="9.5" r="2.2" fill="${inner}"/>
+              <circle cx="23.5" cy="9.5" r="2.2" fill="${inner}"/>
+              <ellipse cx="16" cy="18" rx="10" ry="9" fill="${color}"/>
+              <ellipse cx="16" cy="20.5" rx="4.5" ry="3.4" fill="${inner}"/>
+              ${commonEyes}
+              <ellipse cx="16" cy="19.2" rx="1.7" ry="1.2" fill="#4A3222"/>
+            </svg>`;
+          case 'fox':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <polygon points="6,15 8,4 15,11" fill="${color}"/>
+              <polygon points="26,15 24,4 17,11" fill="${color}"/>
+              <polygon points="8,13.5 9.2,6.8 13.5,11" fill="${inner}"/>
+              <polygon points="24,13.5 22.8,6.8 18.5,11" fill="${inner}"/>
+              <ellipse cx="16" cy="18" rx="10" ry="8" fill="${color}"/>
+              <path d="M6.5 18.5 Q11 16 16 23 Q21 16 25.5 18.5 Q23 26 16 26 Q9 26 6.5 18.5Z" fill="${inner}"/>
+              ${commonEyes}
+              <circle cx="16" cy="20.8" r="1.4" fill="#3B261A"/>
+            </svg>`;
+          case 'bunny':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <ellipse cx="11.5" cy="8.5" rx="2.8" ry="6.5" transform="rotate(-8 11.5 8.5)" fill="${color}"/>
+              <ellipse cx="20.5" cy="8.5" rx="2.8" ry="6.5" transform="rotate(8 20.5 8.5)" fill="${color}"/>
+              <ellipse cx="11.5" cy="8.8" rx="1.4" ry="4.5" transform="rotate(-8 11.5 8.8)" fill="${inner}"/>
+              <ellipse cx="20.5" cy="8.8" rx="1.4" ry="4.5" transform="rotate(8 20.5 8.8)" fill="${inner}"/>
+              <ellipse cx="16" cy="19.5" rx="9" ry="7.8" fill="${color}"/>
+              ${commonEyes}
+              <polygon points="15,19.5 17,19.5 16,20.8" fill="#E07D87"/>
+            </svg>`;
+          case 'hedgehog':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <path d="M6 17 L7 10 L11 11 L13 6 L16 9 L19 6 L21 11 L25 10 L26 17 Z" fill="${accent}"/>
+              <ellipse cx="16" cy="18.5" rx="9.5" ry="7.8" fill="${inner}"/>
+              <circle cx="8" cy="15" r="2.2" fill="${inner}"/>
+              <circle cx="24" cy="15" r="2.2" fill="${inner}"/>
+              ${commonEyes}
+              <circle cx="16" cy="20.3" r="1.4" fill="#3B261A"/>
+            </svg>`;
+          case 'capybara':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <circle cx="9.5" cy="10.5" r="2.6" fill="${accent}"/>
+              <circle cx="22.5" cy="10.5" r="2.6" fill="${accent}"/>
+              <ellipse cx="16" cy="18" rx="10" ry="8.2" fill="${color}"/>
+              <ellipse cx="16" cy="20.5" rx="5.5" ry="4" fill="${inner}"/>
+              <path d="M11 16.5h2.5M18.5 16.5h2.5" stroke="#2A1D15" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="16" cy="19.5" rx="2" ry="1.2" fill="#4A3222"/>
+            </svg>`;
+          case 'reindeer':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <path d="M11 11 L8 4 M9.5 7 L6.5 6.5 M21 11 L24 4 M22.5 7 L25.5 6.5" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="7.5" cy="13.5" rx="3" ry="1.8" transform="rotate(-15 7.5 13.5)" fill="${color}"/>
+              <ellipse cx="24.5" cy="13.5" rx="3" ry="1.8" transform="rotate(15 24.5 13.5)" fill="${color}"/>
+              <ellipse cx="16" cy="18.5" rx="8.8" ry="8" fill="${color}"/>
+              <ellipse cx="16" cy="21" rx="4.5" ry="3.2" fill="${inner}"/>
+              ${commonEyes}
+              <ellipse cx="16" cy="19.6" rx="2" ry="1.4" fill="#9E3B33"/>
+            </svg>`;
+          case 'puppy':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <ellipse cx="7.2" cy="17.5" rx="3.2" ry="6" transform="rotate(14 7.2 17.5)" fill="${accent}"/>
+              <ellipse cx="24.8" cy="17.5" rx="3.2" ry="6" transform="rotate(-14 24.8 17.5)" fill="${accent}"/>
+              <ellipse cx="16" cy="17.5" rx="8.8" ry="8.2" fill="${color}"/>
+              <ellipse cx="16" cy="20.5" rx="4.5" ry="3.2" fill="${inner}"/>
+              ${commonEyes}
+              <ellipse cx="16" cy="19.4" rx="1.8" ry="1.2" fill="#3B261A"/>
+            </svg>`;
+          case 'owl':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <polygon points="8,11 7,6 13,9" fill="${accent}"/>
+              <polygon points="24,11 25,6 19,9" fill="${accent}"/>
+              <ellipse cx="16" cy="18" rx="9.5" ry="8.8" fill="${color}"/>
+              <circle cx="12.3" cy="17" r="3.6" fill="${inner}"/>
+              <circle cx="19.7" cy="17" r="3.6" fill="${inner}"/>
+              <circle cx="12.3" cy="17" r="1.6" fill="#2A1D15"/>
+              <circle cx="19.7" cy="17" r="1.6" fill="#2A1D15"/>
+              <polygon points="15,18.5 17,18.5 16,20.5" fill="#E39738"/>
+            </svg>`;
+          case 'penguin':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <ellipse cx="16" cy="17.5" rx="9.5" ry="9" fill="${color}"/>
+              <path d="M9 19 Q9 12 13 13.5 Q16 15 19 13.5 Q23 12 23 19 Q23 26 16 26 Q9 26 9 19Z" fill="${inner}"/>
+              ${commonEyes}
+              <polygon points="14,19.2 18,19.2 16,21.4" fill="${accent}"/>
+            </svg>`;
+          case 'squirrel':
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <polygon points="9,12 9.5,5.5 13.5,10" fill="${color}"/>
+              <polygon points="23,12 22.5,5.5 18.5,10" fill="${color}"/>
+              <ellipse cx="16" cy="18" rx="9" ry="8.2" fill="${color}"/>
+              <ellipse cx="16" cy="21" rx="5.5" ry="3.4" fill="${inner}"/>
+              ${commonEyes}
+              <circle cx="16" cy="19.6" r="1.3" fill="#3B261A"/>
+            </svg>`;
+          case 'panda':
+          default:
+            return `<svg width="26" height="26" viewBox="0 0 32 32">
+              <circle cx="8.5" cy="9.5" r="3.6" fill="${accent}"/>
+              <circle cx="23.5" cy="9.5" r="3.6" fill="${accent}"/>
+              <ellipse cx="16" cy="18" rx="9.5" ry="8.5" fill="${color}" stroke="#E0D5C5" stroke-width="0.8"/>
+              <ellipse cx="12.2" cy="17.2" rx="2.6" ry="3.2" transform="rotate(15 12.2 17.2)" fill="${accent}"/>
+              <ellipse cx="19.8" cy="17.2" rx="2.6" ry="3.2" transform="rotate(-15 19.8 17.2)" fill="${accent}"/>
+              <circle cx="12.5" cy="17.2" r="1" fill="#FFF"/>
+              <circle cx="19.5" cy="17.2" r="1" fill="#FFF"/>
+              <ellipse cx="16" cy="20" rx="1.6" ry="1.1" fill="${accent}"/>
+            </svg>`;
+        }
+      }
+
+      function getSeasonIconSvg(seasonId) {
+        switch (seasonId) {
+          case 'winter':
+            return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>
+            </svg>`;
+          case 'newyear':
+            return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>`;
+          case 'spring':
+            return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2a3 3 0 0 1 3 3c0 1.5-3 4-3 4s-3-2.5-3-4a3 3 0 0 1 3-3Z"/>
+              <path d="M22 12a3 3 0 0 1-3 3c-1.5 0-4-3-4-3s2.5-3 4-3a3 3 0 0 1 3 3Z"/>
+              <path d="M12 22a3 3 0 0 1-3-3c0-1.5 3-4 3-4s3 2.5 3 4a3 3 0 0 1-3 3Z"/>
+              <path d="M2 12a3 3 0 0 1 3-3c1.5 0 4 3 4 3s-2.5 3-4 3a3 3 0 0 1-3-3Z"/>
+            </svg>`;
+          case 'summer':
+            return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.5"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>`;
+          case 'autumn':
+          default:
+            return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>`;
+        }
+      }
+
+      // Dynamic Composite Character Preview SVG
+      function renderPreviewSvg() {
+        const animal = getCurrentAnimal();
+        const activeItems = getActiveItems(state.seasonId);
+        const visuals = new Set(activeItems.map(i => i.visual).filter(Boolean));
+        const isSticker = state.mode === 'sticker';
+        const c = animal.colors;
+
+        // Determine active layers
+        const hasHead = visuals.has('beanie') || visuals.has('santa') || visuals.has('panama') || visuals.has('strawhat') || visuals.has('wreath') || visuals.has('beret') || visuals.has('ushanka') || visuals.has('treehat') || visuals.has('earmuffs') || visuals.has('bow');
+        const hasBodyWear = visuals.has('sweater') || visuals.has('nordic') || visuals.has('overalls') || visuals.has('cardigan') || visuals.has('vest') || visuals.has('cape');
+
+        let earsMarkup = '';
+        let headDetailsMarkup = '';
+        let tailMarkup = '';
+
+        // Ears & Tails by animal
+        if (animal.id === 'bear' || animal.id === 'panda') {
+          earsMarkup = `
+            <circle cx="88" cy="70" r="19" fill="${c.color}"/>
+            <circle cx="88" cy="70" r="10" fill="${c.inner}"/>
+            <circle cx="172" cy="70" r="19" fill="${c.color}"/>
+            <circle cx="172" cy="70" r="10" fill="${c.inner}"/>
+          `;
+        } else if (animal.id === 'fox' || animal.id === 'kitten' || animal.id === 'squirrel') {
+          earsMarkup = `
+            <polygon points="78,94 84,48 114,76" fill="${c.color}" stroke="${c.color}" stroke-width="5" stroke-linejoin="round"/>
+            <polygon points="85,88 88,58 107,77" fill="${c.inner}"/>
+            <polygon points="182,94 176,48 146,76" fill="${c.color}" stroke="${c.color}" stroke-width="5" stroke-linejoin="round"/>
+            <polygon points="175,88 172,58 153,77" fill="${c.inner}"/>
+          `;
+          if (animal.id === 'fox' || animal.id === 'squirrel') {
+            tailMarkup = `
+              <path d="M162 184 Q212 175 212 135 Q204 122 186 135 Q172 148 160 172Z" fill="${c.color}"/>
+              <path d="M204 134 Q212 135 210 148 Q200 156 194 146Z" fill="${c.inner}"/>
+            `;
+          }
+        } else if (animal.id === 'bunny') {
+          earsMarkup = `
+            <ellipse cx="102" cy="54" rx="13" ry="30" transform="rotate(-12 102 54)" fill="${c.color}"/>
+            <ellipse cx="102" cy="56" rx="6.5" ry="20" transform="rotate(-12 102 56)" fill="${c.inner}"/>
+            <ellipse cx="158" cy="54" rx="13" ry="30" transform="rotate(12 158 54)" fill="${c.color}"/>
+            <ellipse cx="158" cy="56" rx="6.5" ry="20" transform="rotate(12 158 56)" fill="${c.inner}"/>
+          `;
+        } else if (animal.id === 'reindeer') {
+          earsMarkup = `
+            <path d="M100 72 L86 35 M93 52 L78 48 M97 60 L105 46" stroke="#7D5132" stroke-width="6" stroke-linecap="round"/>
+            <path d="M160 72 L174 35 M167 52 L182 48 M163 60 L155 46" stroke="#7D5132" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="82" cy="84" rx="14" ry="8" transform="rotate(-16 82 84)" fill="${c.color}"/>
+            <ellipse cx="178" cy="84" rx="14" ry="8" transform="rotate(16 178 84)" fill="${c.color}"/>
+          `;
+        } else if (animal.id === 'puppy') {
+          earsMarkup = `
+            <ellipse cx="78" cy="108" rx="13" ry="26" transform="rotate(16 78 108)" fill="${c.accent}"/>
+            <ellipse cx="182" cy="108" rx="13" ry="26" transform="rotate(-16 182 108)" fill="${c.accent}"/>
+          `;
+        } else if (animal.id === 'hedgehog') {
+          earsMarkup = `
+            <path d="M74 108 L70 84 L86 80 L94 60 L112 66 L130 52 L148 66 L166 60 L174 80 L190 84 L186 108 Z" fill="${c.accent}"/>
+          `;
+        } else {
+          earsMarkup = `
+            <circle cx="90" cy="72" r="15" fill="${c.color}"/>
+            <circle cx="90" cy="72" r="7.5" fill="${c.inner}"/>
+            <circle cx="170" cy="72" r="15" fill="${c.color}"/>
+            <circle cx="170" cy="72" r="7.5" fill="${c.inner}"/>
+          `;
+        }
+
+        // Panda eye patches or fox cheek fur
+        if (animal.id === 'panda') {
+          headDetailsMarkup = `
+            <ellipse cx="110" cy="104" rx="14" ry="17" transform="rotate(16 110 104)" fill="#3A3532"/>
+            <ellipse cx="150" cy="104" rx="14" ry="17" transform="rotate(-16 150 104)" fill="#3A3532"/>
+          `;
+        } else if (animal.id === 'fox') {
+          headDetailsMarkup = `
+            <path d="M84 114 Q108 108 130 138 Q152 108 176 114 Q168 144 130 144 Q92 144 84 114Z" fill="${c.inner}"/>
+          `;
+        }
+
+        // Body clothing layer
+        let clothingSvg = '';
+        if (visuals.has('cape')) {
+          clothingSvg += `<path d="M88 148 Q130 138 172 148 L188 196 Q130 206 72 196 Z" fill="#B5332E"/>
+            <path d="M88 148 Q130 158 172 148" stroke="#FFFDF9" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+        }
+        if (visuals.has('sweater') || visuals.has('nordic') || visuals.has('cardigan') || visuals.has('vest')) {
+          const swColor = visuals.has('cardigan') ? '#D79E59' : visuals.has('vest') ? '#8EA38B' : '#EFE5D5';
+          clothingSvg += `
+            <rect x="92" y="144" width="76" height="58" rx="26" fill="${swColor}" stroke="#D6C6B2" stroke-width="1.5"/>
+            <path d="M108 146 Q130 156 152 146" stroke="#D8C9B6" stroke-width="6" stroke-linecap="round" fill="none"/>
+          `;
+          if (visuals.has('nordic')) {
+            clothingSvg += `
+              <path d="M98 164 L106 158 L114 164 L122 158 L130 164 L138 158 L146 164 L154 158 L162 164" stroke="#B53B34" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <circle cx="130" cy="177" r="4" fill="#3E6E58"/>
+              <circle cx="114" cy="177" r="2.5" fill="#B53B34"/>
+              <circle cx="146" cy="177" r="2.5" fill="#B53B34"/>
+            `;
+          } else if (visuals.has('cardigan')) {
+            clothingSvg += `
+              <line x1="130" y1="150" x2="130" y2="200" stroke="#A67237" stroke-width="2"/>
+              <circle cx="130" cy="162" r="2.5" fill="#6E471E"/>
+              <circle cx="130" cy="175" r="2.5" fill="#6E471E"/>
+              <circle cx="130" cy="188" r="2.5" fill="#6E471E"/>
+            `;
+          } else {
+            clothingSvg += `
+              <path d="M118 156 Q124 172 118 192 M130 156 Q136 172 130 192 M142 156 Q136 172 142 192" stroke="#D5C4AE" stroke-width="2" fill="none" stroke-linecap="round"/>
+            `;
+          }
+        } else if (visuals.has('overalls')) {
+          clothingSvg += `
+            <rect x="94" y="156" width="72" height="46" rx="20" fill="#F2DFD3" stroke="#DFC1B2" stroke-width="1.5"/>
+            <rect x="103" y="142" width="10" height="22" rx="4" fill="#F2DFD3" stroke="#DFC1B2" stroke-width="1.2"/>
+            <rect x="147" y="142" width="10" height="22" rx="4" fill="#F2DFD3" stroke="#DFC1B2" stroke-width="1.2"/>
+            <circle cx="108" cy="162" r="2.5" fill="#C68B59"/>
+            <circle cx="152" cy="162" r="2.5" fill="#C68B59"/>
+            <circle cx="122" cy="178" r="3" fill="#E88B8B"/>
+            <circle cx="140" cy="184" r="2.5" fill="#8EAB7E"/>
+          `;
+        }
+
+        // Scarf
+        if (visuals.has('scarf')) {
+          clothingSvg += `
+            <path d="M96 144 Q130 158 164 144 Q166 154 130 162 Q94 154 96 144Z" fill="#C94A40"/>
+            <rect x="136" y="152" width="14" height="34" rx="5" transform="rotate(-8 136 152)" fill="#C94A40"/>
+            <line x1="138" y1="162" x2="149" y2="161" stroke="#FAF4EA" stroke-width="3"/>
+            <line x1="140" y1="172" x2="151" y2="171" stroke="#FAF4EA" stroke-width="3"/>
+          `;
+        }
+
+        // Footwear
+        let shoesSvg = '';
+        if (visuals.has('skates')) {
+          shoesSvg = `
+            <rect x="96" y="198" width="22" height="15" rx="7" fill="#B5332E"/>
+            <rect x="142" y="198" width="22" height="15" rx="7" fill="#B5332E"/>
+            <rect x="97" y="196" width="20" height="5" rx="2.5" fill="#FFFDF9"/>
+            <rect x="143" y="196" width="20" height="5" rx="2.5" fill="#FFFDF9"/>
+            <path d="M94 216 L120 216 Q123 216 124 212" stroke="#9AA6B2" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M140 216 L166 216 Q169 216 170 212" stroke="#9AA6B2" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          `;
+        } else if (visuals.has('boots')) {
+          shoesSvg = `
+            <rect x="97" y="196" width="22" height="18" rx="8" fill="#8C583A"/>
+            <rect x="141" y="196" width="22" height="18" rx="8" fill="#8C583A"/>
+          `;
+        } else if (visuals.has('sandals')) {
+          shoesSvg = `
+            <ellipse cx="108" cy="208" rx="12" ry="6" fill="#C9A276"/>
+            <ellipse cx="152" cy="208" rx="12" ry="6" fill="#C9A276"/>
+            <path d="M100 206 Q108 201 116 206 M144 206 Q152 201 160 206" stroke="#8C6239" stroke-width="2" fill="none"/>
+          `;
+        }
+
+        // Headwear
+        let hatSvg = '';
+        if (visuals.has('santa')) {
+          hatSvg = `
+            <path d="M84 78 Q128 24 182 72 Q196 84 188 94 Q176 80 162 82 Z" fill="#C53B34"/>
+            <rect x="80" y="70" width="94" height="16" rx="8" fill="#FFFDF9"/>
+            <circle cx="190" cy="96" r="10" fill="#FFFDF9"/>
+            <path d="M144 68 L158 58 M146 72 L162 68 M142 64 L150 52" stroke="#3F6E47" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="148" cy="66" r="4" fill="#7D4E2D"/>
+          `;
+        } else if (visuals.has('panama')) {
+          hatSvg = `
+            <path d="M88 76 Q130 34 172 76 Z" fill="#EFE4D2" stroke="#D5C4AD" stroke-width="1.5"/>
+            <path d="M74 80 Q130 62 186 80 Q168 88 130 82 Q92 88 74 80 Z" fill="#E8DAC4" stroke="#D5C4AD" stroke-width="1.2"/>
+            <circle cx="170" cy="86" r="6" fill="#E2D3BC"/>
+            <circle cx="178" cy="83" r="5" fill="#E2D3BC"/>
+          `;
+        } else if (visuals.has('beanie')) {
+          hatSvg = `
+            <path d="M86 78 Q130 30 174 78 Z" fill="#C85A4A"/>
+            <rect x="84" y="68" width="92" height="15" rx="7.5" fill="#EFE4D2" stroke="#D6C6B2" stroke-width="1.2"/>
+            <circle cx="130" cy="40" r="11" fill="#EFE4D2"/>
+          `;
+        } else if (visuals.has('ushanka')) {
+          hatSvg = `
+            <path d="M84 82 Q130 38 176 82 L182 114 Q170 118 166 96 L94 96 Q90 118 78 114 Z" fill="#9E7B5B"/>
+            <rect x="92" y="66" width="76" height="22" rx="9" fill="#E8D8C3"/>
+          `;
+        } else if (visuals.has('beret')) {
+          hatSvg = `
+            <ellipse cx="132" cy="64" rx="44" ry="18" transform="rotate(-6 132 64)" fill="#D6943B"/>
+            <line x1="132" y1="45" x2="134" y2="52" stroke="#8C591A" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+        } else if (visuals.has('strawhat')) {
+          hatSvg = `
+            <ellipse cx="130" cy="74" rx="58" ry="13" fill="#E8C987" stroke="#CFA75C" stroke-width="1.5"/>
+            <path d="M96 72 Q130 38 164 72 Z" fill="#E8C987" stroke="#CFA75C" stroke-width="1.5"/>
+            <path d="M98 69 Q130 74 162 69" stroke="#C95E4B" stroke-width="5" fill="none"/>
+          `;
+        } else if (visuals.has('wreath')) {
+          hatSvg = `
+            <circle cx="102" cy="72" r="7" fill="#F29EA6"/>
+            <circle cx="118" cy="65" r="7.5" fill="#F7D47A"/>
+            <circle cx="135" cy="64" r="7.5" fill="#FFFDF9"/>
+            <circle cx="152" cy="68" r="7" fill="#B5C7E8"/>
+            <circle cx="102" cy="72" r="2.5" fill="#F7D47A"/>
+            <circle cx="135" cy="64" r="2.5" fill="#F7D47A"/>
+          `;
+        } else if (visuals.has('treehat')) {
+          hatSvg = `
+            <polygon points="130,30 112,68 148,68" fill="#3D7A4D"/>
+            <polygon points="130,22 132.5,27 138,27.5 134,31 135,36.5 130,33.5 125,36.5 126,31 122,27.5 127.5,27" fill="#E8B838"/>
+          `;
+        } else if (visuals.has('earmuffs')) {
+          hatSvg = `
+            <path d="M84 96 Q130 46 176 96" stroke="#D9C7B2" stroke-width="6" fill="none"/>
+            <circle cx="80" cy="100" r="14" fill="#FFFDF9" stroke="#E0D3C3" stroke-width="1.5"/>
+            <circle cx="180" cy="100" r="14" fill="#FFFDF9" stroke="#E0D3C3" stroke-width="1.5"/>
+          `;
+        } else if (visuals.has('bow')) {
+          hatSvg = `
+            <polygon points="154,66 138,56 142,74" fill="#E58D99"/>
+            <polygon points="154,66 170,56 166,74" fill="#E58D99"/>
+            <circle cx="154" cy="66" r="4.5" fill="#C96876"/>
+          `;
+        }
+
+        // Held & ground props
+        let propsBackSvg = '';
+        let propsFrontSvg = '';
+
+        if (visuals.has('umbrella')) {
+          propsBackSvg += `
+            <path d="M168 96 Q204 68 228 98 Z" fill="#A9CEDB" opacity="0.88" stroke="#78A7B8" stroke-width="1.5"/>
+            <line x1="196" y1="86" x2="178" y2="162" stroke="#8C6239" stroke-width="3" stroke-linecap="round"/>
+          `;
+        }
+
+        if (visuals.has('grass') || visuals.has('strawberries') || visuals.has('butterfly')) {
+          propsBackSvg += `<ellipse cx="130" cy="212" rx="74" ry="11" fill="#A9C17B" opacity="0.7"/>`;
+        } else if (visuals.has('snowflakes') || visuals.has('skates')) {
+          propsBackSvg += `<ellipse cx="130" cy="214" rx="72" ry="10" fill="#DCE6EE" opacity="0.85"/>`;
+        } else {
+          propsBackSvg += `<ellipse cx="130" cy="214" rx="64" ry="9" fill="#DFD2C1" opacity="0.65"/>`;
+        }
+
+        if (visuals.has('star')) {
+          propsFrontSvg += `
+            <polygon points="130,152 135,163 147,164 138,172 140,184 130,178 120,184 122,172 113,164 125,163" fill="#F2C14E" stroke="#D19422" stroke-width="1.5"/>
+          `;
+        }
+        if (visuals.has('icecream')) {
+          propsFrontSvg += `
+            <polygon points="75,162 93,162 84,190" fill="#D8A366"/>
+            <circle cx="84" cy="158" r="9" fill="#FFFDF9"/>
+            <path d="M78 156 Q84 146 90 156" fill="#E87A88"/>
+            <circle cx="84" cy="148" r="3.5" fill="#D14756"/>
+          `;
+        }
+        if (visuals.has('cocoa')) {
+          propsFrontSvg += `
+            <rect x="74" y="160" width="22" height="19" rx="5" fill="#C95E4B"/>
+            <path d="M74 166 Q67 166 67 171 Q67 176 74 176" stroke="#C95E4B" stroke-width="3" fill="none"/>
+            <ellipse cx="85" cy="160" rx="10" ry="3.5" fill="#6E442D"/>
+            <circle cx="82" cy="158" r="2.5" fill="#FFFDF9"/>
+            <circle cx="88" cy="158" r="2.5" fill="#FFFDF9"/>
+          `;
+        }
+        if (visuals.has('watermelon')) {
+          propsFrontSvg += `
+            <path d="M70 168 A16 16 0 0 0 98 168 Z" fill="#4E9454"/>
+            <path d="M73 168 A13 13 0 0 0 95 168 Z" fill="#E85A60"/>
+          `;
+        }
+        if (visuals.has('bouquet')) {
+          propsFrontSvg += `
+            <line x1="82" y1="162" x2="88" y2="184" stroke="#5A8F52" stroke-width="2.5"/>
+            <line x1="88" y1="160" x2="88" y2="184" stroke="#5A8F52" stroke-width="2.5"/>
+            <circle cx="80" cy="158" r="5" fill="#F29EA6"/>
+            <circle cx="88" cy="154" r="5.5" fill="#F7D47A"/>
+            <circle cx="95" cy="159" r="4.5" fill="#FFFDF9"/>
+          `;
+        }
+        if (visuals.has('strawberries')) {
+          propsFrontSvg += `
+            <circle cx="56" cy="196" r="7" fill="#D9453D"/>
+            <circle cx="67" cy="205" r="6" fill="#D9453D"/>
+            <circle cx="198" cy="202" r="7" fill="#D9453D"/>
+            <circle cx="187" cy="191" r="4.5" fill="#FFFDF9"/>
+            <circle cx="187" cy="191" r="1.8" fill="#F2C14E"/>
+          `;
+        }
+        if (visuals.has('mandarins')) {
+          propsFrontSvg += `
+            <circle cx="66" cy="204" r="9" fill="#E8842C"/>
+            <path d="M188 206 A10 10 0 0 1 206 206 Z" fill="#F09436"/>
+          `;
+        }
+        if (visuals.has('gingerbread')) {
+          propsFrontSvg += `
+            <polygon points="56,192 59,198 65,199 60,203 61,209 56,206 51,209 52,203 47,199 53,198" fill="#B57445" stroke="#FFFDF9" stroke-width="1"/>
+          `;
+        }
+        if (visuals.has('pine')) {
+          propsFrontSvg += `
+            <path d="M182 204 L204 196 M186 206 L208 208" stroke="#3F6E47" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="194" cy="198" r="3" fill="#C93B34"/>
+            <circle cx="201" cy="202" r="2.8" fill="#C93B34"/>
+          `;
+        }
+        if (visuals.has('leaves')) {
+          propsFrontSvg += `
+            <ellipse cx="62" cy="204" rx="8" ry="4.5" transform="rotate(-24 62 204)" fill="#D46A34"/>
+            <ellipse cx="196" cy="202" rx="8" ry="4.5" transform="rotate(22 196 202)" fill="#E09B3D"/>
+          `;
+        }
+        if (visuals.has('pumpkin')) {
+          propsFrontSvg += `
+            <ellipse cx="196" cy="200" rx="13" ry="10" fill="#DE762E"/>
+            <rect x="194" y="186" width="4" height="6" rx="1.5" fill="#6E4E32"/>
+          `;
+        }
+        if (visuals.has('basket')) {
+          propsFrontSvg += `
+            <rect x="180" y="188" width="26" height="18" rx="4" fill="#B8834E"/>
+            <path d="M182 188 Q193 172 204 188" stroke="#9C6A3A" stroke-width="2.5" fill="none"/>
+            <circle cx="188" cy="187" r="3.5" fill="#C94545"/>
+            <circle cx="196" cy="187" r="3.5" fill="#5A69A6"/>
+          `;
+        }
+        if (visuals.has('snowflakes')) {
+          propsFrontSvg += `
+            <text x="48" y="88" font-size="16" fill="#9EB9CE">❄</text>
+            <text x="200" y="112" font-size="14" fill="#9EB9CE">❄</text>
+            <text x="64" y="148" font-size="12" fill="#9EB9CE">❄</text>
+          `;
+        }
+        if (visuals.has('sparkles')) {
+          propsFrontSvg += `
+            <text x="48" y="100" font-size="15" fill="#E8B838">✦</text>
+            <text x="202" y="84" font-size="16" fill="#E8B838">✦</text>
+            <text x="198" y="156" font-size="13" fill="#E8B838">✦</text>
+          `;
+        }
+        if (visuals.has('blossoms')) {
+          propsFrontSvg += `
+            <circle cx="56" cy="96" r="5" fill="#F4B6C2"/>
+            <circle cx="204" cy="112" r="4.5" fill="#F4B6C2"/>
+          `;
+        }
+        if (visuals.has('butterfly')) {
+          propsFrontSvg += `
+            <ellipse cx="196" cy="84" rx="6" ry="4" transform="rotate(-25 196 84)" fill="#F2B866"/>
+            <ellipse cx="203" cy="84" rx="6" ry="4" transform="rotate(25 203 84)" fill="#F2B866"/>
+          `;
+        }
+
+        // Sticker filter vs clean shadow
+        const filterAttr = isSticker ? 'filter="url(#stickerContour)"' : 'filter="url(#softShadow)"';
+
+        els.previewCanvas.className = 'preview-canvas ' + (isSticker ? 'mode-sticker' : 'mode-image');
+
+        els.previewSvg.innerHTML = `
+          <defs>
+            <filter id="stickerContour" x="-25%" y="-25%" width="150%" height="150%">
+              <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="dilated"/>
+              <feFlood flood-color="#FFFFFF" result="white"/>
+              <feComposite in="white" in2="dilated" operator="in" result="outline"/>
+              <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#4A3525" flood-opacity="0.16"/>
+              <feMerge>
+                <feMergeNode in="outline"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4A3525" flood-opacity="0.11"/>
+            </filter>
+          </defs>
+
+          <g ${filterAttr}>
+            ${propsBackSvg}
+            ${tailMarkup}
+
+            <!-- Body -->
+            <ellipse cx="130" cy="172" rx="40" ry="36" fill="${c.color}"/>
+            <ellipse cx="130" cy="175" rx="24" ry="23" fill="${c.inner}"/>
+
+            <!-- Feet -->
+            <ellipse cx="108" cy="204" rx="13" ry="9" fill="${c.color}"/>
+            <ellipse cx="152" cy="204" rx="13" ry="9" fill="${c.color}"/>
+            ${shoesSvg}
+
+            <!-- Clothing -->
+            ${clothingSvg}
+
+            <!-- Paws / Arms -->
+            <ellipse cx="88" cy="166" rx="12" ry="18" transform="rotate(24 88 166)" fill="${c.color}"/>
+            <ellipse cx="172" cy="166" rx="12" ry="18" transform="rotate(-24 172 166)" fill="${c.color}"/>
+            ${visuals.has('mittens') ? `
+              <circle cx="84" cy="174" r="9" fill="#C94A40"/>
+              <circle cx="176" cy="174" r="9" fill="#C94A40"/>
+            ` : ''}
+
+            <!-- Ears behind head -->
+            ${earsMarkup}
+
+            <!-- Head -->
+            <ellipse cx="130" cy="108" rx="48" ry="42" fill="${c.color}"/>
+            ${headDetailsMarkup}
+
+            <!-- Muzzle -->
+            ${animal.id !== 'fox' && animal.id !== 'owl' && animal.id !== 'penguin' ? `
+              <ellipse cx="130" cy="121" rx="20" ry="14" fill="${c.inner}"/>
+            ` : ''}
+            ${animal.id === 'penguin' ? `
+              <path d="M92 114 Q92 84 114 92 Q130 98 146 92 Q168 84 168 114 Q168 144 130 144 Q92 144 92 114Z" fill="${c.inner}"/>
+            ` : ''}
+
+            <!-- Glossy Expressive Eyes -->
+            <circle cx="110" cy="105" r="8.5" fill="#2A1D15"/>
+            <circle cx="150" cy="105" r="8.5" fill="#2A1D15"/>
+            <circle cx="113" cy="102" r="3" fill="#FFFFFF"/>
+            <circle cx="153" cy="102" r="3" fill="#FFFFFF"/>
+            <circle cx="107.5" cy="108.5" r="1.4" fill="#FFFFFF" opacity="0.8"/>
+            <circle cx="147.5" cy="108.5" r="1.4" fill="#FFFFFF" opacity="0.8"/>
+
+            <!-- Rosy Cheeks -->
+            <ellipse cx="95" cy="120" rx="10" ry="6" fill="#E87C7C" opacity="0.48"/>
+            <ellipse cx="165" cy="120" rx="10" ry="6" fill="#E87C7C" opacity="0.48"/>
+
+            <!-- Nose & Smile -->
+            ${animal.id === 'owl' || animal.id === 'penguin' ? `
+              <polygon points="124,114 136,114 130,124" fill="#E59838"/>
+            ` : `
+              <ellipse cx="130" cy="116" rx="6.5" ry="4.5" fill="${animal.id === 'reindeer' ? '#9E3B33' : '#4A3021'}"/>
+              <ellipse cx="128.5" cy="114.5" rx="2" ry="1" fill="#FFF" opacity="0.45"/>
+              <path d="M123 125 Q130 131 137 125" stroke="#4A3021" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            `}
+
+            <!-- Hat / Headwear -->
+            ${hatSvg}
+
+            <!-- Front Props -->
+            ${propsFrontSvg}
+          </g>
+        `;
+      }
+
+      // ------------------------------------------------------------------
+      // 6. UI Render Functions
+      // ------------------------------------------------------------------
+      function renderModeToggle() {
+        const isSticker = state.mode === 'sticker';
+        els.modeStickerBtn.classList.toggle('active', isSticker);
+        els.modeStickerBtn.setAttribute('aria-pressed', String(isSticker));
+        els.modeImageBtn.classList.toggle('active', !isSticker);
+        els.modeImageBtn.setAttribute('aria-pressed', String(!isSticker));
+      }
+
+      function renderAnimals() {
+        const typed = state.customAnimalText.trim().toLowerCase();
+        els.clearAnimalBtn.hidden = state.customAnimalText.length === 0;
+
+        els.animalPresetGrid.innerHTML = ANIMALS.map(a => {
+          const isActive = (!typed && state.selectedPresetId === a.id) || (typed && typed === a.ru);
+          const label = a.ru.charAt(0).toUpperCase() + a.ru.slice(1);
+          return `
+            <button type="button" class="animal-card ${isActive ? 'active' : ''}" data-animal-id="${a.id}" aria-pressed="${isActive}">
+              <span class="animal-icon-wrap" aria-hidden="true">${getAnimalIconSvg(a.id, a.color, a.inner, a.accent)}</span>
+              <span class="animal-name">${label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderSeasons() {
+        els.seasonButtons.innerHTML = SEASONS.map(s => {
+          const isActive = state.seasonId === s.id;
+          return `
+            <button type="button" class="season-btn ${isActive ? 'active' : ''}" data-season-id="${s.id}" aria-pressed="${isActive}">
+              <span aria-hidden="true">${getSeasonIconSvg(s.id)}</span>
+              <span>${s.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderWardrobe() {
+        const seasonObj = getSeasonObj(state.seasonId);
+        const selectedIds = new Set(state.selectedItemsBySeason[state.seasonId] || []);
+
+        els.wardrobeCategories.innerHTML = seasonObj.categories.map(cat => {
+          const itemsHtml = cat.items.map(item => {
+            const isSelected = selectedIds.has(item.id);
+            const label = item.ru.charAt(0).toUpperCase() + item.ru.slice(1);
+            return `
+              <button type="button" class="detail-btn ${isSelected ? 'active' : ''}" data-item-id="${item.id}" aria-pressed="${isSelected}">
+                <span class="detail-check" aria-hidden="true">
+                  ${isSelected ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </span>
+                <span>${label}</span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="category-block">
+              <h3 class="category-title">${cat.title}</h3>
+              <div class="detail-list">${itemsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Render custom user items
+        els.customItemsList.innerHTML = state.customItems.map(ci => `
+          <div class="custom-item-wrap ${ci.active ? '' : 'inactive'}">
+            <button type="button" class="custom-toggle-btn" data-custom-id="${ci.id}" aria-pressed="${ci.active}">
+              <span class="detail-check" style="${ci.active ? 'background: var(--accent); border-color: var(--accent); color: #fff;' : ''}" aria-hidden="true">
+                ${ci.active ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </span>
+              <span>${escapeHtml(ci.ru)}</span>
+            </button>
+            <button type="button" class="custom-delete-btn" data-delete-custom="${ci.id}" title="Удалить" aria-label="Удалить деталь ${escapeHtml(ci.ru)}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function renderPreviewSummaryAndPrompts() {
+        const animal = getCurrentAnimal();
+        const seasonObj = getSeasonObj(state.seasonId);
+        const activeItems = getActiveItems(state.seasonId);
+        const modeLabel = state.mode === 'sticker' ? 'Стикер (с белой обводкой)' : 'Картинка на светлом фоне';
+        const animalTitle = animal.ru.charAt(0).toUpperCase() + animal.ru.slice(1);
+
+        els.summaryMeta.innerHTML = `
+          <span>Персонаж: <strong>${escapeHtml(animalTitle)}</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>Сезон: <strong>${seasonObj.name}</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>Формат: <strong>${modeLabel}</strong></span>
+        `;
+
+        if (activeItems.length === 0) {
+          els.wornListContainer.innerHTML = `<p class="worn-empty">Детали пока не выбраны — персонаж в чистом базовом образе.</p>`;
+        } else {
+          els.wornListContainer.innerHTML = `
+            <div class="worn-list">
+              ${activeItems.map(item => `
+                <button type="button" class="worn-item-btn" data-remove-id="${item.id}" data-is-custom="${item.isCustom ? '1' : '0'}" title="Нажмите, чтобы снять">
+                  <span>${escapeHtml(item.ru.charAt(0).toUpperCase() + item.ru.slice(1))}</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        const prompts = buildPrompts();
+        els.promptEnOutput.value = prompts.en;
+        els.promptRuOutput.value = prompts.ru;
+        saveState();
+      }
+
+      function renderAll() {
+        renderModeToggle();
+        renderAnimals();
+        renderSeasons();
+        renderWardrobe();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+        saveState();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ------------------------------------------------------------------
+      // 7. Event Handlers
+      // ------------------------------------------------------------------
+      els.modeStickerBtn.addEventListener('click', () => {
+        state.mode = 'sticker';
+        renderModeToggle();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      els.modeImageBtn.addEventListener('click', () => {
+        state.mode = 'image';
+        renderModeToggle();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      els.animalInput.addEventListener('input', (e) => {
+        state.customAnimalText = e.target.value;
+        renderAnimals();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      els.clearAnimalBtn.addEventListener('click', () => {
+        state.customAnimalText = '';
+        els.animalInput.value = '';
+        renderAnimals();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+        els.animalInput.focus();
+      });
+
+      els.animalPresetGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-animal-id]');
+        if (!btn) return;
+        state.selectedPresetId = btn.dataset.animalId;
+        state.customAnimalText = '';
+        els.animalInput.value = '';
+        renderAnimals();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      els.seasonButtons.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-season-id]');
+        if (!btn) return;
+        state.seasonId = btn.dataset.seasonId;
+        renderSeasons();
+        renderWardrobe();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      els.wardrobeCategories.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-item-id]');
+        if (!btn) return;
+        const itemId = btn.dataset.itemId;
+        const list = state.selectedItemsBySeason[state.seasonId] || [];
+        const idx = list.indexOf(itemId);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+        } else {
+          list.push(itemId);
+        }
+        state.selectedItemsBySeason[state.seasonId] = list;
+        renderWardrobe();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      els.wornListContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-id]');
+        if (!btn) return;
+        const id = btn.dataset.removeId;
+        if (btn.dataset.isCustom === '1') {
+          const item = state.customItems.find(c => c.id === id);
+          if (item) item.active = false;
+        } else {
+          const list = state.selectedItemsBySeason[state.seasonId] || [];
+          state.selectedItemsBySeason[state.seasonId] = list.filter(x => x !== id);
+        }
+        renderWardrobe();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      els.clearItemsBtn.addEventListener('click', () => {
+        state.selectedItemsBySeason[state.seasonId] = [];
+        state.customItems.forEach(c => { c.active = false; });
+        renderWardrobe();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      });
+
+      function addCustomDetail() {
+        const val = els.customDetailInput.value.trim();
+        if (!val) return;
+        state.customItems.push({
+          id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          ru: val,
+          active: true
+        });
+        els.customDetailInput.value = '';
+        renderWardrobe();
+        renderPreviewSvg();
+        renderPreviewSummaryAndPrompts();
+      }
+
+      els.addCustomDetailBtn.addEventListener('click', addCustomDetail);
+      els.customDetailInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomDetail();
+        }
+      });
+
+      els.customItemsList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-custom]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteCustom;
+          state.customItems = state.customItems.filter(c => c.id !== id);
+          renderWardrobe();
+          renderPreviewSvg();
+          renderPreviewSummaryAndPrompts();
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-custom-id]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.customId;
+          const found = state.customItems.find(c => c.id === id);
+          if (found) found.active = !found.active;
+          renderWardrobe();
+          renderPreviewSvg();
+          renderPreviewSummaryAndPrompts();
+        }
+      });
+
+      els.copyEnBtn.addEventListener('click', () => {
+        copyToClipboard(els.promptEnOutput.value, els.copyEnBtn);
+      });
+
+      els.copyRuBtn.addEventListener('click', () => {
+        copyToClipboard(els.promptRuOutput.value, els.copyRuBtn);
+      });
+
+      // Random Look Generator
+      els.randomLookBtn.addEventListener('click', () => {
+        const randAnimal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+        const randSeason = SEASONS[Math.floor(Math.random() * SEASONS.length)];
+
+        state.selectedPresetId = randAnimal.id;
+        state.customAnimalText = '';
+        els.animalInput.value = '';
+        state.seasonId = randSeason.id;
+
+        // Pick 1 item from up to 3 wearable categories + 1-2 accessories
+        const chosen = [];
+        randSeason.categories.forEach(cat => {
+          if (cat.title === 'Сезонные детали и аксессуары') {
+            const shuffled = [...cat.items].sort(() => Math.random() - 0.5);
+            const count = Math.random() > 0.4 ? 2 : 1;
+            shuffled.slice(0, count).forEach(i => chosen.push(i.id));
+          } else if (Math.random() > 0.25) {
+            const pick = cat.items[Math.floor(Math.random() * cat.items.length)];
+            if (pick) chosen.push(pick.id);
+          }
+        });
+
+        state.selectedItemsBySeason[randSeason.id] = chosen;
+        renderAll();
+        showToast('Собран новый случайный образ!');
+      });
+
+      // Download Prompt Pack (.txt)
+      els.downloadTxtBtn.addEventListener('click', () => {
+        const animal = getCurrentAnimal();
+        const seasonObj = getSeasonObj(state.seasonId);
+        const modeLabel = state.mode === 'sticker' ? 'Стикер (с белой обводкой)' : 'Картинка на светлом фоне (без обводки)';
+        const currentPrompts = buildPrompts();
+
+        const lines = [
+          '====================================================================',
+          'КОНСТРУКТОР МИЛЫХ ПЕРСОНАЖЕЙ: КАРТИНКИ И СТИКЕРЫ',
+          '====================================================================',
+          `Персонаж: ${animal.ru}`,
+          `Выбранный формат: ${modeLabel}`,
+          `Текущий сезон: ${seasonObj.name}`,
+          '',
+          '--- 1. ТЕКУЩИЙ ОБРАЗ (EN) ---',
+          currentPrompts.en,
+          '',
+          '--- 1. ТЕКУЩИЙ ОБРАЗ (RU) ---',
+          currentPrompts.ru,
+          '',
+          '====================================================================',
+          `СЕЗОННЫЙ НАБОР ПРОМПТОВ ДЛЯ ЭТОГО ПЕРСОНАЖА (${animal.ru.toUpperCase()})`,
+          '====================================================================',
+          ''
+        ];
+
+        SEASONS.forEach((s, idx) => {
+          const p = buildPrompts(s.id, state.mode);
+          lines.push(`[${idx + 1}] СЕЗОН: ${s.name.toUpperCase()}`);
+          lines.push(`EN: ${p.en}`);
+          lines.push(`RU: ${p.ru}`);
+          lines.push('');
+        });
+
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `prompts_${transliterateRu(animal.ru.toLowerCase()).replace(/\s+/g, '_')}_${state.seasonId}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Набор промптов скачан (.txt)');
+      });
+
+      // Download Standalone Single-File index.html
+      els.downloadHtmlBtn.addEventListener('click', () => {
+        const blob = new Blob([INITIAL_HTML_SNAPSHOT], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Автономный файл index.html скачан!');
+      });
+
+      // Load saved state from localStorage and render
+      loadState();
+      renderAll();
+    })();
+  </script></body></html>
