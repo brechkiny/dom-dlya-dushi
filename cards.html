@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Scenario Card Studio v2.2 (AI Studio Ready)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@500;700&family=Comfortaa:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Lora:ital,wght@0,500;0,600;1,500&family=Marck+Script&family=Montserrat:wght@400;500;600;700&family=Nunito:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f131a;
+      --panel: #171d27;
+      --panel-2: #1f2735;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #e0b16b;
+      --accent-2: #d95d67;
+      --border: rgba(255, 255, 255, 0.1);
+      --ok: #5cc89c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #1d2636 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .app { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    h1 {
+      font-size: 17px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(224, 177, 107, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(224, 177, 107, 0.35);
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #16130e;
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .label-inline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .label-inline strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    textarea.code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      min-height: 230px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .control-group {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button.btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button.btn:hover { border-color: rgba(255,255,255,0.28); }
+    button.btn.primary { background: var(--accent); color: #16130e; border-color: transparent; }
+    button.btn.danger { background: rgba(217, 93, 103, 0.18); border-color: rgba(217, 93, 103, 0.45); color: #ffd4d8; }
+    button.btn.sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow: auto;
+    }
+
+    .scene-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .scene-item.active {
+      border-color: var(--accent);
+      background: rgba(224, 177, 107, 0.12);
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .status.ok { color: var(--ok); border-color: rgba(92, 200, 156, 0.35); }
+    .status.err { color: #ff9aa2; border-color: rgba(217, 93, 103, 0.45); }
+
+    /* Preview Area */
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 640px;
+    }
+
+    .card-frame {
+      position: relative;
+      width: min(100%, 470px);
+      aspect-ratio: 3 / 4;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #1a2230;
+      user-select: none;
+    }
+
+    .card-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: filter 0.25s ease;
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: 24px;
+    }
+
+    .card-meta {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.5);
+    }
+
+    .card-note {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 20px;
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.85;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.55);
+    }
+
+    .card-box {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 18px;
+      padding: 18px 16px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.28);
+      text-align: center;
+      cursor: ns-resize;
+      touch-action: none;
+      transition: background 0.15s ease, border-color 0.15s ease, backdrop-filter 0.15s ease;
+    }
+
+    .card-box.no-backdrop {
+      background: transparent !important;
+      border-color: transparent !important;
+      backdrop-filter: none !important;
+      box-shadow: none !important;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72), 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .card-box.no-backdrop.light-text-off {
+      text-shadow: 0 2px 12px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+
+    .card-title {
+      font-size: clamp(27px, 4.2vw, 37px);
+      line-height: 1.08;
+      margin: 0 0 10px;
+      font-weight: 700;
+    }
+
+    .card-greeting {
+      font-size: clamp(19px, 2.9vw, 25px);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .snow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+        radial-gradient(3px 3px at 90px 140px, rgba(255,255,255,0.85), transparent),
+        radial-gradient(2px 2px at 180px 70px, #fff, transparent),
+        radial-gradient(2.5px 2.5px at 260px 210px, rgba(255,255,255,0.75), transparent);
+      background-size: 300px 260px;
+      animation: snowMove 9s linear infinite;
+    }
+
+    @keyframes snowMove {
+      from { background-position: 0 0, 0 0, 0 0, 0 0; }
+      to { background-position: 60px 260px, -40px 260px, 90px 260px, -20px 260px; }
+    }
+
+    /* Themes + distinct default fonts per group */
+    .theme-retro { --title-font: 'Cormorant Garamond', Georgia, serif; --body-font: 'Bad Script', 'Marck Script', cursive; }
+    .theme-retro .card-box { background: rgba(42, 18, 18, 0.72); color: #fff4dc; border-color: rgba(224, 177, 107, 0.65); }
+    .theme-retro .card-overlay { background: linear-gradient(180deg, rgba(25,10,10,0.28), rgba(25,10,10,0.52)); }
+
+    .theme-fantasy { --title-font: 'Playfair Display', Georgia, serif; --body-font: 'Lora', Georgia, serif; }
+    .theme-fantasy .card-box { background: rgba(16, 23, 46, 0.66); color: #eef5ff; border-color: rgba(165, 208, 255, 0.55); }
+    .theme-fantasy .card-overlay { background: linear-gradient(180deg, rgba(10,16,36,0.2), rgba(10,16,36,0.58)); }
+
+    .theme-cartoon { --title-font: 'Comfortaa', sans-serif; --body-font: 'Nunito', sans-serif; }
+    .theme-cartoon .card-box { background: rgba(255, 249, 244, 0.86); color: #2b1f24; border-color: rgba(217, 93, 103, 0.55); }
+    .theme-cartoon .card-overlay { background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,235,238,0.35)); }
+
+    .theme-cozy { --title-font: 'Caveat', cursive; --body-font: 'Marck Script', cursive; }
+    .theme-cozy .card-box { background: rgba(34, 27, 22, 0.72); color: #fdf5e6; border-color: rgba(240, 198, 140, 0.5); }
+    .theme-cozy .card-overlay { background: linear-gradient(180deg, rgba(20,14,10,0.2), rgba(20,14,10,0.5)); }
+
+    .card-title { font-family: var(--title-font); }
+    .card-greeting { font-family: var(--custom-body-font, var(--body-font)); }
+
+    .prompt-box {
+      width: min(100%, 470px);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel">
+      <h1>
+        <span>Scenario Card Studio</span>
+        <span class="badge">v2.2 · Гортензия</span>
+      </h1>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="scenes">Сцены</button>
+        <button class="tab" data-tab="scenario">Сценарий JSON</button>
+        <button class="tab" data-tab="ai">AI-вклейка</button>
+      </div>
+
+      <!-- TAB 1: SCENES -->
+      <div class="tab-pane active" id="tab-scenes">
+        <div class="scene-list" id="sceneList"></div>
+
+        <div class="row">
+          <button class="btn primary" id="addSceneBtn">+ Сцена</button>
+          <button class="btn" id="dupSceneBtn">Дублировать</button>
+          <button class="btn danger" id="delSceneBtn">Удалить</button>
+        </div>
+
+        <label>
+          Заголовок сцены
+          <input id="fTitle" type="text" />
+        </label>
+
+        <label>
+          Роль / адресат
+          <input id="fRole" type="text" placeholder="например: коллеги, семья, друг" />
+        </label>
+
+        <div class="row">
+          <label style="flex:1">
+            Стиль (группа)
+            <select id="fTheme">
+              <option value="retro">Винтажное ретро</option>
+              <option value="fantasy">Сказочное фэнтези</option>
+              <option value="cartoon">Милая мультипликация</option>
+              <option value="cozy">Уютный зимний вечер</option>
+            </select>
+          </label>
+
+          <label style="flex:1">
+            Шрифт текста
+            <select id="fFont">
+              <option value="auto">Авто по группе</option>
+              <option value="gortenzia">Гортензия</option>
+              <option value="marck">Marck Script</option>
+              <option value="caveat">Caveat</option>
+              <option value="lora">Lora</option>
+              <option value="nunito">Nunito</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Текст поздравления (ручной ввод)
+          <textarea id="fGreeting" rows="3"></textarea>
+        </label>
+
+        <div class="control-group">
+          <div>
+            <div class="label-inline">
+              <span>Положение текста по высоте</span>
+              <strong id="posVal">50%</strong>
+            </div>
+            <input id="fTextY" type="range" min="14" max="86" value="50" />
+            <div class="row" style="margin-top:6px">
+              <button class="btn sm" type="button" data-pos="20">Вверх</button>
+              <button class="btn sm" type="button" data-pos="50">Центр</button>
+              <button class="btn sm" type="button" data-pos="80">Вниз</button>
+            </div>
+          </div>
+
+          <label style="flex-direction:row;align-items:center;gap:8px;color:var(--text);cursor:pointer">
+            <input id="fShowBackdrop" type="checkbox" style="width:auto" />
+            Показывать подложку под текстом
+          </label>
+        </div>
+
+        <label>
+          Промпт фона / сюжета
+          <textarea id="fBgPrompt" rows="2"></textarea>
+        </label>
+
+        <div class="row">
+          <label style="flex:1">
+            Свой фон (картинка)
+            <input id="fBgFile" type="file" accept="image/*" />
+          </label>
+          <button class="btn" id="clearBgBtn" style="align-self:flex-end">Сброс фона</button>
+        </div>
+
+        <label style="flex-direction:row;align-items:center;gap:8px;color:var(--text);cursor:pointer">
+          <input id="fSnow" type="checkbox" style="width:auto" />
+          Снегопад на открытке
+        </label>
+      </div>
+
+      <!-- TAB 2: SCENARIO JSON -->
+      <div class="tab-pane" id="tab-scenario">
+        <div class="row">
+          <label style="flex:1">
+            Загрузить .json сценарий
+            <input id="jsonFile" type="file" accept=".json,application/json" />
+          </label>
+          <button class="btn primary" id="applyJsonBtn" style="align-self:flex-end">Применить</button>
+        </div>
+
+        <textarea class="code" id="jsonEditor" spellcheck="false"></textarea>
+
+        <div class="row">
+          <button class="btn" id="exportJsonBtn">Скачать JSON</button>
+          <button class="btn" id="resetScenarioBtn">Базовый сценарий</button>
+        </div>
+        <div class="status" id="jsonStatus">Сценарий синхронизирован</div>
+      </div>
+
+      <!-- TAB 3: AI INJECTION -->
+      <div class="tab-pane" id="tab-ai">
+        <div class="status">
+          В AI Studio можно подключить серверный прокси или использовать ключ в браузере только для тестов.
+        </div>
+
+        <label>
+          Модель текста / сценарной вклейки
+          <input id="aiTextModel" type="text" value="gemini-2.5-flash" />
+        </label>
+
+        <label>
+          API Key (опционально, локально в браузере)
+          <input id="aiKey" type="password" placeholder="AIza..." />
+        </label>
+
+        <label>
+          Инструкция «вклинивания» в сценарий
+          <textarea id="aiRule" rows="4">Адаптируй текущую сцену под заданную роль и стиль. Верни строго JSON вида {"title":"","greeting":"","bgPrompt":"","directorNote":""} без markdown-обёрток.</textarea>
+        </label>
+
+        <div class="row">
+          <button class="btn primary" id="injectBtn">Вклинить AI в сцену</button>
+          <button class="btn" id="copyPayloadBtn">Копировать payload</button>
+        </div>
+
+        <div class="status" id="aiStatus">Готово к запуску</div>
+      </div>
+    </section>
+
+    <section class="panel stage-wrap">
+      <div class="card-frame theme-retro" id="cardFrame">
+        <div class="card-bg" id="cardBg"></div>
+        <div class="snow" id="cardSnow"></div>
+        <div class="card-overlay" id="cardOverlay"></div>
+        <div class="card-content">
+          <div class="card-meta" id="cardMeta">СЦЕНА 1 · СЕМЬЯ</div>
+          <div class="card-box" id="cardBox" title="Потяните вверх или вниз, чтобы передвинуть надпись">
+            <h2 class="card-title" id="cardTitle">С Рождеством и Новым годом!</h2>
+            <p class="card-greeting" id="cardGreeting">Пусть в доме будет тепло, свет и тихое чудо.</p>
+          </div>
+          <div class="card-note" id="cardNote">Режиссёрская заметка: мягкий свет свечей</div>
+        </div>
+      </div>
+      <div class="hint">Надпись можно двигать ползунком или перетягивать прямо на открытке; шрифт каждой группы задаётся автоматически или вручную.</div>
+
+      <div class="prompt-box" id="promptPreview"></div>
+
+      <div class="row">
+        <button class="btn" id="prevSceneBtn">← Предыдущая</button>
+        <button class="btn" id="nextSceneBtn">Следующая →</button>
+        <button class="btn primary" id="exportPngBtn">Скачать PNG</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'christmas_scenario_studio_v2_2';
+    const AI_KEY_STORAGE = 'christmas_scenario_ai_key';
+
+    const FONT_MAP = {
+      gortenzia: '"Bad Script", "Marck Script", cursive',
+      marck: '"Marck Script", cursive',
+      caveat: '"Caveat", cursive',
+      lora: '"Lora", Georgia, serif',
+      nunito: '"Nunito", sans-serif'
+    };
+
+    const CANVAS_FONT_MAP = {
+      retro: { title: '700 54px "Cormorant Garamond", Georgia, serif', body: '400 36px "Bad Script", cursive' },
+      fantasy: { title: '700 50px "Playfair Display", Georgia, serif', body: '500 36px "Lora", Georgia, serif' },
+      cartoon: { title: '700 46px "Comfortaa", sans-serif', body: '600 36px "Nunito", sans-serif' },
+      cozy: { title: '700 56px "Caveat", cursive', body: '400 38px "Marck Script", cursive' }
+    };
+
+    const DEFAULT_SCENARIO = {
+      project: 'Новогодний сценарный календарь',
+      activeIndex: 0,
+      scenes: [
+        {
+          id: 'scene-1',
+          role: 'Семья',
+          theme: 'retro',
+          font: 'gortenzia',
+          title: 'С Рождеством и Новым годом!',
+          greeting: 'Пусть в доме будет тепло, аромат хвои и тихое чудо каждый день.',
+          bgPrompt: 'Vintage Christmas postcard, snowy European street, warm lanterns, pine garlands, soft film grain',
+          directorNote: 'Группа «Ретро» · шрифт Гортензия.',
+          snow: true,
+          showBackdrop: false,
+          textY: 24,
+          bgDataUrl: ''
+        },
+        {
+          id: 'scene-2',
+          role: 'Друзья',
+          theme: 'fantasy',
+          font: 'auto',
+          title: 'Волшебной зимы!',
+          greeting: 'Пусть сбываются смелые мечты, а рядом будут те, с кем легко.',
+          bgPrompt: 'Fantasy glass snow globes floating in starry winter forest, glowing cottages, aurora borealis',
+          directorNote: 'Группа «Фэнтези» · Playfair + Lora.',
+          snow: true,
+          showBackdrop: true,
+          textY: 50,
+          bgDataUrl: ''
+        },
+        {
+          id: 'scene-3',
+          role: 'Коллеги',
+          theme: 'cartoon',
+          font: 'auto',
+          title: 'С Новым годом!',
+          greeting: 'Спокойных решений, ярких проектов и энергии, которой хватает на всё задуманное.',
+          bgPrompt: 'Cute cartoon winter illustration, cozy lights, soft pastel snow',
+          directorNote: 'Группа «Мультипликация» · Comfortaa + Nunito.',
+          snow: false,
+          showBackdrop: true,
+          textY: 50,
+          bgDataUrl: ''
+        },
+        {
+          id: 'scene-4',
+          role: 'Близкие',
+          theme: 'cozy',
+          font: 'auto',
+          title: 'Тёплого вечера!',
+          greeting: 'Пусть каждый день приносит спокойствие, вкусный чай и добрые встречи.',
+          bgPrompt: 'Cozy winter window at dusk, steaming tea cup, candle, knitted blanket, soft bokeh',
+          directorNote: 'Группа «Уютный вечер» · Caveat + Marck Script.',
+          snow: true,
+          showBackdrop: false,
+          textY: 76,
+          bgDataUrl: ''
+        }
+      ]
+    };
+
+    const FALLBACK_GRADIENTS = {
+      retro: 'linear-gradient(135deg, #5c2223 0%, #9b5b2f 55%, #2b1414 100%)',
+      fantasy: 'linear-gradient(135deg, #162447 0%, #3a5a8c 55%, #1f1d36 100%)',
+      cartoon: 'linear-gradient(135deg, #f9c5d1 0%, #fde2e4 55%, #cddafd 100%)',
+      cozy: 'linear-gradient(135deg, #3b2a22 0%, #7d5a44 55%, #241914 100%)'
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.scenes) && parsed.scenes.length) return parsed;
+        }
+      } catch (_) {}
+      return structuredClone(DEFAULT_SCENARIO);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    function currentScene() {
+      if (state.activeIndex < 0) state.activeIndex = 0;
+      if (state.activeIndex >= state.scenes.length) state.activeIndex = state.scenes.length - 1;
+      const sc = state.scenes[state.activeIndex];
+      if (typeof sc.textY !== 'number') sc.textY = 50;
+      if (typeof sc.showBackdrop !== 'boolean') sc.showBackdrop = true;
+      if (!sc.font) sc.font = 'auto';
+      return sc;
+    }
+
+    function renderAll() {
+      const s = currentScene();
+
+      const list = $('sceneList');
+      list.innerHTML = '';
+      state.scenes.forEach((sc, idx) => {
+        const el = document.createElement('div');
+        el.className = 'scene-item' + (idx === state.activeIndex ? ' active' : '');
+        el.innerHTML = `<span><strong>${idx + 1}.</strong> ${escapeHtml(sc.title || 'Без названия')}</span><span style="opacity:.7">${escapeHtml(sc.role || '')}</span>`;
+        el.onclick = () => { state.activeIndex = idx; saveState(); renderAll(); };
+        list.appendChild(el);
+      });
+
+      $('fTitle').value = s.title || '';
+      $('fRole').value = s.role || '';
+      $('fTheme').value = s.theme || 'retro';
+      $('fFont').value = s.font || 'auto';
+      $('fGreeting').value = s.greeting || '';
+      $('fBgPrompt').value = s.bgPrompt || '';
+      $('fSnow').checked = Boolean(s.snow);
+      $('fTextY').value = s.textY;
+      $('posVal').textContent = `${Math.round(s.textY)}%`;
+      $('fShowBackdrop').checked = s.showBackdrop;
+
+      const frame = $('cardFrame');
+      frame.className = 'card-frame theme-' + (s.theme || 'retro');
+
+      const box = $('cardBox');
+      if (s.font && s.font !== 'auto' && FONT_MAP[s.font]) {
+        box.style.setProperty('--custom-body-font', FONT_MAP[s.font]);
+      } else {
+        box.style.removeProperty('--custom-body-font');
+      }
+
+      $('cardMeta').textContent = `СЦЕНА ${state.activeIndex + 1} / ${state.scenes.length} · ${s.role || 'ОБЩЕЕ'}`;
+      $('cardTitle').textContent = s.title || '';
+      $('cardGreeting').textContent = s.greeting || '';
+      $('cardNote').textContent = s.directorNote || '';
+      $('cardSnow').style.display = s.snow ? 'block' : 'none';
+
+      box.style.top = `${s.textY}%`;
+      box.classList.toggle('no-backdrop', !s.showBackdrop);
+      box.classList.toggle('light-text-off', !s.showBackdrop && s.theme === 'cartoon');
+      $('cardOverlay').style.opacity = s.showBackdrop ? '1' : '0.35';
+
+      $('cardBg').style.backgroundImage = s.bgDataUrl
+        ? `url("${s.bgDataUrl}")`
+        : (FALLBACK_GRADIENTS[s.theme] || FALLBACK_GRADIENTS.retro);
+
+      $('promptPreview').textContent = `Промпт сцены: ${s.bgPrompt || '—'}`;
+      $('jsonEditor').value = JSON.stringify(state, null, 2);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    const bindInput = (id, key, type = 'text') => {
+      $(id).addEventListener('input', () => {
+        const s = currentScene();
+        if (type === 'checkbox') s[key] = $(id).checked;
+        else if (type === 'number') s[key] = Number($(id).value);
+        else s[key] = $(id).value;
+        saveState();
+        renderAll();
+      });
+    };
+    bindInput('fTitle', 'title');
+    bindInput('fRole', 'role');
+    bindInput('fTheme', 'theme');
+    bindInput('fFont', 'font');
+    bindInput('fGreeting', 'greeting');
+    bindInput('fBgPrompt', 'bgPrompt');
+    bindInput('fSnow', 'snow', 'checkbox');
+    bindInput('fTextY', 'textY', 'number');
+    bindInput('fShowBackdrop', 'showBackdrop', 'checkbox');
+
+    document.querySelectorAll('[data-pos]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentScene().textY = Number(btn.dataset.pos);
+        saveState();
+        renderAll();
+      });
+    });
+
+    let dragging = false;
+    const cardBox = $('cardBox');
+    const cardFrame = $('cardFrame');
+
+    const updateYFromClientY = (clientY) => {
+      const rect = cardFrame.getBoundingClientRect();
+      const pct = ((clientY - rect.top) / rect.height) * 100;
+      const clamped = Math.max(14, Math.min(86, pct));
+      currentScene().textY = Math.round(clamped);
+      cardBox.style.top = `${currentScene().textY}%`;
+      $('fTextY').value = currentScene().textY;
+      $('posVal').textContent = `${currentScene().textY}%`;
+    };
+
+    cardBox.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      cardBox.setPointerCapture(e.pointerId);
+      updateYFromClientY(e.clientY);
+    });
+    cardBox.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      updateYFromClientY(e.clientY);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      saveState();
+      $('jsonEditor').value = JSON.stringify(state, null, 2);
+    };
+    cardBox.addEventListener('pointerup', endDrag);
+    cardBox.addEventListener('pointercancel', endDrag);
+
+    $('fBgFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentScene().bgDataUrl = reader.result;
+        saveState();
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('clearBgBtn').addEventListener('click', () => {
+      currentScene().bgDataUrl = '';
+      $('fBgFile').value = '';
+      saveState();
+      renderAll();
+    });
+
+    $('addSceneBtn').addEventListener('click', () => {
+      state.scenes.push({
+        id: 'scene-' + Date.now(),
+        role: 'Новый адресат',
+        theme: 'retro',
+        font: 'gortenzia',
+        title: 'Счастливого Нового года!',
+        greeting: 'Пусть каждый день приносит добрые новости.',
+        bgPrompt: 'Festive winter illustration, warm lights, snow',
+        directorNote: '',
+        snow: true,
+        showBackdrop: false,
+        textY: 50,
+        bgDataUrl: ''
+      });
+      state.activeIndex = state.scenes.length - 1;
+      saveState();
+      renderAll();
+    });
+
+    $('dupSceneBtn').addEventListener('click', () => {
+      const copy = structuredClone(currentScene());
+      copy.id = 'scene-' + Date.now();
+      state.scenes.splice(state.activeIndex + 1, 0, copy);
+      state.activeIndex += 1;
+      saveState();
+      renderAll();
+    });
+
+    $('delSceneBtn').addEventListener('click', () => {
+      if (state.scenes.length <= 1) return;
+      state.scenes.splice(state.activeIndex, 1);
+      state.activeIndex = Math.max(0, state.activeIndex - 1);
+      saveState();
+      renderAll();
+    });
+
+    $('prevSceneBtn').addEventListener('click', () => {
+      state.activeIndex = (state.activeIndex - 1 + state.scenes.length) % state.scenes.length;
+      saveState();
+      renderAll();
+    });
+
+    $('nextSceneBtn').addEventListener('click', () => {
+      state.activeIndex = (state.activeIndex + 1) % state.scenes.length;
+      saveState();
+      renderAll();
+    });
+
+    $('jsonFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      file.text().then((txt) => {
+        $('jsonEditor').value = txt;
+        applyJsonText(txt);
+      });
+    });
+
+    function applyJsonText(txt) {
+      const st = $('jsonStatus');
+      try {
+        const parsed = JSON.parse(txt);
+        if (!Array.isArray(parsed.scenes) || !parsed.scenes.length) throw new Error('Нужен непустой массив scenes');
+        state = {
+          project: parsed.project || 'Сценарий',
+          activeIndex: Number.isInteger(parsed.activeIndex) ? parsed.activeIndex : 0,
+          scenes: parsed.scenes
+        };
+        saveState();
+        renderAll();
+        st.textContent = `Загружено сцен: ${state.scenes.length}`;
+        st.className = 'status ok';
+      } catch (err) {
+        st.textContent = 'Ошибка JSON: ' + err.message;
+        st.className = 'status err';
+      }
+    }
+
+    $('applyJsonBtn').addEventListener('click', () => applyJsonText($('jsonEditor').value));
+
+    $('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'christmas_scenario.json';
+      a.click();
+    });
+
+    $('resetScenarioBtn').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_SCENARIO);
+      saveState();
+      renderAll();
+    });
+
+    $('aiKey').value = localStorage.getItem(AI_KEY_STORAGE) || '';
+    $('aiKey').addEventListener('input', () => localStorage.setItem(AI_KEY_STORAGE, $('aiKey').value.trim()));
+
+    function buildAiPayload() {
+      return {
+        rule: $('aiRule').value,
+        project: state.project,
+        sceneIndex: state.activeIndex,
+        scene: currentScene()
+      };
+    }
+
+    $('copyPayloadBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(JSON.stringify(buildAiPayload(), null, 2));
+      $('aiStatus').textContent = 'Payload скопирован в буфер обмена';
+      $('aiStatus').className = 'status ok';
+    });
+
+    $('injectBtn').addEventListener('click', async () => {
+      const key = $('aiKey').value.trim();
+      const model = $('aiTextModel').value.trim() || 'gemini-2.5-flash';
+      const st = $('aiStatus');
+      if (!key) {
+        st.textContent = 'Укажите API Key или подключите прокси в AI Studio.';
+        st.className = 'status err';
+        return;
+      }
+      st.textContent = 'Выполняю вклейку в сцену...';
+      st.className = 'status';
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: JSON.stringify(buildAiPayload()) }] }]
+            })
+          }
+        );
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = text.replace(/^```json\s*|\s*```$/g, '').trim();
+        const patch = JSON.parse(cleaned);
+        const s = currentScene();
+        if (patch.title) s.title = patch.title;
+        if (patch.greeting) s.greeting = patch.greeting;
+        if (patch.bgPrompt) s.bgPrompt = patch.bgPrompt;
+        if (patch.directorNote) s.directorNote = patch.directorNote;
+        saveState();
+        renderAll();
+        st.textContent = 'Сцена обновлена по правилам AI-вклейки';
+        st.className = 'status ok';
+      } catch (err) {
+        st.textContent = 'Ошибка AI-вклейки: ' + err.message;
+        st.className = 'status err';
+      }
+    });
+
+    $('exportPngBtn').addEventListener('click', () => {
+      const s = currentScene();
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1200;
+      const ctx = canvas.getContext('2d');
+      const groupFonts = CANVAS_FONT_MAP[s.theme] || CANVAS_FONT_MAP.retro;
+
+      const drawContent = () => {
+        ctx.fillStyle = s.showBackdrop ? 'rgba(0,0,0,0.28)' : 'rgba(0,0,0,0.10)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const centerY = (s.textY / 100) * canvas.height;
+        const boxW = 760;
+        const boxH = 380;
+        const boxX = (canvas.width - boxW) / 2;
+        const boxY = Math.max(40, Math.min(canvas.height - boxH - 40, centerY - boxH / 2));
+
+        if (s.showBackdrop) {
+          ctx.fillStyle = s.theme === 'cartoon' ? 'rgba(255,249,244,0.86)' : 'rgba(20, 16, 18, 0.70)';
+          roundRect(ctx, boxX, boxY, boxW, boxH, 36);
+          ctx.fill();
+        } else {
+          ctx.shadowColor = 'rgba(0,0,0,0.75)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 3;
+        }
+
+        ctx.fillStyle = s.theme === 'cartoon' ? '#2b1f24' : '#fff5e4';
+        ctx.textAlign = 'center';
+        ctx.font = groupFonts.title;
+        wrapText(ctx, s.title || '', canvas.width / 2, boxY + 115, 680, 62);
+
+        ctx.font = (s.font && s.font !== 'auto' && FONT_MAP[s.font])
+          ? `400 38px ${FONT_MAP[s.font]}`
+          : groupFonts.body;
+        wrapText(ctx, s.greeting || '', canvas.width / 2, boxY + 235, 660, 52);
+
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+
+        const a = document.createElement('a');
+        a.download = `${s.id || 'card'}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+
+      if (s.bgDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          drawContent();
+        };
+        img.src = s.bgDataUrl;
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#5c2223');
+        grad.addColorStop(0.55, '#9b5b2f');
+        grad.addColorStop(1, '#241914');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawContent();
+      }
+    });
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text).split(/\s+/);
+      let line = '';
+      let curY = y;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, curY);
+          line = word;
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, curY);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
